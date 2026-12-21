@@ -1,0 +1,1398 @@
+import { useState, useEffect, FormEvent, ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  LayoutDashboard,
+  Users,
+  Building2,
+  BriefcaseBusiness,
+  ContactRound,
+  Clock3,
+  CalendarDays,
+  Wallet,
+  Target,
+  ShieldCheck,
+  PanelLeft,
+  Search,
+  Bell,
+  ChevronDown,
+  Plus,
+  ArrowUpRight,
+  ArrowRight,
+  UserCheck,
+  CalendarClock,
+  X,
+  LogOut,
+  Download,
+  Check,
+  Menu,
+  ChevronRight,
+  Printer,
+  UserCircle,
+  CalendarCheck,
+  Layers3,
+  BarChart3,
+  LucideIcon,
+} from "lucide-react";
+import "@fontsource-variable/inter";
+import "./style.css";
+import { Landscape } from "./Scenery";
+
+type Row = Record<string, any>;
+type Data = {
+  me: Row;
+  today: string;
+  employees: Row[];
+  departments: Row[];
+  leaves: Row[];
+  attendance: Row[];
+  jobs?: Row[];
+  applications?: Row[];
+  reviews: Row[];
+  payroll: Row[];
+  audit?: Row[];
+};
+type Field = string | [string, string | string[] | Row[]];
+type Modal = {
+  title: string;
+  path?: string;
+  fields?: Field[];
+  item?: Row;
+  patch?: boolean;
+  body?: ReactNode;
+  submit?: string;
+};
+const pages: Record<string, [string, LucideIcon, string, string]> = {
+  home: ["Dashboard", LayoutDashboard, "", "Workspace"],
+  employees: [
+    "Employees",
+    Users,
+    "name department title joined active",
+    "Workspace",
+  ],
+  departments: ["Departments", Building2, "name members", "Workspace"],
+  attendance: [
+    "Attendance",
+    Clock3,
+    "name work_day arrival departure hours",
+    "Workspace",
+  ],
+  leaves: [
+    "Leave requests",
+    CalendarDays,
+    "name kind starts ends days reason status",
+    "Workspace",
+  ],
+  jobs: [
+    "Job openings",
+    BriefcaseBusiness,
+    "title department location status",
+    "Recruitment",
+  ],
+  applications: [
+    "Candidates",
+    ContactRound,
+    "name email title stage",
+    "Recruitment",
+  ],
+  interviews: [
+    "Interviews",
+    CalendarClock,
+    "name title interview email",
+    "Recruitment",
+  ],
+  payroll: [
+    "Payroll",
+    Wallet,
+    "name period basic allowances deductions net",
+    "Management",
+  ],
+  reviews: [
+    "Performance",
+    Target,
+    "name goal due feedback rating",
+    "Management",
+  ],
+  reports: ["Reports", BarChart3, "", "Management"],
+  audit: ["Audit log", ShieldCheck, "actor event created", "Management"],
+};
+const labels: Record<string, string> = {
+  name: "Name",
+  access_role: "Access role",
+  joined: "Joining date",
+  active: "Status",
+  kind: "Leave type",
+  starts: "Start date",
+  ends: "End date",
+  employee: "Employee",
+  work_day: "Date",
+  arrival: "Check in",
+  departure: "Check out",
+  title: "Job title",
+  interview: "Interview time (IST)",
+  job: "Position",
+  net: "Net pay",
+  period: "Month",
+  current: "Current password",
+  password: "Password",
+};
+const label = (s: string) =>
+  labels[s] || s.charAt(0).toUpperCase() + s.slice(1);
+const date = (
+  s: string,
+  opts: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  },
+) => new Date(s.slice(0, 10) + "T12:00").toLocaleDateString("en-GB", opts);
+const time = (s: string) => s.slice(11, 16);
+const money = (n: number) =>
+  "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((x) => x[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+function Avatar({ name }: { name: string }) {
+  return (
+    <span className={"avatar c" + (name.charCodeAt(0) % 5)}>
+      {initials(name)}
+    </span>
+  );
+}
+function Logo() {
+  return (
+    <div className="logo">
+      <svg width="33" height="34" viewBox="0 0 36 36" fill="currentColor">
+        <circle cx="18" cy="6" r="5" />
+        <circle cx="5" cy="12" r="4" />
+        <circle cx="31" cy="12" r="4" />
+        <path d="M1 19Q17 18 17 34Q2 34 1 19M35 19Q19 18 19 34Q34 34 35 19M11 14Q18 10 25 14L18 22Z" />
+      </svg>
+      PeopleCore
+    </div>
+  );
+}
+let csrf = "",
+  demo = false;
+async function api(path: string, body?: Row, patch = false) {
+  const login = path === "auth/login";
+  const r = await fetch("/api/v1/" + path, {
+    method: body ? (patch ? "PATCH" : "POST") : "GET",
+    headers: {
+      "X-CSRF-TOKEN": csrf,
+      "Content-Type": login
+        ? "application/x-www-form-urlencoded"
+        : "application/json",
+    },
+    body: body
+      ? login
+        ? new URLSearchParams(body)
+        : JSON.stringify(body)
+      : undefined,
+  });
+  if (r.status === 401 && !login) throw Error("Session expired");
+  const result = await r.json().catch(() => null);
+  if (!r.ok)
+    throw Error(
+      result?.message ||
+        (
+          {
+            401: "Email or password incorrect",
+            403: "Access denied or session expired",
+            429: "Please wait a minute before trying again",
+          } as Row
+        )[r.status] ||
+        "Check your details and try again.",
+    );
+  return result;
+}
+async function session() {
+  const info = await api("session");
+  csrf = info.csrf;
+  demo = info.demo;
+}
+function App() {
+  const [d, set] = useState<Data>(),
+    [ready, loaded] = useState(false),
+    [error, fail] = useState(""),
+    [busy, wait] = useState(false),
+    [message, toast] = useState("");
+  const [page, change] = useState("home"),
+    [menu, toggle] = useState(""),
+    [small, collapse] = useState(false),
+    [modal, show] = useState<Modal>(),
+    [query, search] = useState(""),
+    [filter, select] = useState(""),
+    [offset, skip] = useState(0),
+    [sort, order] = useState(""),
+    [week, range] = useState(7);
+  const [careers, publicJobs] = useState<Row[]>();
+  async function refresh() {
+    set(await api("workspace"));
+  }
+  async function init() {
+    try {
+      await session();
+      if (location.hash === "#careers") {
+        publicJobs(await api("careers"));
+        return;
+      }
+      try {
+        await refresh();
+      } catch (e: any) {
+        if (e.message !== "Session expired") throw e;
+        if (demo && !sessionStorage.signedOut)
+          await login({
+            username: "admin@example.test",
+            password: "PeopleCore-demo",
+          });
+      }
+    } catch (e: any) {
+      fail(e.message);
+    } finally {
+      loaded(true);
+    }
+  }
+  async function login(values: Row) {
+    await api("auth/login", values);
+    await session();
+    await refresh();
+    sessionStorage.removeItem("signedOut");
+  }
+  useEffect(() => {
+    init();
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        show(undefined);
+        toggle("");
+        fail("");
+      }
+    };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, []);
+  useEffect(() => {
+    if (message) {
+      const t = setTimeout(() => toast(""), 3300);
+      return () => clearTimeout(t);
+    }
+  }, [message]);
+  function go(p: string, q = "") {
+    change(p);
+    toggle("");
+    search(q);
+    skip(0);
+    select("");
+    order("");
+    fail("");
+    if (innerWidth < 901) collapse(false);
+    window.scrollTo(0, 0);
+  }
+  function open(m: Modal) {
+    toggle("");
+    fail("");
+    show(m);
+  }
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const values = Object.fromEntries(new FormData(e.currentTarget));
+    wait(true);
+    fail("");
+    try {
+      if (!modal) await login(values);
+      else {
+        await api(modal.path!, { ...modal.item, ...values }, modal.patch);
+        if (d) await refresh();
+        skip(0);
+        show(undefined);
+        toast(careers ? "Application received" : "Changes saved");
+      }
+    } catch (e: any) {
+      fail(e.message);
+      if (e.message === "Session expired") {
+        set(undefined);
+        show(undefined);
+        await session();
+      }
+    } finally {
+      wait(false);
+    }
+  }
+  function fields(items: Field[]) {
+    return items.map((f) => {
+      const [key, type] = typeof f === "string" ? [f, "text"] : f;
+      return (
+        <label key={key}>
+          {label(key)}
+          {Array.isArray(type) ? (
+            <select required name={key} defaultValue={modal?.item?.[key] ?? ""}>
+              <option disabled value="">
+                Choose {label(key).toLowerCase()}
+              </option>
+              {type.map((x) =>
+                typeof x === "string" ? (
+                  <option key={x}>{x}</option>
+                ) : (
+                  <option key={x.id} value={x.id}>
+                    {x.name} · #{x.id}
+                  </option>
+                ),
+              )}
+            </select>
+          ) : (
+            <input
+              required
+              name={key}
+              type={type}
+              defaultValue={modal?.item?.[key]}
+              min={type === "number" ? 0 : undefined}
+              step={type === "number" ? ".01" : undefined}
+              maxLength={
+                ["reason", "goal", "feedback"].includes(key) ? 400 : 100
+              }
+              minLength={key === "password" ? 12 : undefined}
+            />
+          )}
+        </label>
+      );
+    });
+  }
+  const overlay = (
+    <>
+      {message && (
+        <div className="toast" role="status">
+          {message}
+        </div>
+      )}
+      {modal && (
+        <div
+          className="shade"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !busy) show(undefined);
+          }}
+        >
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-label={modal.title}
+            className="modal"
+            onSubmit={save}
+          >
+            <div className="row">
+              <h2>{modal.title}</h2>
+              <button
+                type="button"
+                className="icon"
+                aria-label="Close"
+                onClick={() => {
+                  show(undefined);
+                  fail("");
+                }}
+              >
+                <X />
+              </button>
+            </div>
+            {modal.body}
+            {fields(modal.fields || [])}
+            {error && <p className="error">{error}</p>}
+            {modal.path && (
+              <button className="primary" disabled={busy}>
+                {modal.submit || "Save changes"}
+              </button>
+            )}
+          </form>
+        </div>
+      )}
+    </>
+  );
+  if (!ready) return <div className="center">Opening PeopleCore…</div>;
+  if (careers)
+    return (
+      <div className="center">
+        <section className="public">
+          <Logo />
+          <h1>Open positions</h1>
+          {careers.map((j) => (
+            <div className="row line" key={j.id}>
+              <div>
+                <b>{j.title}</b>
+                <small>
+                  {j.department} · {j.location}
+                </small>
+              </div>
+              <button
+                className="primary"
+                onClick={() =>
+                  open({
+                    title: j.title,
+                    path: "careers",
+                    item: { job: j.id },
+                    fields: ["name", ["email", "email"]],
+                    submit: "Send application",
+                  })
+                }
+              >
+                Apply
+              </button>
+            </div>
+          ))}
+          {!careers.length && "No open roles today."}
+          <a href="/">Employee portal</a>
+        </section>
+        {overlay}
+      </div>
+    );
+  if (!d)
+    return (
+      <div className="center">
+        <form className="modal" onSubmit={save}>
+          <Logo />
+          <h1>Welcome back</h1>
+          <label>
+            Work email
+            <input
+              required
+              type="email"
+              name="username"
+              defaultValue={demo ? "admin@example.test" : ""}
+            />
+          </label>
+          <label>
+            Password
+            <input required type="password" name="password" />
+          </label>
+          {error && <p className="error">{error}</p>}
+          <button className="primary" disabled={busy}>
+            Sign in
+          </button>
+          <a
+            href="/#careers"
+            onClick={() => setTimeout(() => location.reload(), 20)}
+          >
+            View open positions
+          </a>
+        </form>
+      </div>
+    );
+  const { me, today, employees, attendance, leaves, departments } = d;
+  const admin = me.access_role === "ADMIN",
+    hr = admin || me.access_role === "HR",
+    lead = hr || me.access_role === "MANAGER",
+    hiring = !!d.jobs;
+  const active = employees.filter((e) => e.active),
+    present = attendance.filter((a) => a.work_day === today),
+    pending = leaves.filter((l) => l.status === "Pending"),
+    jobs = d.jobs?.filter((j) => j.status === "Open") || [];
+  const interviews = (d.applications || [])
+    .filter((c) => c.stage === "Interview")
+    .sort((a, b) => a.interview.localeCompare(b.interview));
+  const mine = present.find((a) => a.employee === me.id);
+  const data: Record<string, Row[]> = {
+    ...Object.fromEntries(
+      Object.entries(d).filter(([, v]) => Array.isArray(v)),
+    ),
+    departments: departments.map((t) => ({
+      ...t,
+      members: active.filter((e) => e.department === t.name).length,
+    })),
+    interviews,
+    attendance: attendance.map((a) => ({
+      ...a,
+      hours: a.departure
+        ? ((Date.parse(a.departure) - Date.parse(a.arrival)) / 3600000).toFixed(
+            2,
+          )
+        : null,
+    })),
+  };
+  const links = Object.keys(pages).filter(
+    (k) =>
+      !(["applications", "jobs", "interviews"].includes(k) && !hiring) &&
+      !(k === "audit" && !admin),
+  );
+  const teams = departments.map((t) => t.name);
+  const member: Field[] = [
+    "name",
+    ["department", teams],
+    "title",
+    ["joined", "date"],
+  ];
+  const create: Record<string, Modal> = {
+    leaves: {
+      title: "Request leave",
+      path: "leaves",
+      fields: [
+        ["kind", ["Casual", "Earned", "Sick"]],
+        ["starts", "date"],
+        ["ends", "date"],
+        "reason",
+      ],
+      submit: "Submit request",
+    },
+    ...(!mine?.departure
+      ? {
+          attendance: {
+            title: mine ? "Check out" : "Check in",
+            path: "attendance/check-" + (mine ? "out" : "in"),
+            body: (
+              <p>Record your time for {date(today)} in India Standard Time.</p>
+            ),
+            submit: "Confirm",
+          },
+        }
+      : {}),
+    ...(admin
+      ? {
+          departments: {
+            title: "Add department",
+            path: "departments",
+            fields: ["name"],
+          },
+        }
+      : {}),
+    ...(hr
+      ? {
+          employees: {
+            title: "Add employee",
+            path: "employees",
+            fields: [
+              ...member,
+              ["email", "email"],
+              [
+                "access_role",
+                admin
+                  ? ["EMPLOYEE", "MANAGER", "HR", "RECRUITER", "ADMIN"]
+                  : ["EMPLOYEE"],
+              ],
+              ["password", "password"],
+            ],
+            body: (
+              <small>Set an initial password of at least 12 characters.</small>
+            ),
+            submit: "Create employee",
+          },
+          payroll: {
+            title: "Generate payslip",
+            path: "payroll/generate",
+            fields: [
+              ["employee", active],
+              ["period", "month"],
+              ["basic", "number"],
+              ["allowances", "number"],
+              ["deductions", "number"],
+            ],
+            body: (
+              <small>Simulation in INR. Excludes statutory calculations.</small>
+            ),
+          },
+        }
+      : {}),
+    ...(hiring
+      ? {
+          jobs: {
+            title: "Post a job",
+            path: "jobs",
+            fields: ["title", ["department", teams], "location"],
+            submit: "Publish",
+          },
+          applications: {
+            title: "Add candidate",
+            path: "careers",
+            fields: [
+              ["job", jobs.map((j) => ({ ...j, name: j.title }))],
+              "name",
+              ["email", "email"],
+            ],
+          },
+        }
+      : {}),
+    ...(lead
+      ? {
+          reviews: {
+            title: "Assign goal",
+            path: "reviews",
+            fields: [
+              ["employee", active.filter((e) => e.id !== me.id)],
+              "goal",
+              ["due", "date"],
+            ],
+          },
+        }
+      : {}),
+  };
+  function actions(p: string, r: Row) {
+    const button = (title: string, m: Partial<Modal>, icon?: ReactNode) => (
+      <button
+        key={title}
+        title={title}
+        aria-label={title}
+        className={icon ? "square " + title : "text"}
+        onClick={() =>
+          open({
+            title,
+            body: (
+              <p>
+                {r.name || r.title} · {r.reason || r.email || r.location}
+              </p>
+            ),
+            submit: title,
+            ...m,
+          })
+        }
+      >
+        {icon || title}
+      </button>
+    );
+    const path = p + "/" + r.id;
+    if (p === "leaves" && r.status === "Pending")
+      return r.employee === me.id
+        ? button("Cancel request", { path: path + "/cancel", patch: true })
+        : lead && (
+            <>
+              {button(
+                "Approve",
+                { path: path + "/approve", patch: true },
+                <Check />,
+              )}
+              {button("Reject", { path: path + "/reject", patch: true }, <X />)}
+            </>
+          );
+    if (p === "employees" && hr && r.active)
+      return (
+        <>
+          {(admin || r.access_role === "EMPLOYEE") &&
+            button("Edit", {
+              path,
+              patch: true,
+              item: r,
+              fields: member,
+              submit: "Save changes",
+            })}
+          {admin &&
+            r.id !== me.id &&
+            button("Deactivate", { path: path + "/deactivate" })}
+        </>
+      );
+    if (p === "jobs" && r.status === "Open")
+      return button("Close position", { path: path + "/close" });
+    if (p === "reviews" && !r.rating && lead && r.employee !== me.id)
+      return button("Review", {
+        path,
+        patch: true,
+        fields: ["feedback", ["rating", ["1", "2", "3", "4", "5"]]],
+      });
+    if (p === "payroll")
+      return button("Payslip", {
+        title: "Payslip · " + r.period,
+        body: (
+          <>
+            <p>{r.name} · Simulation</p>
+            {["basic", "allowances", "deductions", "net"].map((k) => (
+              <div key={k} className="row line">
+                {label(k)}
+                <b>{money(r[k])}</b>
+              </div>
+            ))}
+            <button type="button" onClick={() => window.print()}>
+              <Printer /> Print / Save PDF
+            </button>
+          </>
+        ),
+      });
+    if (["applications", "interviews"].includes(p)) {
+      const stages = [
+        "Applied",
+        "Under Review",
+        "Shortlisted",
+        "Interview",
+        "Selected",
+        "Offer Accepted",
+        "Onboarding",
+      ];
+      const i = stages.indexOf(r.stage);
+      if (i === 6 && hr)
+        return button("Complete onboarding", {
+          ...create.employees,
+          title: "Complete onboarding",
+          item: {
+            name: r.name,
+            email: r.email,
+            application: r.id,
+            title: r.title,
+            access_role: "EMPLOYEE",
+            department: d?.jobs?.find((j) => j.id === r.job)?.department,
+            joined: today,
+          },
+          fields: [...member, ["password", "password"]],
+          submit: "Create employee",
+        });
+      const move = (stage: string, title = stage) =>
+        button(title, {
+          path: "applications/" + r.id + "/status",
+          patch: true,
+          item: { stage },
+          fields:
+            stage === "Interview" ? [["interview", "datetime-local"]] : [],
+        });
+      return (
+        i >= 0 && (
+          <>
+            {i < 6 && move(stages[i + 1], "Move to " + stages[i + 1])}
+            {i === 3 && move("Interview", "Reschedule")}
+            {move("Rejected", "Reject")}
+          </>
+        )
+      );
+    }
+  }
+  function cell(k: string, v: any, r: Row) {
+    if (v == null) return "—";
+    if (k === "name" && r.id)
+      return (
+        <span className="person">
+          <Avatar name={v} />
+          <span>
+            {v}
+            {page === "employees" && (
+              <small>
+                {r.email} · EMP-{r.id}
+              </small>
+            )}
+          </span>
+        </span>
+      );
+    if (["active", "stage", "status"].includes(k)) {
+      let s = k === "active" ? (v ? "Active" : "Inactive") : v;
+      return <span className={"tag " + s.split(" ")[0]}>{s}</span>;
+    }
+    if (["starts", "ends", "work_day", "joined", "due"].includes(k))
+      return date(v);
+    if (["arrival", "departure"].includes(k)) return time(v);
+    if (["interview", "created"].includes(k)) return date(v) + " · " + time(v);
+    return page === "payroll" ? money(v) : v;
+  }
+  function table(p: string, rows: Row[], cols = pages[p][2].split(" ")) {
+    return (
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              {cols.map((k) => (
+                <th key={k}>
+                  <button
+                    onClick={() => {
+                      if (page === "home") go(p);
+                      order(sort === k ? "-" + k : k);
+                      skip(0);
+                    }}
+                  >
+                    {label(k)}
+                    {sort === k ? " ↑" : sort === "-" + k ? " ↓" : ""}
+                  </button>
+                </th>
+              ))}
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id || r.name + r.work_day + r.employee}>
+                {cols.map((k) => (
+                  <td key={k}>{cell(k, r[k], r)}</td>
+                ))}
+                <td>
+                  <div className="actions">{actions(p, r)}</div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!rows.length && <p className="empty">No matching records</p>}
+      </div>
+    );
+  }
+  const raw = data[page] || [],
+    key = ["status", "stage", "department", "period", "work_day"].find(
+      (k) => raw[0]?.[k] != null,
+    );
+  const rows = raw.filter(
+    (r) =>
+      (!key || !filter || String(r[key]) === filter) &&
+      Object.values(r).join(" ").toLowerCase().includes(query.toLowerCase()),
+  );
+  if (sort) {
+    let k = sort.replace("-", "");
+    rows.sort(
+      (a, b) =>
+        String(a[k]).localeCompare(String(b[k]), "en", { numeric: true }) *
+        (sort[0] === "-" ? -1 : 1),
+    );
+  }
+  function download(p: string, list: Row[]) {
+    const cols = pages[p][2].split(" ");
+    const csv = [cols.map(label), ...list.map((r) => cols.map((c) => r[c]))]
+      .map((row) =>
+        row
+          .map(
+            (v) =>
+              '"' +
+              String(v ?? "")
+                .replace(/^([\s]*[=+@-])/, "'$1")
+                .replaceAll('"', '""') +
+              '"',
+          )
+          .join(","),
+      )
+      .join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob(["\uFEFF" + csv], { type: "text/csv" }),
+    );
+    a.download = p + "-" + today + ".csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  const days = Array.from({ length: week }, (_, i) => {
+    const day = new Date(Date.parse(today) - (week - i - 1) * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    const records = attendance.filter((a) => a.work_day === day);
+    const late = records.filter((a) => time(a.arrival) > "09:30").length;
+    return { day, late, on: records.length - late };
+  });
+  const colors = [
+    "#108879",
+    "#63c6ac",
+    "#f7bc68",
+    "#8797ed",
+    "#ed9283",
+    "#aac9cc",
+  ];
+  const depts = data.departments
+    .filter((t) => t.members)
+    .sort((a, b) => b.members - a.members);
+  let acc = 0;
+  const segments = depts.map((t, i) => {
+    let start = acc;
+    acc += (100 * t.members) / active.length;
+    return colors[i % 6] + " " + start + "% " + acc + "%";
+  });
+  const metrics: [string, string, number, LucideIcon, string][] = [
+    [
+      "employees",
+      lead ? "Total employees" : "My profile",
+      active.length,
+      Users,
+      lead
+        ? active.filter((e) => e.joined.startsWith(today.slice(0, 7))).length +
+          " joined this month"
+        : me.title,
+    ],
+    [
+      "attendance",
+      "Present today",
+      present.length,
+      UserCheck,
+      Math.round((present.length * 100) / active.length) + "% attendance",
+    ],
+    ...(hiring
+      ? [
+          [
+            "jobs",
+            "Open positions",
+            jobs.length,
+            BriefcaseBusiness,
+            d.applications!.length + " applications",
+          ] as [string, string, number, LucideIcon, string],
+        ]
+      : []),
+    [
+      "leaves",
+      "Pending leave",
+      pending.length,
+      CalendarClock,
+      "Awaiting approval",
+    ],
+  ];
+  const more = (p: string) => (
+    <button className="text" onClick={() => go(p)}>
+      View all <ArrowRight size={15} />
+    </button>
+  );
+  const dashboard = (
+    <>
+      <section className="hero">
+        <Landscape />
+        <div>
+          <span>
+            <CalendarDays size={15} />
+            {date(today, {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+          <h1>Welcome back, {me.name.split(" ")[0]}!</h1>
+          <p>
+            Here’s what’s happening{" "}
+            {lead ? "across your team" : "in your workspace"} today.
+          </p>
+        </div>
+      </section>
+      <div className="metrics">
+        {metrics.map(([p, title, n, Icon, desc], i) => (
+          <button key={p} onClick={() => go(p)}>
+            <span className={"tile c" + i}>
+              <Icon />
+            </span>
+            <span>
+              {title}
+              <strong>{n}</strong>
+              <small>{desc}</small>
+            </span>
+            <ArrowUpRight size={16} />
+          </button>
+        ))}
+      </div>
+      <div className="grid">
+        <section>
+          <div className="row">
+            <h2>Attendance overview</h2>
+            <select
+              aria-label="Attendance range"
+              value={week}
+              onChange={(e) => range(+e.target.value)}
+            >
+              {[7, 14, 30].map((n) => (
+                <option key={n} value={n}>
+                  Last {n} days
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="legend">
+            <i />
+            On time
+            <i />
+            Late
+          </div>
+          <div className="chart">
+            {[4, 3, 2, 1, 0].map((n) => (
+              <div key={n} className="axis">
+                {n *
+                  Math.ceil(
+                    Math.max(active.length, ...days.map((x) => x.on + x.late)) /
+                      4,
+                  )}
+                <hr />
+              </div>
+            ))}
+            <div className="bars">
+              {days.map(({ day, on, late }, i) => {
+                const max =
+                  4 *
+                  Math.ceil(
+                    Math.max(active.length, ...days.map((x) => x.on + x.late)) /
+                      4,
+                  );
+                return (
+                  <button
+                    key={day}
+                    title={
+                      date(day) + " · " + on + " on time, " + late + " late"
+                    }
+                    onClick={() => {
+                      go("attendance");
+                      select(day);
+                    }}
+                  >
+                    <em style={{ height: (late / max) * 100 + "%" }} />
+                    <em style={{ height: (on / max) * 100 + "%" }} />
+                    <small>
+                      {week === 7
+                        ? date(day, { weekday: "short" })
+                        : week === 14 || i % 5 === 0
+                          ? +day.slice(-2)
+                          : ""}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+        <section>
+          <div className="row">
+            <h2>Employees by department</h2>
+            <button
+              className="icon"
+              aria-label="Departments"
+              onClick={() => go("departments")}
+            >
+              <ArrowUpRight size={18} />
+            </button>
+          </div>
+          <div className="distribution">
+            <div
+              className="donut"
+              style={{
+                background: "conic-gradient(" + segments.join(",") + ")",
+              }}
+            >
+              <div>
+                <strong>{active.length}</strong>
+                <small>Total</small>
+              </div>
+            </div>
+            <div>
+              {depts.map((t, i) => (
+                <button
+                  key={t.name}
+                  onClick={() => {
+                    go("employees");
+                    select(t.name);
+                  }}
+                >
+                  <i style={{ background: colors[i % 6] }} />
+                  {t.name}
+                  <b>{t.members}</b>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="requests">
+          <div className="row">
+            <h2>
+              Leave requests <sup>{pending.length}</sup>
+            </h2>
+            {more("leaves")}
+          </div>
+          {table("leaves", pending.slice(0, 4), [
+            "name",
+            "kind",
+            "starts",
+            "days",
+          ])}
+        </section>
+        {hiring && (
+          <section>
+            <div className="row">
+              <h2>Interview schedule</h2>
+              {more("interviews")}
+            </div>
+            {interviews
+              .filter((c) => c.interview.slice(0, 10) >= today)
+              .slice(0, 5)
+              .map((c) => (
+                <button
+                  className="meeting"
+                  key={c.id}
+                  onClick={() => go("interviews", c.name)}
+                >
+                  <Avatar name={c.name} />
+                  <span>
+                    {c.name}
+                    <small>{c.title}</small>
+                  </span>
+                  <span>
+                    {time(c.interview)}
+                    <small>
+                      {c.interview.startsWith(today)
+                        ? "Today"
+                        : date(c.interview)}
+                    </small>
+                  </span>
+                </button>
+              ))}
+            {!interviews.some((c) => c.interview.slice(0, 10) >= today) && (
+              <p>No interviews scheduled</p>
+            )}
+          </section>
+        )}
+      </div>
+    </>
+  );
+  const [title] = pages[page];
+  const drop = (k: string) => toggle(menu === k ? "" : k);
+  return (
+    <div className={"app " + (small ? "small" : "")}>
+      {menu && <div className="back" onClick={() => toggle("")} />}
+      <aside>
+        <Logo />
+        <nav>
+          {links.map((p, i) => {
+            const [t, I, , group] = pages[p];
+            return (
+              <div key={p}>
+                {pages[links[i - 1]]?.[3] !== group && <h4>{group}</h4>}
+                <button
+                  title={t}
+                  className={page === p ? "selected" : ""}
+                  onClick={() => go(p)}
+                >
+                  <I />
+                  <span>{t}</span>
+                  {p === "leaves" && pending.length > 0 && (
+                    <sup>{pending.length}</sup>
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </nav>
+        <button
+          className="account"
+          onClick={() =>
+            open({
+              title: me.name,
+              body: (
+                <>
+                  <p>{me.email}</p>
+                  <p>
+                    {me.title} · {me.department}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      open({
+                        title: "Change password",
+                        path: "password",
+                        fields: [
+                          ["current", "password"],
+                          ["password", "password"],
+                        ],
+                      })
+                    }
+                  >
+                    Change password
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await api("auth/logout", {});
+                      sessionStorage.signedOut = "1";
+                      location.reload();
+                    }}
+                  >
+                    <LogOut />
+                    Sign out
+                  </button>
+                </>
+              ),
+            })
+          }
+        >
+          <Avatar name={me.name} />
+          <span>
+            {me.name}
+            <small>{me.access_role.replace("ADMIN", "Administrator")}</small>
+          </span>
+          <ChevronRight size={16} />
+        </button>
+      </aside>
+      <main>
+        <header>
+          <button
+            className="icon"
+            aria-label="Toggle navigation"
+            onClick={() => collapse(!small)}
+          >
+            <PanelLeft />
+          </button>
+          <b>{title}</b>
+          <button className="search" onClick={() => drop("search")}>
+            <Search /> <span>Search workspace</span>
+          </button>
+          <button
+            className="icon bell"
+            aria-label="Notifications"
+            onClick={() => drop("bell")}
+          >
+            <Bell />
+            {pending.length > 0 && <i />}
+          </button>
+          <button className="primary" onClick={() => drop("new")}>
+            <Plus />
+            Quick add
+            <ChevronDown size={15} />
+          </button>
+          {menu && (
+            <div className="popup">
+              {menu === "new" ? (
+                Object.values(create).map((m) => (
+                  <button key={m.path} onClick={() => open(m)}>
+                    {m.title}
+                  </button>
+                ))
+              ) : menu === "bell" ? (
+                <>
+                  <b>Notifications</b>
+                  <button onClick={() => go("leaves")}>
+                    {pending.length} pending leave requests
+                  </button>
+                  {hiring && (
+                    <button onClick={() => go("interviews")}>
+                      {interviews.length} scheduled interviews
+                    </button>
+                  )}
+                </>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = new FormData(e.currentTarget);
+                    go(String(f.get("section")), String(f.get("term")));
+                  }}
+                >
+                  <select name="section">
+                    {links
+                      .filter((p) => data[p])
+                      .map((p) => (
+                        <option value={p} key={p}>
+                          {pages[p][0]}
+                        </option>
+                      ))}
+                  </select>
+                  <input autoFocus name="term" placeholder="Search records" />
+                  <button className="primary">Search</button>
+                </form>
+              )}
+            </div>
+          )}
+        </header>
+        <article>
+          {page === "home" ? (
+            dashboard
+          ) : page === "reports" ? (
+            <section>
+              <h2>Download reports</h2>
+              {links
+                .filter((k) => data[k])
+                .map((k) => (
+                  <div key={k} className="row line">
+                    {pages[k][0]}
+                    <button onClick={() => download(k, data[k])}>
+                      <Download />
+                      Export CSV
+                    </button>
+                  </div>
+                ))}
+            </section>
+          ) : (
+            <>
+              <div className="row heading">
+                <h1>{title}</h1>
+                {page === "jobs" && (
+                  <a href="/#careers" target="_blank">
+                    Public careers ↗
+                  </a>
+                )}
+                {create[page] && (
+                  <button
+                    className="primary"
+                    onClick={() => open(create[page])}
+                  >
+                    <Plus />
+                    {create[page].title}
+                  </button>
+                )}
+              </div>
+              {page === "payroll" && (
+                <p>
+                  Simulated payroll · INR · No statutory deductions calculated
+                </p>
+              )}
+              {page === "attendance" && (
+                <p>
+                  Last 35 days · India Standard Time · Late after 09:30 ·{" "}
+                  {mine
+                    ? mine.departure
+                      ? "Shift completed"
+                      : "Checked in"
+                    : "Not checked in"}
+                </p>
+              )}
+              {page === "leaves" && (
+                <p>
+                  My remaining days this year, including pending requests ·{" "}
+                  {["Casual", "Sick", "Earned"]
+                    .map(
+                      (k) =>
+                        k +
+                        " " +
+                        ((k === "Earned" ? 18 : 10) -
+                          leaves
+                            .filter(
+                              (r) =>
+                                r.employee === me.id &&
+                                r.kind === k &&
+                                r.starts.slice(0, 4) === today.slice(0, 4) &&
+                                ["Pending", "Approved"].includes(r.status),
+                            )
+                            .reduce((s, r) => s + r.days, 0)),
+                    )
+                    .join(" · ")}
+                </p>
+              )}
+              <section className="list">
+                <div className="tools">
+                  <input
+                    placeholder={"Search " + title.toLowerCase()}
+                    value={query}
+                    onChange={(e) => {
+                      search(e.target.value);
+                      skip(0);
+                    }}
+                  />
+                  {key && (
+                    <select
+                      aria-label="Filter"
+                      value={filter}
+                      onChange={(e) => {
+                        select(e.target.value);
+                        skip(0);
+                      }}
+                    >
+                      <option value="">All · {label(key)}</option>
+                      {Array.from(new Set(raw.map((r) => r[key]))).map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  )}
+                  <button onClick={() => download(page, rows)}>
+                    <Download />
+                    Export
+                  </button>
+                </div>
+                {table(page, rows.slice(offset, offset + 12))}
+                <div className="tools">
+                  <span>
+                    {rows.length ? offset + 1 : 0}–
+                    {Math.min(offset + 12, rows.length)} of {rows.length}
+                  </span>
+                  <button disabled={!offset} onClick={() => skip(offset - 12)}>
+                    Previous
+                  </button>
+                  <button
+                    disabled={offset + 12 >= rows.length}
+                    onClick={() => skip(offset + 12)}
+                  >
+                    Next
+                  </button>
+                </div>
+              </section>
+            </>
+          )}
+        </article>
+      </main>
+      {overlay}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

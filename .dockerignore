@@ -1,0 +1,6 @@
+*
+!web/
+!pom.xml
+!src/
+web/node_modules
+src/main/resources/static

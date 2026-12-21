@@ -1,0 +1,46 @@
+# PeopleCore
+
+Single-company HR and recruiting pilot. Use synthetic data until the production checks below are complete.
+
+## Try the application
+
+Run `./run-demo.sh` and visit [the dashboard](http://127.0.0.1:8080/) or [public openings](http://127.0.0.1:8080/#careers). The demo signs in automatically in a fresh browser session using `admin@example.test` and `PeopleCore-demo`. Click the account at the bottom of the sidebar to change a password or sign out. The sample employee accounts are locked. Create a new employee with a separate password to try another role.
+
+The demo binds to loopback and saves records under `data/`. Demo dates are relative to the first startup. Never publish this profile, use real information here or point the demo at a live database. Stop with Ctrl+C in the terminal running the server. Use `./run-demo.sh --build` after source edits with the server stopped. Avoid overwriting a running JAR.
+
+## Build and verify
+
+Use JDK 21, Maven 3.9, Node 22 and npm. This machine also has project-local tooling under ignored `.tools/`. The web build writes compiled assets into Spring's static resources. Always build it first.
+
+```sh
+(cd web && npm ci && npm run build)
+mvn clean verify
+```
+
+The packaged Java application is `target/peoplecore-1.0.0.jar`. The default tests run in memory. For PostgreSQL set TEST_URL (JDBC), TEST_USER and TEST_PASSWORD together using a **fresh disposable database**. Tests run migrations and insert test accounts and records. Never supply a shared database. Run `cd web && node check.mjs` with Chrome installed and the seeded local demo running. Screenshots are written to `target/screens/`. The GitHub Actions workflow exercises PostgreSQL and builds the container. Docker and hosted CI have not been run locally.
+
+## Deployment configuration
+
+Build with `docker build -t peoplecore .` or use the packaged JAR. Leave the demo profile off. Inject the following variables from a secret manager.
+
+| Variable | Purpose |
+| --- | --- |
+| DATABASE_URL | PostgreSQL JDBC URL for a dedicated company database with verified TLS |
+| DATABASE_USER, DATABASE_PASSWORD | Database credentials with permissions to run Flyway migrations in the application schema |
+| ADMIN_EMAIL, ADMIN_PASSWORD | Initial admin on an empty database. Use a randomly generated secret of 20–72 ASCII characters. Remove these variables after bootstrap. |
+
+Start one instance with `java -jar target/peoplecore-1.0.0.jar`. Place it behind HTTPS on the same origin as the UI. Keep port 8080 private. The default session cookie requires HTTPS. Migrations run on startup. Use a separate database, process and origin per company. There is no shared tenancy. In-memory sessions and request limits assume one process. Limit requests at the proxy and validate client addressing before external access.
+
+## Workflows and current boundaries
+
+- Spring MVC, Spring Security, BCrypt, CSRF tokens, server-side sessions and Spring JDBC with Flyway. The React TypeScript client fetches a role-scoped snapshot from `/api/v1/workspace`. Reads are refreshed after writes or on reload. Search, pagination and CSV export operate on this snapshot. Attendance covers the last 35 days and the audit view covers 500 entries.
+- Admin manages departments, accounts, hiring, payroll simulation, reviews and audit history. HR manages employees without granting privileged roles. Recruiters manage jobs and applications. Managers see their department and can decide colleagues' requests and review goals. Employees see their own records. Managers are scoped by department, without a reporting hierarchy.
+- Publish a job, apply on the public careers page, then move the candidate through review, shortlist, interview, selection, offer acceptance and onboarding. Staff record acceptance manually. HR or an admin completes onboarding to create an employee in the same transaction. No email is sent.
+- India Standard Time, one shift per calendar day, arrival after 09:30 marked late. Hours use elapsed time without break adjustments. Leave excludes weekends. Pending and approved leave reserve 10 casual, 10 sick and 18 earned days per year. No holiday exclusions, carryover or multi-stage approvals.
+- Simulated monthly payslips use basic pay plus allowances less manually entered deductions. Print or save as PDF from Payroll. No statutory calculations, approvals, bank transfers or filings.
+
+## Before using real employee data
+
+Complete security and privacy review, role and department access tests with your policies, secret rotation, session revocation, MFA or SSO, secure invitations and password recovery. Replace manual password distribution. Review public application consent, retention and spam controls. Set up backups and restore drills, monitoring, central audit retention, vulnerability scanning and load testing. Add server-side pagination for larger datasets. Validate leave, attendance and payroll rules with the responsible owners before enabling them.
+
+The wider brief also includes candidate accounts, assessments, offer generation, private document uploads and verification, scheduled email reminders, configurable shifts and holidays, advanced performance reviews, offboarding and multi-organization administration. These remain future work. The bell shows a summary of current requests and interviews. No external email, cloud storage, Redis or cloud deployment is configured.

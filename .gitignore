@@ -1,0 +1,7 @@
+.tools/
+target/
+web/node_modules/
+src/main/resources/static/
+data/
+.env*
+.DS_Store
