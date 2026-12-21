@@ -601,21 +601,21 @@ P04 · Requires M02, M03. Version-pinned tasks close once under competing decisi
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F25-01|Single-level approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T25-01|
-|F25-02|Multi-level approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T25-02|
-|F25-03|Sequential and parallel approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T25-03|
-|F25-04|Conditional approval rules.|Planned|Only eligible actors advance the task once with a recorded decision|T25-04|
-|F25-05|Department-based routing.|Planned|Verify department-based routing against the approved business fixture and reject out-of-scope access|T25-05|
-|F25-06|Role-based routing.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T25-06|
-|F25-07|Amount-based approval thresholds.|Planned|Only eligible actors advance the task once with a recorded decision|T25-07|
-|F25-08|Approval delegation.|Planned|Only eligible actors advance the task once with a recorded decision|T25-08|
-|F25-09|Escalation rules.|Planned|Only eligible actors advance the task once with a recorded decision|T25-09|
-|F25-10|Approval deadlines.|Planned|Only eligible actors advance the task once with a recorded decision|T25-10|
-|F25-11|Automatic reminders.|Planned|Only eligible recipients receive the intended event once|T25-11|
-|F25-12|Approval comments.|Planned|Only eligible actors advance the task once with a recorded decision|T25-12|
-|F25-13|Request cancellation.|Planned|Verify request cancellation against the approved business fixture and reject out-of-scope access|T25-13|
-|F25-14|Approval history.|Planned|Counts and visible fields match the authorized fixture across pages|T25-14|
-|F25-15|Versioned workflow definitions.|Planned|Verify versioned workflow definitions against the approved business fixture and reject out-of-scope access|T25-15|
+|F25-01|Single-level approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T25-01|
+|F25-02|Multi-level approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T25-02|
+|F25-03|Sequential and parallel approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T25-03|
+|F25-04|Conditional approval rules.|Partial|Only eligible actors advance the task once with a recorded decision|T25-04|
+|F25-05|Department-based routing.|Partial|Verify department-based routing against the approved business fixture and reject out-of-scope access|T25-05|
+|F25-06|Role-based routing.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T25-06|
+|F25-07|Amount-based approval thresholds.|Partial|Only eligible actors advance the task once with a recorded decision|T25-07|
+|F25-08|Approval delegation.|Partial|Only eligible actors advance the task once with a recorded decision|T25-08|
+|F25-09|Escalation rules.|Partial|Only eligible actors advance the task once with a recorded decision|T25-09|
+|F25-10|Approval deadlines.|Partial|Only eligible actors advance the task once with a recorded decision|T25-10|
+|F25-11|Automatic reminders.|Partial|Only eligible recipients receive the intended event once|T25-11|
+|F25-12|Approval comments.|Partial|Only eligible actors advance the task once with a recorded decision|T25-12|
+|F25-13|Request cancellation.|Partial|Verify request cancellation against the approved business fixture and reject out-of-scope access|T25-13|
+|F25-14|Approval history.|Partial|Counts and visible fields match the authorized fixture across pages|T25-14|
+|F25-15|Versioned workflow definitions.|Partial|Verify versioned workflow definitions against the approved business fixture and reject out-of-scope access|T25-15|
 
 ## M26 · Notification and communication engine
 
@@ -623,21 +623,21 @@ P04 · Requires M02. A provider retry cannot repeat the source transaction.
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F26-01|In-app notifications.|Planned|Only eligible recipients receive the intended event once|T26-01|
-|F26-02|Email notifications.|Planned|Only eligible recipients receive the intended event once|T26-02|
+|F26-01|In-app notifications.|Partial|Only eligible recipients receive the intended event once|T26-01|
+|F26-02|Email notifications.|Partial|Only eligible recipients receive the intended event once|T26-02|
 |F26-03|Web push notifications.|Planned|Only eligible recipients receive the intended event once|T26-03|
 |F26-04|Optional SMS integration.|External|Provider fixture reconciles after timeout and replay|T26-04|
 |F26-05|Optional WhatsApp Business integration.|External|Provider fixture reconciles after timeout and replay|T26-05|
-|F26-06|Notification preferences.|Planned|Only eligible recipients receive the intended event once|T26-06|
-|F26-07|Notification templates.|Planned|Only eligible recipients receive the intended event once|T26-07|
-|F26-08|Scheduled notifications.|Planned|Only eligible recipients receive the intended event once|T26-08|
-|F26-09|Bulk announcements.|Planned|Invalid rows have indexed errors and retries create no duplicates|T26-09|
-|F26-10|Retry mechanism.|Planned|Verify retry mechanism against the approved business fixture and reject out-of-scope access|T26-10|
-|F26-11|Failed notification tracking.|Planned|Only eligible recipients receive the intended event once|T26-11|
-|F26-12|Notification delivery history.|Planned|Counts and visible fields match the authorized fixture across pages|T26-12|
-|F26-13|Read and unread status.|Planned|Current state and event order match the seeded timeline|T26-13|
-|F26-14|Real-time notification updates.|Planned|Only eligible recipients receive the intended event once|T26-14|
-|F26-15|Duplicate notification prevention.|Planned|Only eligible recipients receive the intended event once|T26-15|
+|F26-06|Notification preferences.|Partial|Only eligible recipients receive the intended event once|T26-06|
+|F26-07|Notification templates.|Partial|Only eligible recipients receive the intended event once|T26-07|
+|F26-08|Scheduled notifications.|Partial|Only eligible recipients receive the intended event once|T26-08|
+|F26-09|Bulk announcements.|Partial|Invalid rows have indexed errors and retries create no duplicates|T26-09|
+|F26-10|Retry mechanism.|Partial|Verify retry mechanism against the approved business fixture and reject out-of-scope access|T26-10|
+|F26-11|Failed notification tracking.|Partial|Only eligible recipients receive the intended event once|T26-11|
+|F26-12|Notification delivery history.|Partial|Counts and visible fields match the authorized fixture across pages|T26-12|
+|F26-13|Read and unread status.|Partial|Current state and event order match the seeded timeline|T26-13|
+|F26-14|Real-time notification updates.|Partial|Only eligible recipients receive the intended event once|T26-14|
+|F26-15|Duplicate notification prevention.|Partial|Only eligible recipients receive the intended event once|T26-15|
 
 ## M27 · Analytics and business intelligence
 
@@ -842,17 +842,17 @@ The referenced sections of docs/MASTER_PROMPT.md define the full contract for ea
 |---|---|---|---|---|---|
 |N01|§3 Toolchains and compatibility|Local pass|P01|Clean builds reproduce pinned dependency graph and wrapper checksums|TN01|
 |N02|§4 Package boundaries|Local pass|P01|Architecture test rejects cycles and private repository imports|TN02|
-|N03|§4 Transactional outbox|Planned|P04|Rollback emits nothing and replay produces one receipt per consumer|TN03|
+|N03|§4 Transactional outbox|Partial|P04|Rollback emits nothing and replay produces one receipt per consumer|TN03|
 |N04|§5 Tenant verification|Local pass|P02|Pool reuse after rollback, forged workspace IDs and revoked grants disclose zero rows|TN04|
 |N05|§5 Indirect tenant surfaces|Partial|P02|Files, caches, background tasks, exports and search pass isolation suite|TN05|
 |N06|§7 Data integrity|Partial|P02|Flyway upgrade and fresh install agree. Composite references reject foreign tenants|TN06|
 |N07|§7 Time and money|Partial|P03|Local day boundaries and decimal precision match reviewed fixtures|TN07|
 |N08|§7 Read performance|Partial|P03|Bounded pages have stable sort order and constant query count as page size grows|TN08|
 |N09|§8 REST conventions|Partial|P01|OpenAPI contracts match DTOs, validation, request IDs, pagination and problem details|TN09|
-|N10|§8 Idempotency|Planned|P04|Identical keys replay the authorized response and altered input returns conflict|TN10|
+|N10|§8 Idempotency|Partial|P04|Identical keys replay the authorized response and altered input returns conflict|TN10|
 |N11|§9 Browser security|Partial|P02|Cross-origin writes fail, headers match policy and persistent storage contains no long-lived token|TN11|
 |N12|§9 Secret handling|Partial|P01|Missing required credentials prevent startup. Logs and scans contain no secrets|TN12|
-|N13|§10 Workflow consistency|Planned|P04|Reject stale decisions, invalid transitions and duplicate effects after retry|TN13|
+|N13|§10 Workflow consistency|Partial|P04|Reject stale decisions, invalid transitions and duplicate effects after retry|TN13|
 |N14|§11 Payroll separation|Review|P09|Simulation cannot finalize and no unverified rule enters a live run|TN14|
 |N15|§12 Layout and accessibility|Partial|P01|Role navigation, navy palette, both themes and keyboard flows pass at three widths|TN15|
 |N16|§12 Page states|Partial|P01|Each route exercises loading, empty, success, validation, failure and denial with real APIs|TN16|
@@ -873,3 +873,7 @@ SharedTest exercises the opt-in shared profile only. Local pass refers to tested
 ### Phase 3 evidence
 
 Partial indicates implemented behavior with outstanding acceptance criteria. The [workforce guide](docs/WORKFORCE.md) describes the tested subset and remaining limitations. Browser coverage includes office settings, import, assignment and reporting navigation. Java coverage includes cycles, approval permissions, rollback, import retry and shared-company isolation. N07 includes decimal salary records and stored settings. N08 includes capped history results. Day boundaries and large-directory query budgets remain unverified.
+
+### Phase 4 evidence
+
+Partial records local coverage of standalone approval requests and in-app delivery. Tests exercise pinned versions, parallel votes and replay, expiry, cancellation, threshold routing, scheduled reads and company isolation. The outbox uses unique recipient events and attempts. Tests use intercepted SMTP with retry and ambiguous outcomes. Live provider delivery, configurable templates, push transport, load testing and automatic module execution remain open. See [operations and limits](docs/APPROVALS.md) and [test results](PROGRESS.md).

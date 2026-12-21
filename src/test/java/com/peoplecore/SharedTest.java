@@ -27,7 +27,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 @EnabledIfSystemProperty(named = "shared.integration", matches = "true")
 @SpringBootTest(
   webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-  properties = "spring.datasource.hikari.maximum-pool-size=1"
+  properties = {
+    "spring.datasource.hikari.maximum-pool-size=1",
+    "peoplecore.alert-mail=true",
+    "peoplecore.worker-delay=3600000",
+  }
 )
 @ActiveProfiles("shared")
 @AutoConfigureMockMvc
@@ -666,6 +670,234 @@ class SharedTest {
         1,
         db.queryForObject("select count(*) from employees", Integer.class)
       );
+    });
+  }
+
+  @Autowired
+  com.peoplecore.workflow.DeliveryWorker worker;
+
+  @Test
+  void companyOutbox() throws Exception {
+    var token = "Bearer " + login("activate").token;
+    mvc
+      .perform(
+        post(api + "notifications/preferences")
+          .with(csrf())
+          .header("Authorization", token)
+          .contentType("application/json")
+          .content("{\"email\":true}")
+      )
+      .andExpect(status().isOk());
+    String announcement = mapper.writeValueAsString(
+      Map.of("id", UUID.randomUUID(), "message", "Internal announcement")
+    );
+    for (int i = 0; i < 2; i++) mvc
+      .perform(
+        post(api + "notifications/announce")
+          .with(csrf())
+          .header("Authorization", token)
+          .contentType("application/json")
+          .content(announcement)
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "notifications").header("Authorization", token))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.unread").value(1));
+    var notice = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from notices", UUID.class);
+    });
+    transaction.executeWithoutResult(status -> {
+      bind(b);
+      assertEquals(
+        0,
+        db.queryForObject(
+          "select count(*) from notices where id=?",
+          Integer.class,
+          notice
+        )
+      );
+    });
+    doThrow(
+      new org.springframework.mail.MailAuthenticationException("unavailable")
+    )
+      .doNothing()
+      .when(mail)
+      .send(any(SimpleMailMessage.class));
+    worker.tick();
+    transaction.executeWithoutResult(status -> {
+      bind(a);
+      assertEquals(
+        "Queued",
+        db.queryForObject(
+          "select delivery from notices where id=?",
+          String.class,
+          notice
+        )
+      );
+      db.update(
+        "update notices set next_attempt=current_timestamp where id=?",
+        notice
+      );
+    });
+    worker.tick();
+    worker.tick();
+    transaction.executeWithoutResult(status -> {
+      bind(a);
+      assertEquals(
+        "Sent",
+        db.queryForObject(
+          "select delivery from notices where id=?",
+          String.class,
+          notice
+        )
+      );
+      assertEquals(
+        2,
+        db.queryForObject(
+          "select count(*) from notice_attempts where notice_id=?",
+          Integer.class,
+          notice
+        )
+      );
+    });
+    doThrow(new org.springframework.mail.MailSendException("unknown"))
+      .when(mail)
+      .send(any(SimpleMailMessage.class));
+    mvc
+      .perform(
+        post(api + "notifications/announce")
+          .with(csrf())
+          .header("Authorization", token)
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsString(
+              Map.of("id", UUID.randomUUID(), "message", "Timeout")
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    worker.tick();
+    worker.tick();
+    transaction.executeWithoutResult(status -> {
+      bind(a);
+      assertEquals(
+        1,
+        db.queryForObject(
+          "select count(*) from notices where delivery='Review' and attempts=1",
+          Integer.class
+        )
+      );
+    });
+  }
+
+  @Test
+  void flowIsolation() throws Exception {
+    var first = login("activate");
+    String bearer = "Bearer " + first.token;
+    mvc
+      .perform(
+        post(api + "employees")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "name",
+                "Case Reviewer",
+                "title",
+                "Advisor",
+                "department",
+                "People",
+                "joined",
+                "2026-01-01",
+                "access_role",
+                "HR",
+                "email",
+                "review" + email
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(
+        post(api + "approvals/rules")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of("label", "Access", "route", "HR", "hours", 2)
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    UUID rule = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from flow_rules", UUID.class);
+    });
+    UUID request = UUID.randomUUID();
+    var body = mapper.writeValueAsBytes(
+      Map.of(
+        "id",
+        request,
+        "rule",
+        rule,
+        "subject",
+        "Private request",
+        "amount",
+        5
+      )
+    );
+    mvc
+      .perform(
+        post(api + "approvals")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(body)
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "approvals").header("Authorization", bearer))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.requests[0].subject").value("Private request"));
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    String second = "Bearer " + other.token;
+    mvc
+      .perform(get(api + "approvals").header("Authorization", second))
+      .andExpect(jsonPath("$.requests.length()").value(0))
+      .andExpect(jsonPath("$.rules.length()").value(0));
+    mvc
+      .perform(
+        get(api + "approvals/" + request + "/history").header(
+          "Authorization",
+          second
+        )
+      )
+      .andExpect(status().isConflict());
+    mvc
+      .perform(
+        post(api + "approvals/" + request + "/cancel")
+          .with(csrf())
+          .header("Authorization", second)
+      )
+      .andExpect(status().isConflict());
+    transaction.executeWithoutResult(status -> {
+      bind(b);
+      for (String table : List.of("flow_events", "flow_tasks", "notices"))
+        assertEquals(
+          0,
+          db.queryForObject("select count(*) from " + table, Integer.class)
+        );
     });
   }
 }

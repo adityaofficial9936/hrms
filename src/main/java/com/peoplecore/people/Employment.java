@@ -25,7 +25,15 @@ class Employment {
   private final JdbcTemplate db;
   private final Organization org;
 
-  Employment(Access access, JdbcTemplate db, Organization org) {
+  final com.peoplecore.workflow.Notifications alerts;
+
+  Employment(
+    Access access,
+    JdbcTemplate db,
+    Organization org,
+    com.peoplecore.workflow.Notifications alerts
+  ) {
+    this.alerts = alerts;
     this.access = access;
     this.db = db;
     this.org = org;
@@ -274,6 +282,11 @@ class Employment {
       ids.getFirst(),
       "Profile " + decision.toLowerCase(Locale.ROOT),
       "Request #" + change
+    );
+    alerts.notifyUser(
+      ids.getFirst(),
+      "profile:" + change,
+      "Your profile update was " + decision.toLowerCase(Locale.ROOT) + "."
     );
     access.log("Profile " + decision + " #" + change);
   }

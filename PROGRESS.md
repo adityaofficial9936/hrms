@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 21 December 2026
 
-**Phase 3 workforce features verified locally. Production and hosted CI remain unverified. P04 awaits instruction.**
+**Phase 4 approvals and notifications verified locally. Production and hosted CI remain unverified. P05 awaits instruction.**
+
+## Phase 4 evidence
+
+[Approval guide and operations](docs/APPROVALS.md) · [API](docs/API.md)
+
+- Added the Java workflow package, profile decision notices, React approval and notification screens, migrations V7 and V8 and a browser check in CI. Shared mode checks forced row policies on 20 tables.
+- A clean package passed 14 integration and two architecture tests. The standalone PostgreSQL 19 run also passed 14 integration and two architecture tests. The 11 shared tests ran separately and passed using restricted PostgreSQL, a single connection pool, intercepted mail and Chrome. Tested competing actions, delegation expiry, threshold routing, cancellation, replay, scheduled visibility, recipient isolation and uncertain delivery.
+- Lint, two frontend tests and the web bundle passed. Chrome verified mobile submission, desktop approval, read status, history and existing workforce workflows on a separate demo. The retained demo was backed up and migrated from V5 to V7. Readiness, responsive checks, directory and approval navigation passed.
+- Docker unavailable. The 14 container tests, hosted CI and live providers remain unverified. No external email or production deployment. Generic requests do not execute other modules' business transactions. See the guide for routing, polling and delivery limitations.
 
 ## Phase 3 evidence
 

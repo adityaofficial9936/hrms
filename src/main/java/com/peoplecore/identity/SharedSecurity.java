@@ -46,14 +46,14 @@ class SharedSecurity {
       """
       select count(*) from pg_class c join pg_namespace n on c.relnamespace=n.oid
       where n.nspname='public' and relname in
-      ('departments','employees','applications','jobs','leaves','reviews','payroll','attendance','audit','organization_settings','org_items','employment_history','profile_changes','personnel_records')
+      ('departments','employees','applications','jobs','leaves','reviews','payroll','attendance','audit','organization_settings','org_items','employment_history','profile_changes','personnel_records','flow_rules','flow_requests','flow_tasks','flow_events','notices','notice_attempts')
       and relrowsecurity and relforcerowsecurity and relowner<>(select oid from pg_roles where rolname=current_user)
       and exists(select from pg_policy where polrelid=c.oid and polname='isolated')
       """,
       Integer.class
     );
     if (
-      protectedTables == null || protectedTables != 14
+      protectedTables == null || protectedTables != 20
     ) throw new IllegalStateException("Shared database protections missing");
     return http
       .securityContext(c ->

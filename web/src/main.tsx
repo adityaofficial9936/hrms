@@ -1,3 +1,5 @@
+import { Approvals } from "./Approvals";
+import { ClipboardCheck } from "lucide-react";
 import {
   Organization,
   DepartmentFields,
@@ -96,6 +98,7 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
     "Workspace",
   ],
   organization: ["Organization", Network, "", "Workspace"],
+  approvals: ["Approvals", ClipboardCheck, "", "Workspace"],
   attendance: [
     "Attendance",
     Clock3,
@@ -325,6 +328,28 @@ function App() {
   const [status, statusFilter] = useState("");
   const [companies, setCompanies] = useState<Row[]>([]);
   const [careers, publicJobs] = useState<Row[]>();
+  const [unread, count] = useState(0),
+    [inboxTab, startInbox] = useState("To review");
+  useEffect(() => {
+    if (!d || page === "approvals") return;
+    let live = true;
+    const update = () =>
+      api("notifications/unread")
+        .then((value) => {
+          if (live) count(value.unread);
+        })
+        .catch(() => {
+          if (live) count(0);
+        });
+    update();
+    const interval = setInterval(() => {
+      if (!document.hidden) update();
+    }, 30000);
+    return () => {
+      live = false;
+      clearInterval(interval);
+    };
+  }, [d, page]);
   async function refresh() {
     const snapshot = await api("workspace");
     if (shared) {
@@ -417,6 +442,7 @@ function App() {
     };
   }, [menu, modal]);
   function go(p: string, q = "") {
+    startInbox("To review");
     change(p);
     statusFilter("");
     toggle("");
@@ -1708,7 +1734,7 @@ function App() {
             onClick={() => drop("bell")}
           >
             <Bell />
-            {pending.length > 0 && <i />}
+            {(unread > 0 || pending.length > 0) && <i />}
           </button>
           <button className="primary" onClick={() => drop("new")}>
             <Plus />
@@ -1726,6 +1752,14 @@ function App() {
               ) : menu === "bell" ? (
                 <>
                   <b>Notifications</b>
+                  <button
+                    onClick={() => {
+                      go("approvals");
+                      startInbox("Notifications");
+                    }}
+                  >
+                    {unread} unread notifications
+                  </button>
                   <button onClick={() => go("leaves")}>
                     {pending.length} pending leave requests
                   </button>
@@ -1762,6 +1796,16 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : page === "approvals" ? (
+            <Approvals
+              key={String(d.company) + me.id + inboxTab}
+              me={me}
+              api={api}
+              locale={locale}
+              zone={zone}
+              onCount={count}
+              start={inboxTab}
+            />
           ) : page === "organization" ? (
             <Organization
               settings={d.settings}

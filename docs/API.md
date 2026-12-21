@@ -67,3 +67,22 @@ Use the current session and CSRF token for writes. Organization settings, items,
 |POST|/profiles/{id}/records|HR or admin adds a permitted record for another employee|
 
 See [workforce procedures](WORKFORCE.md) for limits and retry behavior.
+
+## Phase 4 under /api/v1
+
+Use the existing session and CSRF contract. All routes use the current company. See [approval behavior](APPROVALS.md) for deadlines and delivery states.
+
+|Method|Path|Use|
+|---|---|---|
+|GET|/approvals|Published rules and the caller's requests, assigned tasks and previous decisions|
+|POST|/approvals/rules|Admin publishes label, route, hours, optional threshold and current version, initially 0. MANAGER+HR>ADMIN means parallel manager and HR followed by admin|
+|POST|/approvals|Submit a client UUID id, rule UUID, subject and decimal amount|
+|GET|/approvals/{id}/history|Requester, current reviewer or previous decision maker sees events and comments|
+|GET|/approvals/tasks/{task}/delegates|Eligible substitutes for the caller's task|
+|POST|/approvals/{id}/tasks/{task}|Supply action Approved, Rejected or Delegated and note. Delegation requires delegate ID and expires timestamp with offset|
+|POST|/approvals/{id}/cancel|Requester closes a pending request|
+|GET|/notifications, /notifications/unread|Personal inbox and count, or just the unread count|
+|POST|/notifications/{id}/read|Mark a published personal notice read|
+|POST|/notifications/preferences|Set email boolean when configured|
+|POST|/notifications/announce|Admin sends UUID id, message and optional at timestamp with offset|
+|GET|/notifications/deliveries|Admin inspects delivery status and attempts|

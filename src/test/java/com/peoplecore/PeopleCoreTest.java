@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.*;
+import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -589,5 +590,298 @@ class PeopleCoreTest {
           )
         )
       );
+  }
+
+  @Autowired
+  com.peoplecore.workflow.DeliveryWorker worker;
+
+  private int flow(String actor, String path, Object body) throws Exception {
+    String role = switch (actor) {
+      case "admin" -> "ADMIN";
+      case "alice" -> "EMPLOYEE";
+      case "manager" -> "MANAGER";
+      default -> "HR";
+    };
+    return mvc
+      .perform(
+        post(api + path)
+          .with(csrf())
+          .with(user(actor + "@example.test").roles(role))
+          .contentType("application/json")
+          .content(
+            new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(
+              body
+            )
+          )
+      )
+      .andReturn()
+      .getResponse()
+      .getStatus();
+  }
+
+  @Test
+  void parallelWorkflow() throws Exception {
+    for (String name : List.of("manager", "first", "other"))
+      db.update(
+        "insert into employees(name,email,department,title,joined,access_role,password_hash) values(?,?,'People','Staff',current_date,?,'!')",
+        name,
+        name + "@example.test",
+        name.equals("manager") ? "MANAGER" : "HR"
+      );
+    var rule = Map.of(
+      "label",
+      "Purchase",
+      "route",
+      "MANAGER+HR",
+      "hours",
+      4,
+      "threshold",
+      500
+    );
+    assertEquals(403, flow("alice", "approvals/rules", rule));
+    assertEquals(200, flow("admin", "approvals/rules", rule));
+    assertEquals(409, flow("admin", "approvals/rules", rule));
+    var id = UUID.randomUUID();
+    var input = Map.of(
+      "id",
+      id,
+      "subject",
+      "Laptop",
+      "amount",
+      500,
+      "rule",
+      db.queryForObject(
+        "select id from flow_rules where label='Purchase'",
+        UUID.class
+      )
+    );
+    assertEquals(200, flow("alice", "approvals", input));
+    assertEquals(200, flow("alice", "approvals", input));
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "approvals/rules",
+        Map.of("label", "Purchase", "route", "ADMIN", "hours", 2, "version", 1)
+      )
+    );
+    String base = "approvals/" + id + "/tasks/";
+    var yes = Map.of("action", "Approved", "note", "OK");
+    var sql =
+      "select id from flow_tasks where request_id=? and required_role=?";
+    UUID hr = db.queryForObject(sql, UUID.class, id, "HR");
+    var manager = base + db.queryForObject(sql, UUID.class, id, "MANAGER");
+    var admin = base + db.queryForObject(sql, UUID.class, id, "ADMIN");
+    assertEquals(409, flow("admin", admin, yes));
+    assertEquals(409, flow("alice", base + hr, yes));
+    long other = db.queryForObject(
+      "select id from employees where email='other@example.test'",
+      Long.class
+    );
+    mvc
+      .perform(
+        get(api + "approvals/tasks/" + hr + "/delegates").with(
+          user("first@example.test").roles("HR")
+        )
+      )
+      .andExpect(jsonPath("$[0].id").value(other));
+    mvc
+      .perform(
+        get(api + "approvals/tasks/" + hr + "/delegates").with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(jsonPath("$.length()").value(0));
+    assertEquals(
+      200,
+      flow(
+        "first",
+        base + hr,
+        Map.of(
+          "action",
+          "Delegated",
+          "note",
+          "Cover",
+          "delegate",
+          other,
+          "expires",
+          OffsetDateTime.now().plusHours(2).toString()
+        )
+      )
+    );
+    assertEquals(409, flow("first", base + hr, yes));
+    mvc
+      .perform(
+        get(api + "approvals").with(user("other@example.test").roles("HR"))
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.requests[0].version").value(1));
+    db.update(
+      "update flow_tasks set expires=?,due=? where id=?",
+      OffsetDateTime.now().minusMinutes(5),
+      OffsetDateTime.now().minusMinutes(1),
+      hr
+    );
+    worker.tick();
+    worker.tick();
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from notices where event_key=?",
+        Integer.class,
+        "late:" + hr
+      )
+    );
+    assertEquals(409, flow("other", base + hr, yes));
+    try (var pool = Executors.newFixedThreadPool(3)) {
+      var go = new CountDownLatch(1);
+      var a = pool.submit(() -> {
+        go.await();
+        return flow("first", base + hr, yes);
+      });
+      var b = pool.submit(() -> {
+        go.await();
+        return flow("manager", manager, yes);
+      });
+      var c = pool.submit(() -> {
+        go.await();
+        return flow("manager", manager, yes);
+      });
+      go.countDown();
+      assertEquals(200, a.get());
+      assertEquals(Set.of(200, 409), Set.of(b.get(), c.get()));
+    }
+    assertEquals(200, flow("admin", admin, yes));
+    assertEquals(409, flow("admin", admin, yes));
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from notices where event_key=?",
+        Integer.class,
+        "result:" + id
+      )
+    );
+    mvc
+      .perform(
+        get(api + "approvals/" + id + "/history").with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.length()").value(6));
+    assertEquals(
+      200,
+      flow(
+        "alice",
+        "notifications/" +
+          db.queryForObject(
+            "select id from notices where event_key=?",
+            UUID.class,
+            "result:" + id
+          ) +
+          "/read",
+        Map.of()
+      )
+    );
+  }
+
+  @Test
+  void cancellationAndRejection() throws Exception {
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "approvals/rules",
+        Map.of("label", "Basic", "route", "ADMIN", "hours", 1)
+      )
+    );
+    for (boolean cancel : List.of(true, false)) {
+      var id = UUID.randomUUID();
+      var body = Map.of(
+        "id",
+        id,
+        "subject",
+        "Access",
+        "amount",
+        0,
+        "rule",
+        db.queryForObject(
+          "select id from flow_rules where label='Basic'",
+          UUID.class
+        )
+      );
+      assertEquals(409, flow("admin", "approvals", body));
+      assertEquals(200, flow("alice", "approvals", body));
+      String base = "approvals/" + id;
+      assertEquals(409, flow("admin", base + "/cancel", Map.of()));
+      if (cancel) assertEquals(200, flow("alice", base + "/cancel", Map.of()));
+      var task =
+        base +
+        "/tasks/" +
+        db.queryForObject(
+          "select id from flow_tasks where request_id=?",
+          UUID.class,
+          id
+        );
+      assertEquals(
+        cancel ? 409 : 200,
+        flow("admin", task, Map.of("action", "Rejected", "note", "Incomplete"))
+      );
+      assertEquals(
+        cancel ? "Cancelled" : "Rejected",
+        db.queryForObject(
+          "select state from flow_requests where id=?",
+          String.class,
+          id
+        )
+      );
+    }
+  }
+
+  @Test
+  void announcementScheduleAndReplay() throws Exception {
+    var id = UUID.randomUUID();
+    var date = OffsetDateTime.now().plusDays(1);
+    var path = "notifications/announce";
+    var input = Map.of(
+      "id",
+      id,
+      "message",
+      "Staff meeting",
+      "at",
+      date.toString()
+    );
+    assertEquals(403, flow("alice", path, input));
+    assertEquals(200, flow("admin", path, input));
+    assertEquals(200, flow("admin", path, input));
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        path,
+        Map.of(
+          "id",
+          id,
+          "message",
+          "Staff meeting",
+          "at",
+          date.plusHours(1).toString()
+        )
+      )
+    );
+    var note = db.queryForObject(
+      "select id from notices where message='Staff meeting' and recipient=(select id from employees where email='alice@example.test')",
+      UUID.class
+    );
+    String read = "notifications/" + note + "/read";
+    assertEquals(409, flow("alice", read, Map.of()));
+    db.update(
+      "update notices set available=? where id=?",
+      OffsetDateTime.now().minusMinutes(1),
+      note
+    );
+    assertEquals(409, flow("admin", read, Map.of()));
+    assertEquals(200, flow("alice", read, Map.of()));
+    assertEquals(200, flow("alice", read, Map.of()));
   }
 }

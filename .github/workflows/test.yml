@@ -60,6 +60,7 @@ jobs:
           curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/actuator/health/readiness
           cd web
           node check.mjs
+          WORKFORCE_TEST_URL=http://127.0.0.1:8080/ node approval-check.mjs
           WORKFORCE_TEST_URL=http://127.0.0.1:8080/ node workforce-check.mjs
       - run: docker build -t peoplecore:ci .
       - name: Scan source and image
