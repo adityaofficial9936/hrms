@@ -1,5 +1,9 @@
 # PeopleCore
 
+[Phase 0 review](PROGRESS.md) · [Product scope](docs/PRD.md) · [Feature register](FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Delivery plan](IMPLEMENTATION_PLAN.md)
+
+The SaaS design is proposed. The instructions below describe the existing pilot.
+
 Single-company HR and recruiting pilot. Use synthetic data until the production checks below are complete.
 
 ## Try the application
