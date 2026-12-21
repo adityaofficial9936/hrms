@@ -1,3 +1,4 @@
+import { CompanyLogin } from "./CompanyLogin";
 import { ThemeSwitch, formatMoney, formatInstant } from "./Preferences";
 if ("serviceWorker" in navigator)
   navigator.serviceWorker
@@ -44,6 +45,9 @@ import { Landscape } from "./Scenery";
 
 type Row = Record<string, any>;
 type Data = {
+  authenticator?: boolean;
+  company?: string;
+  slug?: string;
   me: Row;
   today: string;
   employees: Row[];
@@ -137,6 +141,7 @@ const labels: Record<string, string> = {
   job: "Position",
   net: "Net pay",
   period: "Month",
+  otp: "Six-digit authenticator code",
   current: "Current password",
   password: "Password",
 };
@@ -181,14 +186,64 @@ function Logo() {
     </div>
   );
 }
+let shared = false,
+  accessToken = "",
+  activeCompany = "",
+  activeSession = "",
+  slug = "";
+let channel: BroadcastChannel | undefined;
+const publicSlug = new URLSearchParams(location.search).get("company") || "";
+let renewal: Promise<void> | undefined;
+async function renew() {
+  if (!renewal)
+    renewal = (async () => {
+      const refresh = async () => {
+        const result = await api("auth/refresh", {});
+        if (
+          activeSession &&
+          (result.company !== activeCompany || result.session !== activeSession)
+        ) {
+          location.reload();
+          throw Error("Session expired");
+        }
+        accessToken = result.accessToken;
+      };
+      if (navigator.locks)
+        await navigator.locks.request("peoplecore-refresh", refresh);
+      else await refresh();
+    })().finally(() => {
+      renewal = undefined;
+    });
+  return renewal;
+}
 let csrf = "",
   demo = false;
-async function api(path: string, body?: Row, patch = false) {
-  const login = path === "auth/login";
+async function api(
+  path: string,
+  body?: Row,
+  patch = false,
+  retried = false,
+): Promise<any> {
+  const login = path === "auth/login" && !shared;
+  const protectedRoute =
+    shared &&
+    ![
+      "session",
+      "auth/refresh",
+      "auth/login",
+      "auth/verify",
+      "careers",
+    ].includes(path);
+  if (shared && path === "careers")
+    path += "?company=" + encodeURIComponent(slug || publicSlug);
+
   const r = await fetch("/api/v1/" + path, {
     method: body ? (patch ? "PATCH" : "POST") : "GET",
     headers: {
       "X-CSRF-TOKEN": csrf,
+      ...(protectedRoute && accessToken
+        ? { Authorization: "Bearer " + accessToken }
+        : {}),
       "Content-Type": login
         ? "application/x-www-form-urlencoded"
         : "application/json",
@@ -199,6 +254,12 @@ async function api(path: string, body?: Row, patch = false) {
         : JSON.stringify(body)
       : undefined,
   });
+  if (r.status === 401 && protectedRoute && !retried) {
+    await renew();
+    return api(path, body, patch, true);
+  }
+  if (r.status === 401 && path === "auth/verify")
+    throw Error("Invalid or expired code. Check your details and try again.");
   if (r.status === 401 && !login) throw Error("Session expired");
   const result = await r.json().catch(() => null);
   if (!r.ok)
@@ -220,6 +281,11 @@ async function session() {
   const info = await api("session");
   csrf = info.csrf;
   demo = info.demo;
+  shared = info.shared;
+  if (shared && !channel && typeof BroadcastChannel !== "undefined") {
+    channel = new BroadcastChannel("peoplecore-session");
+    channel.onmessage = () => location.reload();
+  }
 }
 function App() {
   const [d, set] = useState<Data>(),
@@ -236,9 +302,17 @@ function App() {
     [offset, skip] = useState(0),
     [sort, order] = useState(""),
     [week, range] = useState(7);
+  const [companies, setCompanies] = useState<Row[]>([]);
   const [careers, publicJobs] = useState<Row[]>();
   async function refresh() {
-    set(await api("workspace"));
+    const snapshot = await api("workspace");
+    if (shared) {
+      activeCompany = snapshot.company;
+      activeSession = snapshot.session;
+      slug = snapshot.slug;
+      setCompanies(await api("memberships"));
+    }
+    set(snapshot);
   }
   async function init() {
     try {
@@ -248,6 +322,7 @@ function App() {
         return;
       }
       try {
+        if (shared) await renew();
         await refresh();
       } catch (e: any) {
         if (e.message !== "Session expired") throw e;
@@ -343,7 +418,31 @@ function App() {
     try {
       if (!modal) await login(values);
       else {
+        if (modal.path === "auth/authenticator") {
+          const setup = await api(modal.path, values);
+          open({
+            title: "Connect authenticator",
+            body: (
+              <>
+                <p>
+                  Add this setup key manually in your authenticator app. Keep it
+                  private.
+                </p>
+                <code style={{ overflowWrap: "anywhere" }}>{setup.secret}</code>
+              </>
+            ),
+            fields: ["otp"],
+            path: "auth/confirm",
+            submit: "Enable authenticator",
+          });
+          return;
+        }
         await api(modal.path!, { ...modal.item, ...values }, modal.patch);
+        if (shared && modal.path === "password") {
+          channel?.postMessage("signed-out");
+          location.reload();
+          return;
+        }
         if (d) await refresh();
         skip(0);
         show(undefined);
@@ -494,6 +593,20 @@ function App() {
         {overlay}
       </div>
     );
+  if (!d && shared)
+    return (
+      <CompanyLogin
+        brand={<Logo />}
+        send={api}
+        signedIn={async (token) => {
+          accessToken = token;
+          activeCompany = "";
+          activeSession = "";
+          await refresh();
+          channel?.postMessage("signed-in");
+        }}
+      />
+    );
   if (!d)
     return (
       <div className="center">
@@ -620,10 +733,14 @@ function App() {
                   ? ["EMPLOYEE", "MANAGER", "HR", "RECRUITER", "ADMIN"]
                   : ["EMPLOYEE"],
               ],
-              ["password", "password"],
+              ...(!shared ? [["password", "password"] as Field] : []),
             ],
             body: (
-              <small>Set an initial password of at least 12 characters.</small>
+              <small>
+                {shared
+                  ? "The employee can activate their account with a code sent to their work email."
+                  : "Set an initial password of at least 12 characters."}
+              </small>
             ),
             submit: "Create employee",
           },
@@ -779,7 +896,7 @@ function App() {
             department: d?.jobs?.find((j) => j.id === r.job)?.department,
             joined: today,
           },
-          fields: [...member, ["password", "password"]],
+          fields: shared ? member : [...member, ["password", "password"]],
           submit: "Create employee",
         });
       const move = (stage: string, title = stage) =>
@@ -1178,6 +1295,32 @@ function App() {
       {menu && <div className="back" onClick={() => toggle("")} />}
       <aside>
         <Logo />
+        {shared && (
+          <select
+            className="company"
+            aria-label="Active company"
+            value={d.company}
+            onChange={async (e) => {
+              const company = e.target.value;
+              if (!company || busy) return;
+              wait(true);
+              try {
+                await api("sessions/switch", { company });
+                channel?.postMessage("switched");
+                location.reload();
+              } catch (e: any) {
+                toast(e.message);
+                wait(false);
+              }
+            }}
+          >
+            {companies.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
         <nav>
           {links.map((p, i) => {
             const [t, I, , group] = pages[p];
@@ -1209,6 +1352,117 @@ function App() {
               body: (
                 <>
                   <p>{me.email}</p>
+                  {shared && (
+                    <>
+                      {d.authenticator ? (
+                        <small>Authenticator enabled</small>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            open({
+                              title: "Enable authenticator",
+                              body: (
+                                <p>
+                                  Enter your password to begin. Once enabled,
+                                  sign-in and password reset will also require
+                                  an authenticator code.
+                                </p>
+                              ),
+                              fields: [["password", "password"]],
+                              path: "auth/authenticator",
+                              submit: "Continue",
+                            })
+                          }
+                        >
+                          Enable authenticator
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const entries: Row[] = await api("auth/history");
+                            open({
+                              title: "Security history",
+                              body: (
+                                <>
+                                  {entries.map((entry, i) => (
+                                    <div key={i}>
+                                      {entry.action.replaceAll("_", " ")}
+                                      <small>
+                                        {formatInstant(
+                                          entry.created,
+                                          zone,
+                                          locale,
+                                        )}
+                                      </small>
+                                    </div>
+                                  ))}
+                                </>
+                              ),
+                            });
+                          } catch (e: any) {
+                            fail(e.message);
+                          }
+                        }}
+                      >
+                        Security history
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const sessions = await api("sessions");
+                            open({
+                              title: "Active sessions",
+                              body: (
+                                <>
+                                  {sessions.map((device: Row) => (
+                                    <div className="device" key={device.id}>
+                                      <b>
+                                        {device.current_session
+                                          ? "This browser"
+                                          : "Other session"}
+                                      </b>
+                                      <small>{device.device}</small>
+                                      <small>
+                                        Started{" "}
+                                        {formatInstant(
+                                          device.created,
+                                          zone,
+                                          locale,
+                                        )}
+                                      </small>
+                                    </div>
+                                  ))}
+                                  <button
+                                    type="button"
+                                    className="text"
+                                    onClick={async () => {
+                                      try {
+                                        await api("auth/logout-all", {});
+                                        channel?.postMessage("signed-out");
+                                        location.reload();
+                                      } catch (e: any) {
+                                        fail(e.message);
+                                      }
+                                    }}
+                                  >
+                                    Sign out everywhere
+                                  </button>
+                                </>
+                              ),
+                            });
+                          } catch (e: any) {
+                            fail(e.message);
+                          }
+                        }}
+                      >
+                        Manage sessions
+                      </button>
+                    </>
+                  )}
                   <label>
                     Regional format
                     <select
@@ -1263,7 +1517,13 @@ function App() {
                   <button
                     type="button"
                     onClick={async () => {
-                      await api("auth/logout", {});
+                      try {
+                        await api("auth/logout", {});
+                      } catch (e: any) {
+                        fail(e.message);
+                        return;
+                      }
+                      channel?.postMessage("signed-out");
                       sessionStorage.signedOut = "1";
                       location.reload();
                     }}
@@ -1382,7 +1642,14 @@ function App() {
               <div className="row heading">
                 <h1>{title}</h1>
                 {page === "jobs" && (
-                  <a href="/#careers" target="_blank">
+                  <a
+                    href={
+                      shared
+                        ? "/?company=" + encodeURIComponent(slug) + "#careers"
+                        : "/#careers"
+                    }
+                    target="_blank"
+                  >
                     Public careers ↗
                   </a>
                 )}

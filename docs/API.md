@@ -31,3 +31,22 @@ Use RFC 9457 application/problem+json with type, title, status, sanitized detail
 - GET /v3/api-docs exposes the generated OpenAPI description to administrators in dev. It is off in demo, staging and prod.
 - GET /actuator/health/liveness and GET /actuator/health/readiness expose status only. Readiness includes PostgreSQL and Redis in dev, staging and prod. Demo readiness checks its H2 database.
 - Requests receive a generated X-Request-ID. Auth, access, rate-limit, validation, constraint and database availability handlers use application/problem+json with requestId. Existing success shapes remain compatible. Unhandled framework failures may still use the default Spring error response.
+
+## Shared profile only
+
+The following routes are relative to /api/v1. First GET /session for the shared flag and CSRF value. Supply X-CSRF-TOKEN and the session cookie on writes. Send the access JWT as a Bearer credential on protected calls. The browser keeps it in memory.
+
+|Method and route|Behavior|
+|---|---|
+|POST /auth/login|JSON username, purpose (login, activate or reset) and password for login. Returns a challenge identifier. Only eligible accounts receive mail.|
+|POST /auth/verify|Challenge UUID, eight-digit code, new password for activation/reset and otp when enrolled. Returns accessToken, company and session. Sets the secure HttpOnly SameSite Strict refresh cookie.|
+|POST /auth/refresh|Rotates the opaque cookie, returning a new five-minute JWT. Reuse revokes the session. Absolute session limit is eight hours.|
+|GET /memberships|Active companies available to the verified account|
+|POST /sessions/switch|Company UUID in the company field. Revokes the previous session on success. Load the new workspace from scratch.|
+|GET /sessions, DELETE /sessions/{id}|List or revoke own sessions|
+|POST /auth/logout, POST /auth/logout-all|Invalidate current session or every session for the account|
+|POST /auth/authenticator, POST /auth/confirm|Current password starts a five-minute setup. Submit otp to confirm. Never log the returned setup key.|
+|GET /auth/history|Last 25 account security events for the current company and global account|
+|GET or POST /careers?company=north-demo|Openings and applications restricted to that company. Browser URL is /?company=north-demo#careers.|
+
+All employee writes, pay records, reviews, attendance and leave paths still use the existing API. Shared employee creation links the account by normalized email and does not set a shared password. POST /password revokes all sessions in shared mode.

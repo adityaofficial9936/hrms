@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 21 December 2026
 
-**Phase 1 implemented and locally verified. Container and hosted CI verification remain pending. P02 has not started.**
+**Phase 2 shared-mode foundation verified locally. Production and hosted CI remain unverified. P03 awaits instruction.**
+
+## Phase 2 evidence
+
+[Shared setup and limitations](docs/SHARED.md) · [API](docs/API.md)
+
+- Added opt-in shared mode, membership-based switching, scoped role permissions, email verification, account recovery, encrypted authenticator enrollment, revocable sessions, JWT access and rotating refresh cookies. Shared mode uses Flyway V3 and V4. Populated legacy databases are excluded.
+- Eight tests passed in SharedTest using PostgreSQL 19, a restricted login, a single-connection pool, intercepted mail and a real Chrome browser. Coverage includes direct foreign-key and row-policy rejection, lower-privilege switching, rollback, public careers, revoked grants, repeated codes, session replay, account lockout, recovery, employee activation and deactivation.
+- The default build passed nine pilot and architecture tests. It skips the eight separately executed shared tests and seven Docker-only tests. Two frontend tests, lint, web bundle, demo readiness and the desktop/tablet/mobile browser checks passed.
+- No external mail sent. The temporary database was stopped. No production changes. Provider verification, Docker, hosted CI, platform support controls, import of existing customers, and isolation of future storage, cache and worker paths remain outstanding. No SaaS module is marked production complete.
 
 ## Phase 1 evidence
 

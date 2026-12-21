@@ -1,10 +1,10 @@
 # PeopleCore
 
-[Phase 1 status](PROGRESS.md) · [Product scope](docs/PRD.md) · [Feature register](FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Delivery plan](IMPLEMENTATION_PLAN.md)
+[Phase 2 status](PROGRESS.md) · [Product scope](docs/PRD.md) · [Feature register](FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Delivery plan](IMPLEMENTATION_PLAN.md)
 
-Phase 1 adds the foundation, including a navy interface, light and dark themes, readiness checks and an offline fallback. [Local PostgreSQL and Redis instructions](docs/DEPLOYMENT.md) are available. Shared tenant security is still pending.
+Phase 1 adds the foundation, including a navy interface, light and dark themes, readiness checks and an offline fallback. [Local PostgreSQL and Redis instructions](docs/DEPLOYMENT.md) are available. [Phase 2 shared mode](docs/SHARED.md) is available separately for evaluation. It requires a new database. The local demo remains single-company.
 
-Single-company HR and recruiting pilot. Use synthetic data until the production checks below are complete.
+Default mode is a single-company HR and recruiting pilot. Use synthetic data until the production checks below are complete.
 
 ## Try the application
 
@@ -23,7 +23,7 @@ Use JDK 21, the included Maven Wrapper, Node 22.16.0 and npm. This machine also 
 
 The packaged Java application is `target/peoplecore-1.0.0.jar`. The default tests run in memory. For PostgreSQL set TEST_URL (JDBC), TEST_USER and TEST_PASSWORD together using a **fresh disposable database**. Tests run migrations and insert test accounts and records. Never supply a shared database. Run `cd web && node check.mjs` with Chrome installed and the seeded local demo running. Screenshots are written to `target/screens/`. The GitHub Actions workflow is configured to exercise PostgreSQL and build the container. Docker and hosted CI have not been run locally.
 
-## Deployment configuration
+## Legacy single-company deployment configuration
 
 Build with `docker build -t peoplecore .` or use the packaged JAR. Leave the demo profile off. Inject the following variables from a secret manager.
 
@@ -43,7 +43,7 @@ Start one instance with `java -jar target/peoplecore-1.0.0.jar`. Place it behind
 - India Standard Time, one shift per calendar day, arrival after 09:30 marked late. Hours use elapsed time without break adjustments. Leave excludes weekends. Pending and approved leave reserve 10 casual, 10 sick and 18 earned days per year. No holiday exclusions, carryover or multi-stage approvals.
 - Simulated monthly payslips use basic pay plus allowances less manually entered deductions. Print or save as PDF from Payroll. No statutory calculations, approvals, bank transfers or filings.
 
-## Before using real employee data
+## Before using real employee data in any profile
 
 Complete security and privacy review, role and department access tests with your policies, secret rotation, session revocation, MFA or SSO, secure invitations and password recovery. Replace manual password distribution. Review public application consent, retention and spam controls. Set up backups and restore drills, monitoring, central audit retention, vulnerability scanning and load testing. Add server-side pagination for larger datasets. Validate leave, attendance and payroll rules with the responsible owners before enabling them.
 

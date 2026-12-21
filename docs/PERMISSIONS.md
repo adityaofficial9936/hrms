@@ -1,5 +1,7 @@
 # Proposed access model
 
+> Phase 2 adds an opt-in [shared profile](SHARED.md). Its runbook distinguishes the implemented boundaries from the pilot and target design below.
+
 Authorize an action only when account, session, tenant, membership, entitlement, permission, resource relationship and field scope all pass. Re-evaluate after delegation expiry and on delayed work. Reject conflicting duties even when roles overlap.
 
 |Role|Allowed scope|Default restriction|

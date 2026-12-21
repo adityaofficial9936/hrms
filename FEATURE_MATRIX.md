@@ -11,8 +11,8 @@ P15 · Requires M02, M31. Provision once per owner request and deny suspended wr
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
 |F01-01|Super admin dashboard.|Planned|Counts and visible fields match the authorized fixture across pages|T01-01|
-|F01-02|Company registration and tenant provisioning.|Planned|One valid request persists once and duplicate input cannot double-post|T01-02|
-|F01-03|Company approval, suspension and reactivation.|Planned|Only eligible actors advance the task once with a recorded decision|T01-03|
+|F01-02|Company registration and tenant provisioning.|Partial|One valid request persists once and duplicate input cannot double-post|T01-02|
+|F01-03|Company approval, suspension and reactivation.|Partial|Only eligible actors advance the task once with a recorded decision|T01-03|
 |F01-04|Subscription plan management.|Planned|Verify subscription plan management against the approved business fixture and reject out-of-scope access|T01-04|
 |F01-05|Free trial management.|Planned|Verify free trial management against the approved business fixture and reject out-of-scope access|T01-05|
 |F01-06|Feature-based subscription restrictions.|Planned|Verify feature-based subscription restrictions against the approved business fixture and reject out-of-scope access|T01-06|
@@ -36,26 +36,26 @@ P02 · Requires foundation. Revoked membership invalidates the next protected ac
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F02-01|Secure login.|Pilot|Valid grant succeeds and invalid or revoked credentials fail|T02-01|
-|F02-02|Invitation-based registration.|Planned|One valid request persists once and duplicate input cannot double-post|T02-02|
-|F02-03|Email verification.|Planned|Only eligible recipients receive the intended event once|T02-03|
-|F02-04|Forgot and reset password.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T02-04|
-|F02-05|Multi-factor authentication.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T02-05|
-|F02-06|JWT access and refresh tokens.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T02-06|
-|F02-07|Refresh-token rotation.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T02-07|
-|F02-08|Session and device management.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T02-08|
-|F02-09|Logout from all devices.|Planned|Verify logout from all devices against the approved business fixture and reject out-of-scope access|T02-09|
-|F02-10|Login attempt restrictions.|Pilot|Valid grant succeeds and invalid or revoked credentials fail|T02-10|
-|F02-11|Account lockout policies.|Planned|Saved changes affect only the intended scope and version|T02-11|
+|F02-01|Secure login.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T02-01|
+|F02-02|Invitation-based registration.|Partial|One valid request persists once and duplicate input cannot double-post|T02-02|
+|F02-03|Email verification.|Partial|Only eligible recipients receive the intended event once|T02-03|
+|F02-04|Forgot and reset password.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T02-04|
+|F02-05|Multi-factor authentication.|Local pass|Valid grant succeeds and invalid or revoked credentials fail|T02-05|
+|F02-06|JWT access and refresh tokens.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T02-06|
+|F02-07|Refresh-token rotation.|Local pass|Valid grant succeeds and invalid or revoked credentials fail|T02-07|
+|F02-08|Session and device management.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T02-08|
+|F02-09|Logout from all devices.|Local pass|Verify logout from all devices against the approved business fixture and reject out-of-scope access|T02-09|
+|F02-10|Login attempt restrictions.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T02-10|
+|F02-11|Account lockout policies.|Partial|Saved changes affect only the intended scope and version|T02-11|
 |F02-12|Configurable password policies.|Planned|Saved changes affect only the intended scope and version|T02-12|
 |F02-13|Single sign-on using OIDC or SAML.|External|Verify single sign-on using oidc or saml against the approved business fixture and reject out-of-scope access|T02-13|
-|F02-14|Role-based access control.|Pilot|Valid grant succeeds and invalid or revoked credentials fail|T02-14|
-|F02-15|Permission-based access control.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T02-15|
-|F02-16|Resource-level authorization.|Pilot|Verify resource-level authorization against the approved business fixture and reject out-of-scope access|T02-16|
+|F02-14|Role-based access control.|Local pass|Valid grant succeeds and invalid or revoked credentials fail|T02-14|
+|F02-15|Permission-based access control.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T02-15|
+|F02-16|Resource-level authorization.|Partial|Verify resource-level authorization against the approved business fixture and reject out-of-scope access|T02-16|
 |F02-17|Custom roles.|Planned|Saved changes affect only the intended scope and version|T02-17|
 |F02-18|Temporary permission delegation.|Planned|Only eligible actors advance the task once with a recorded decision|T02-18|
-|F02-19|Authentication audit history.|Pilot|Counts and visible fields match the authorized fixture across pages|T02-19|
-|F02-20|Employee account deactivation.|Planned|Verify employee account deactivation against the approved business fixture and reject out-of-scope access|T02-20|
+|F02-19|Authentication audit history.|Partial|Counts and visible fields match the authorized fixture across pages|T02-19|
+|F02-20|Employee account deactivation.|Local pass|Verify employee account deactivation against the approved business fixture and reject out-of-scope access|T02-20|
 
 ## M03 · Organization management
 
@@ -731,16 +731,16 @@ P02 · Requires foundation. Denied access is traceable without storing sensitive
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F31-01|Organization-level data isolation.|Planned|Verify organization-level data isolation against the approved business fixture and reject out-of-scope access|T31-01|
-|F31-02|Database-level tenant safeguards.|Planned|Verify database-level tenant safeguards against the approved business fixture and reject out-of-scope access|T31-02|
-|F31-03|Encryption in transit.|Planned|Verify encryption in transit against the approved business fixture and reject out-of-scope access|T31-03|
+|F31-01|Organization-level data isolation.|Partial|Verify organization-level data isolation against the approved business fixture and reject out-of-scope access|T31-01|
+|F31-02|Database-level tenant safeguards.|Local pass|Verify database-level tenant safeguards against the approved business fixture and reject out-of-scope access|T31-02|
+|F31-03|Encryption in transit.|Partial|Verify encryption in transit against the approved business fixture and reject out-of-scope access|T31-03|
 |F31-04|Encryption at rest.|Planned|Verify encryption at rest against the approved business fixture and reject out-of-scope access|T31-04|
-|F31-05|Sensitive field encryption where required.|Planned|Verify sensitive field encryption where required against the approved business fixture and reject out-of-scope access|T31-05|
+|F31-05|Sensitive field encryption where required.|Partial|Verify sensitive field encryption where required against the approved business fixture and reject out-of-scope access|T31-05|
 |F31-06|Password hashing.|Pilot|Valid grant succeeds and invalid or revoked credentials fail|T31-06|
 |F31-07|Secure secret management.|Planned|Verify secure secret management against the approved business fixture and reject out-of-scope access|T31-07|
-|F31-08|API rate limiting.|Planned|Verify api rate limiting against the approved business fixture and reject out-of-scope access|T31-08|
-|F31-09|Security event logging.|Planned|Verify security event logging against the approved business fixture and reject out-of-scope access|T31-09|
-|F31-10|Append-only audit records.|Planned|Verify append-only audit records against the approved business fixture and reject out-of-scope access|T31-10|
+|F31-08|API rate limiting.|Partial|Verify api rate limiting against the approved business fixture and reject out-of-scope access|T31-08|
+|F31-09|Security event logging.|Partial|Verify security event logging against the approved business fixture and reject out-of-scope access|T31-09|
+|F31-10|Append-only audit records.|Local pass|Verify append-only audit records against the approved business fixture and reject out-of-scope access|T31-10|
 |F31-11|Employee data access logs.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T31-11|
 |F31-12|Payroll access logs.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T31-12|
 |F31-13|Configurable data retention.|Planned|Verify configurable data retention against the approved business fixture and reject out-of-scope access|T31-13|
@@ -800,8 +800,8 @@ P16 · Requires M30, M31. Generated suggestions never directly change employment
 |B06|Payroll is generated twice|Planned|P17|Prevent duplicate finalized payroll|TB06|
 |B07|Salary changes after payroll finalization|Planned|P17|Create an adjustment instead of overwriting history|TB07|
 |B08|Email provider fails|Planned|P17|Retry notification without repeating business operation|TB08|
-|B09|Employee changes an API resource ID|Planned|P17|Reject unauthorized resource access|TB09|
-|B10|Company A requests Company B's data|Planned|P17|Deny access and record relevant security event|TB10|
+|B09|Employee changes an API resource ID|Partial|P17|Reject unauthorized resource access|TB09|
+|B10|Company A requests Company B's data|Partial|P17|Deny access and record relevant security event|TB10|
 |B11|Payment webhook arrives multiple times|Planned|P17|Process the payment event idempotently|TB11|
 |B12|Employee resigns|Planned|P17|Revoke access according to approved separation policy|TB12|
 |B13|Manager is unavailable|Planned|P17|Route approval through authorized delegation|TB13|
@@ -843,14 +843,14 @@ The referenced sections of docs/MASTER_PROMPT.md define the full contract for ea
 |N01|§3 Toolchains and compatibility|Local pass|P01|Clean builds reproduce pinned dependency graph and wrapper checksums|TN01|
 |N02|§4 Package boundaries|Local pass|P01|Architecture test rejects cycles and private repository imports|TN02|
 |N03|§4 Transactional outbox|Planned|P04|Rollback emits nothing and replay produces one receipt per consumer|TN03|
-|N04|§5 Tenant verification|Planned|P02|Pool reuse after rollback, forged workspace IDs and revoked grants disclose zero rows|TN04|
-|N05|§5 Indirect tenant surfaces|Planned|P02|Files, caches, background tasks, exports and search pass isolation suite|TN05|
-|N06|§7 Data integrity|Planned|P02|Flyway upgrade and fresh install agree. Composite references reject foreign tenants|TN06|
+|N04|§5 Tenant verification|Local pass|P02|Pool reuse after rollback, forged workspace IDs and revoked grants disclose zero rows|TN04|
+|N05|§5 Indirect tenant surfaces|Partial|P02|Files, caches, background tasks, exports and search pass isolation suite|TN05|
+|N06|§7 Data integrity|Partial|P02|Flyway upgrade and fresh install agree. Composite references reject foreign tenants|TN06|
 |N07|§7 Time and money|Planned|P03|Local day boundaries and decimal precision match reviewed fixtures|TN07|
 |N08|§7 Read performance|Planned|P03|Bounded pages have stable sort order and constant query count as page size grows|TN08|
 |N09|§8 REST conventions|Partial|P01|OpenAPI contracts match DTOs, validation, request IDs, pagination and problem details|TN09|
 |N10|§8 Idempotency|Planned|P04|Identical keys replay the authorized response and altered input returns conflict|TN10|
-|N11|§9 Browser security|Planned|P02|Cross-origin writes fail, headers match policy and persistent storage contains no long-lived token|TN11|
+|N11|§9 Browser security|Partial|P02|Cross-origin writes fail, headers match policy and persistent storage contains no long-lived token|TN11|
 |N12|§9 Secret handling|Partial|P01|Missing required credentials prevent startup. Logs and scans contain no secrets|TN12|
 |N13|§10 Workflow consistency|Planned|P04|Reject stale decisions, invalid transitions and duplicate effects after retry|TN13|
 |N14|§11 Payroll separation|Review|P09|Simulation cannot finalize and no unverified rule enters a live run|TN14|
@@ -865,3 +865,7 @@ The referenced sections of docs/MASTER_PROMPT.md define the full contract for ea
 ### Phase 1 evidence
 
 Local pass covers the clean staged-source build and the two package rules. Partial indicates remaining acceptance scope. N09 covers the directory cursor contract and selected problem responses. N12 covers profile checks, with hosted scanning pending. N15 covers theme and keyboard smoke at three widths, with full accessibility and permission combinations pending. N16 retains existing route states without comprehensive error injection. N20 covers localized formatting, display-zone controls and a public-only offline cache. Live currency configuration and organization time zones require the future organization model. See [progress](PROGRESS.md) for execution details.
+
+### Phase 2 evidence
+
+SharedTest exercises the opt-in shared profile only. Local pass refers to tested operations with synthetic records. Email activation and recovery used a captured message. Authenticator enrollment is optional. Access tokens are JWTs and refresh credentials are opaque. Role grants are fixed defaults. Current browser exports derive from scoped workspace results. Support, private files, shared caches and background jobs remain outside verified coverage. See [shared-mode limits](docs/SHARED.md).

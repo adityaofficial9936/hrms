@@ -27,9 +27,12 @@ class Recruitment {
   }
 
   @GetMapping("/careers")
-  List<Map<String, Object>> openings() {
+  List<Map<String, Object>> openings(
+    @RequestParam(required = false) String company
+  ) {
+    a.publicCompany(company);
     return db.queryForList(
-      "select * from jobs where status='Open' order by id desc"
+      "select id,title,department,location,status from jobs where status='Open' order by id desc"
     );
   }
 
@@ -55,7 +58,10 @@ class Recruitment {
   @PreAuthorize(HIRING)
   void close(@PathVariable long id) {
     a.log("Closed job #" + id);
-    db.update("update jobs set status='Closed' where id=?", id);
+    require(
+      db.update("update jobs set status='Closed' where id=?", id) == 1,
+      "Job unavailable"
+    );
   }
 
   record Applicant(
@@ -65,7 +71,11 @@ class Recruitment {
   ) {}
 
   @PostMapping("/careers")
-  void apply(@Valid @RequestBody Applicant c) {
+  void apply(
+    @Valid @RequestBody Applicant c,
+    @RequestParam(required = false) String company
+  ) {
+    a.publicCompany(company);
     require(
       db.update(
         "insert into applications(job,name,email) select id,?,? from jobs where id=? and status='Open'",

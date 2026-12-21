@@ -36,6 +36,7 @@ public class PeopleCore {
   }
 
   @Bean
+  @Profile("!shared")
   UserDetailsService users(JdbcTemplate db) {
     return email ->
       db
@@ -62,11 +63,14 @@ public class PeopleCore {
       "csrf",
       token.getToken(),
       "demo",
-      env.matchesProfiles("demo")
+      env.matchesProfiles("demo"),
+      "shared",
+      env.matchesProfiles("shared")
     );
   }
 
   @Bean
+  @Profile("!shared")
   SecurityFilterChain chain(
     HttpSecurity http,
     com.peoplecore.foundation.ApiErrors errors,
@@ -171,6 +175,7 @@ public class PeopleCore {
   }
 
   @Bean
+  @Profile("!shared")
   ApplicationRunner setup(
     JdbcTemplate db,
     Environment env,

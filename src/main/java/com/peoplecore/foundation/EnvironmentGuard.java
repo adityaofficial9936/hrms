@@ -40,6 +40,35 @@ public final class EnvironmentGuard
     );
     required(env, "spring.datasource.username");
     required(env, "spring.datasource.password");
+    if (env.matchesProfiles("shared")) {
+      for (String key : java.util.List.of(
+        "MIGRATION_USER",
+        "MIGRATION_PASSWORD",
+        "SMTP_HOST",
+        "SMTP_USER",
+        "SMTP_PASSWORD",
+        "JWT_SECRET",
+        "MFA_KEY",
+        "MFA_SALT"
+      ))
+        required(env, key);
+      if (
+        !"peoplecore_app".equals(
+          env.getProperty("spring.datasource.username")
+        ) ||
+        "peoplecore_app".equals(env.getProperty("spring.flyway.user")) ||
+        !url.equals(env.getProperty("spring.flyway.url")) ||
+        !env.getProperty(
+          "server.servlet.session.cookie.secure",
+          Boolean.class,
+          false
+        ) ||
+        (!url.matches("jdbc:postgresql://127[.]0[.]0[.]1:[0-9]+/[^?]+") &&
+          !url.matches(".*[?&]sslmode=verify-full(&.*)?"))
+      ) throw new IllegalStateException(
+        "Shared mode requires separate database roles, secure cookies and a local or TLS database"
+      );
+    }
     if (env.matchesProfiles("dev | prod | staging")) required(
       env,
       "spring.data.redis.password"

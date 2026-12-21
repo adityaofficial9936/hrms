@@ -43,6 +43,20 @@ class Workspace {
     boolean manager = role.equals("MANAGER");
     var out = new HashMap<String, Object>();
     out.put("me", me);
+    if (access.shared()) {
+      out.put("company", access.grant().company());
+      out.put("session", access.grant().session());
+      out.put("slug", access.grant().slug());
+      out.put(
+        "authenticator",
+        db.queryForObject(
+          "select authenticator is not null from accounts where id=?",
+          Boolean.class,
+          access.grant().account()
+        )
+      );
+      access.log("Viewed workspace including scoped payroll");
+    }
     out.put("today", LocalDate.now());
     out.put(
       "departments",
@@ -103,7 +117,10 @@ class Workspace {
         )
       );
     }
-    if (role.equals("ADMIN")) out.put(
+    if (
+      role.equals("ADMIN") &&
+      (!access.shared() || access.grant().permissions().contains("audit.read"))
+    ) out.put(
       "audit",
       db.queryForList("select * from audit order by id desc limit 500")
     );
@@ -116,7 +133,7 @@ class Workspace {
   @PreAuthorize("hasRole('ADMIN')")
   void department(@Valid @RequestBody Department d) {
     access.log("Added department " + d.name);
-    db.update("insert into departments values(?)", d.name.trim());
+    db.update("insert into departments(name) values(?)", d.name.trim());
   }
 
   record Member(
@@ -141,9 +158,10 @@ class Workspace {
       "Only administrators assign privileged roles"
     );
     Access.require(
-      m.password != null &&
-        m.password.length() >= 12 &&
-        m.password.getBytes().length <= 72,
+      access.shared() ||
+        (m.password != null &&
+          m.password.length() >= 12 &&
+          m.password.getBytes().length <= 72),
       "Password requires at least 12 characters and at most 72 bytes"
     );
     db.update(
@@ -154,8 +172,9 @@ class Workspace {
       m.title,
       m.joined,
       m.access_role,
-      encoder.encode(m.password)
+      access.shared() ? "!" : encoder.encode(m.password)
     );
+    access.link(m.email.toLowerCase(Locale.ROOT));
     if (m.application != null) {
       Access.require(
         m.access_role.equals("EMPLOYEE"),
@@ -185,6 +204,10 @@ class Workspace {
   @PostMapping("/password")
   void password(@Valid @RequestBody Password change) {
     long id = access.id();
+    if (access.shared()) {
+      access.changePassword(change.current, change.password, encoder);
+      return;
+    }
     String hash = db.queryForObject(
       "select password_hash from employees where id=? for update",
       String.class,
@@ -239,6 +262,7 @@ class Workspace {
   void disable(@PathVariable long id) {
     Access.require(id != access.id(), "Cannot deactivate yourself");
     access.log("Deactivated employee " + id);
+    access.disable(id);
     Access.require(
       db.update(
         "update employees set active=false where id=? and active=true",

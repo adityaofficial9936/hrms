@@ -83,6 +83,7 @@ class Compensation {
 
   @PatchMapping("/reviews/{id}")
   void review(@PathVariable long id, @Valid @RequestBody Review r) {
+    a.id();
     var owner = db.queryForList(
       "select employee from reviews where id=?",
       Long.class,

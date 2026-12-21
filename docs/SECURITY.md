@@ -1,5 +1,7 @@
 # Threat model and verification plan
 
+> Phase 2 adds an opt-in [shared profile](SHARED.md). Its runbook distinguishes the implemented boundaries from the pilot and target design below.
+
 Assets include credentials, membership grants, employee identifiers, bank and salary details, applicant files, decisions, signing material and recovery copies. Trust boundaries are the browser and edge, application and database, worker and queue, private storage and scanner, platform support and tenant, and each external provider. Assume anonymous applicants, malicious insiders, compromised accounts, replayed messages and accidental operator mistakes.
 
 |Priority and threat|Required mitigation|Evidence before enablement|

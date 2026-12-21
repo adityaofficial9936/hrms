@@ -1,0 +1,585 @@
+package com.peoplecore;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.Cookie;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@EnabledIfSystemProperty(named = "shared.integration", matches = "true")
+@SpringBootTest(
+  webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+  properties = "spring.datasource.hikari.maximum-pool-size=1"
+)
+@ActiveProfiles("shared")
+@AutoConfigureMockMvc
+class SharedTest {
+
+  @Autowired
+  MockMvc mvc;
+
+  @Autowired
+  JdbcTemplate db;
+
+  @Autowired
+  TransactionTemplate transaction;
+
+  @Autowired
+  ObjectMapper mapper;
+
+  @MockitoBean
+  org.springframework.mail.javamail.JavaMailSenderImpl mail;
+
+  final AtomicReference<String> code = new AtomicReference<>();
+  final String api = "/api/v1/";
+  final String tag = UUID.randomUUID().toString().substring(0, 8);
+  final String email = tag + "@example.test";
+  final String password = UUID.randomUUID().toString();
+  UUID a, b, foreign;
+  JdbcTemplate owner;
+
+  @BeforeEach
+  void prepare() {
+    owner = new JdbcTemplate(
+      new DriverManagerDataSource(
+        System.getenv("DATABASE_URL"),
+        System.getenv("MIGRATION_USER"),
+        System.getenv("MIGRATION_PASSWORD")
+      )
+    );
+    a = company("a", "Alpha", email);
+    b = company("b", "Bravo", email);
+    foreign = company("z", "Zulu", "other" + email);
+    doAnswer(call -> {
+      SimpleMailMessage msg = call.getArgument(0);
+      code.set(msg.getText().split(" is ")[1].substring(0, 8));
+      return null;
+    })
+      .when(mail)
+      .send(any(SimpleMailMessage.class));
+  }
+
+  UUID company(String slug, String name, String user) {
+    return owner.queryForObject(
+      "select provision_company(?,?,?,?)",
+      UUID.class,
+      slug + tag,
+      name,
+      user,
+      name + " owner"
+    );
+  }
+
+  record Auth(String token, Cookie cookie) {}
+
+  Auth postToken(
+    String path,
+    Map<String, ?> input,
+    String auth,
+    Cookie cookie
+  ) throws Exception {
+    var request = post(api + path)
+      .with(csrf())
+      .contentType("application/json")
+      .content(mapper.writeValueAsBytes(input));
+    if (auth != null) request.header("Authorization", "Bearer " + auth);
+    if (cookie != null) request.cookie(cookie);
+    var r = mvc
+      .perform(request)
+      .andExpect(status().isOk())
+      .andReturn()
+      .getResponse();
+    assertTrue(r.getHeader("Set-Cookie").contains("HttpOnly"));
+    assertTrue(r.getHeader("Set-Cookie").contains("Secure"));
+    return new Auth(
+      mapper.readTree(r.getContentAsString()).get("accessToken").asText(),
+      r.getCookie("__Host-pc")
+    );
+  }
+
+  Auth login(String purpose) throws Exception {
+    var result = mvc
+      .perform(
+        post(api + "auth/login")
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "username",
+                email,
+                "purpose",
+                purpose,
+                "password",
+                password
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk())
+      .andReturn();
+    String id = mapper
+      .readTree(result.getResponse().getContentAsString())
+      .get("challenge")
+      .asText();
+    assertNotNull(code.get());
+    var body = Map.of(
+      "challenge",
+      id,
+      "code",
+      code.get(),
+      "password",
+      password
+    );
+    var grant = postToken("auth/verify", body, null, null);
+    mvc
+      .perform(
+        post(api + "auth/verify")
+          .with(csrf())
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(body))
+      )
+      .andExpect(status().isUnauthorized());
+    return grant;
+  }
+
+  void bind(UUID tenant) {
+    db.queryForObject(
+      "select set_config('peoplecore.tenant',?,true)",
+      String.class,
+      tenant.toString()
+    );
+  }
+
+  @Test
+  void scopeAndRelationships() {
+    assertEquals(
+      "peoplecore_app",
+      db.queryForObject("select current_user", String.class)
+    );
+    assertEquals(
+      0,
+      db.queryForObject("select count(*) from employees", Integer.class)
+    );
+    Long other = transaction.execute(status -> {
+      bind(b);
+      return db.queryForObject("select id from employees", Long.class);
+    });
+    assertThrows(
+      org.springframework.dao.DataIntegrityViolationException.class,
+      () ->
+        transaction.executeWithoutResult(status -> {
+          bind(a);
+          db.update(
+            "insert into attendance(employee,work_day,arrival) values(?,current_date,now())",
+            other
+          );
+        })
+    );
+    assertThrows(org.springframework.dao.DataAccessException.class, () ->
+      transaction.executeWithoutResult(status -> {
+        bind(a);
+        db.update("insert into departments(tenant_id,name) values(?,'Bad')", b);
+      })
+    );
+    assertThrows(org.springframework.dao.DataAccessException.class, () ->
+      db.update("delete from audit")
+    );
+    assertEquals(
+      0,
+      db.queryForObject("select count(*) from employees", Integer.class)
+    );
+  }
+
+  @Test
+  void tenants() throws Exception {
+    var alpha = login("activate");
+    String bearer = "Bearer " + alpha.token;
+    mvc
+      .perform(
+        get(api + "workspace")
+          .header("Authorization", bearer)
+          .header("X-Tenant-ID", b)
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.employees.length()").value(1))
+      .andExpect(jsonPath("$.me.name").value("Alpha owner"));
+    mvc
+      .perform(
+        post(api + "sessions/switch")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content("{\"company\":\"" + foreign + "\"}")
+      )
+      .andExpect(status().isForbidden());
+    Long other = transaction.execute(status -> {
+      bind(b);
+      return db.queryForObject("select id from employees", Long.class);
+    });
+    mvc
+      .perform(
+        post(api + "employees/" + other + "/deactivate")
+          .with(csrf())
+          .header("Authorization", bearer)
+      )
+      .andExpect(status().isConflict());
+    mvc
+      .perform(
+        post(api + "jobs")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            """
+            {"title":"Engineer","department":"People","location":"Remote"}
+            """
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "careers?company=b" + tag))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.length()").value(0));
+    var result = mvc
+      .perform(get(api + "careers?company=a" + tag))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.length()").value(1))
+      .andReturn();
+    long job = mapper
+      .readTree(result.getResponse().getContentAsString())
+      .get(0)
+      .get("id")
+      .asLong();
+    mvc
+      .perform(
+        post(api + "careers?company=b" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            "{\"job\":" +
+              job +
+              ",\"name\":\"Test\",\"email\":\"test@example.test\"}"
+          )
+      )
+      .andExpect(status().isConflict());
+    var bravo = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      alpha.token,
+      null
+    );
+    mvc
+      .perform(get(api + "workspace").header("Authorization", bearer))
+      .andExpect(status().isUnauthorized());
+    mvc
+      .perform(
+        get(api + "workspace").header("Authorization", "Bearer " + bravo.token)
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.me.name").value("Bravo owner"));
+    owner.update("update companies set active=false where id=?", b);
+    mvc
+      .perform(
+        get(api + "workspace").header("Authorization", "Bearer " + bravo.token)
+      )
+      .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void replay() throws Exception {
+    var first = login("activate");
+    var second = postToken("auth/refresh", Map.of(), null, first.cookie);
+    mvc
+      .perform(
+        post(api + "auth/refresh")
+          .with(csrf())
+          .cookie(first.cookie)
+      )
+      .andExpect(status().isUnauthorized());
+    mvc
+      .perform(
+        get(api + "workspace").header("Authorization", "Bearer " + second.token)
+      )
+      .andExpect(status().isUnauthorized());
+    var third = login("login");
+    mvc
+      .perform(
+        post(api + "auth/logout-all")
+          .with(csrf())
+          .header("Authorization", "Bearer " + third.token)
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(
+        get(api + "workspace").header("Authorization", "Bearer " + third.token)
+      )
+      .andExpect(status().isUnauthorized());
+  }
+
+  @org.springframework.boot.test.web.server.LocalServerPort
+  int port;
+
+  void employeeRole() {
+    transaction.executeWithoutResult(status -> {
+      bind(b);
+      db.update("update employees set access_role='EMPLOYEE'");
+    });
+  }
+
+  @Test
+  void reducedPermissions() throws Exception {
+    employeeRole();
+    var alpha = login("activate");
+    var bravo = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      alpha.token,
+      null
+    );
+    String bearer = "Bearer " + bravo.token;
+    mvc
+      .perform(get(api + "employees").header("Authorization", bearer))
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(get(api + "workspace").header("Authorization", bearer))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.audit").doesNotExist())
+      .andExpect(jsonPath("$.me.access_role").value("EMPLOYEE"));
+    mvc
+      .perform(
+        post(api + "payroll/generate")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content("{}")
+      )
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(
+        post(api + "attendance/check-in").header("Authorization", bearer)
+      )
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(
+        post(api + "attendance/check-in")
+          .with(csrf())
+          .header("Authorization", bearer)
+      )
+      .andExpect(status().isOk());
+    owner.update("update memberships set active=false where tenant_id=?", b);
+    mvc
+      .perform(get(api + "workspace").header("Authorization", bearer))
+      .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void accountRecovery() throws Exception {
+    var first = login("activate");
+    var replacement = login("reset");
+    mvc
+      .perform(
+        get(api + "workspace").header("Authorization", "Bearer " + first.token)
+      )
+      .andExpect(status().isUnauthorized());
+    mvc
+      .perform(
+        get(api + "workspace").header(
+          "Authorization",
+          "Bearer " + replacement.token
+        )
+      )
+      .andExpect(status().isOk());
+    for (int i = 0; i < 5; i++) mvc
+      .perform(
+        post(api + "auth/login")
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "username",
+                email,
+                "purpose",
+                "login",
+                "password",
+                "incorrect"
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    assertTrue(
+      db.queryForObject(
+        "select locked_until>now() from accounts where email=?",
+        Boolean.class,
+        email
+      )
+    );
+  }
+
+  @Test
+  @EnabledIfSystemProperty(named = "shared.browser", matches = "true")
+  void browser() throws Exception {
+    employeeRole();
+    var child = new ProcessBuilder(
+      "node",
+      "web/shared-check.mjs",
+      "http://127.0.0.1:" + port + "/",
+      email
+    )
+      .redirectError(ProcessBuilder.Redirect.INHERIT)
+      .start();
+    try {
+      for (
+        int i = 0;
+        i < 250 && code.get() == null && child.isAlive();
+        i++
+      ) Thread.sleep(100);
+      assertNotNull(code.get(), "Browser did not request an activation code");
+      try (var writer = child.outputWriter()) {
+        writer.write(code.get() + "\n");
+      }
+      assertTrue(child.waitFor(60, java.util.concurrent.TimeUnit.SECONDS));
+      assertEquals(0, child.exitValue());
+    } finally {
+      child.destroy();
+    }
+  }
+
+  @Test
+  void authenticatorEnrollment() throws Exception {
+    var auth = login("activate");
+    String bearer = "Bearer " + auth.token;
+    var setup = mvc
+      .perform(
+        post(api + "auth/authenticator")
+          .header("Authorization", bearer)
+          .with(csrf())
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(Map.of("password", password)))
+      )
+      .andExpect(status().isOk())
+      .andReturn();
+    String secret = mapper
+      .readTree(setup.getResponse().getContentAsString())
+      .get("secret")
+      .asText();
+    long step = java.time.Instant.now().getEpochSecond() / 30;
+    var generator = new dev.samstevens.totp.code.DefaultCodeGenerator();
+    var otp = generator.generate(secret, step - 1);
+    mvc
+      .perform(
+        post(api + "auth/confirm")
+          .header("Authorization", bearer)
+          .with(csrf())
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(Map.of("otp", otp)))
+      )
+      .andExpect(status().isOk());
+    assertNotEquals(
+      secret,
+      db.queryForObject(
+        "select authenticator from accounts where email=?",
+        String.class,
+        email
+      )
+    );
+    var result = mvc
+      .perform(
+        post(api + "auth/login")
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "username",
+                email,
+                "purpose",
+                "login",
+                "password",
+                password
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk())
+      .andReturn();
+    String id = mapper
+      .readTree(result.getResponse().getContentAsString())
+      .get("challenge")
+      .asText();
+    var body = new HashMap<>(
+      Map.of("challenge", id, "code", code.get(), "otp", otp)
+    );
+    mvc
+      .perform(
+        post(api + "auth/verify")
+          .with(csrf())
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(body))
+      )
+      .andExpect(status().isUnauthorized());
+    body.put(
+      "otp",
+      generator.generate(secret, java.time.Instant.now().getEpochSecond() / 30)
+    );
+    postToken("auth/verify", body, null, null);
+  }
+
+  @Test
+  void newMemberAndDeactivation() throws Exception {
+    String bearer = "Bearer " + login("activate").token;
+    String employee = "new" + email;
+    mvc
+      .perform(
+        post(api + "employees")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            """
+             {"name":"Member","email":"%s","department":"People","title":"Assistant","joined":"2026-01-01","access_role":"EMPLOYEE"}
+            """.formatted(employee)
+          )
+      )
+      .andExpect(status().isOk());
+    var id = db.queryForObject(
+      "select employee from memberships join accounts on account_id=accounts.id where email=?",
+      Long.class,
+      employee
+    );
+    mvc
+      .perform(
+        post(api + "employees/" + id + "/deactivate")
+          .with(csrf())
+          .header("Authorization", bearer)
+      )
+      .andExpect(status().isOk());
+    assertFalse(
+      db.queryForObject(
+        "select active from memberships where employee=?",
+        Boolean.class,
+        id
+      )
+    );
+  }
+}

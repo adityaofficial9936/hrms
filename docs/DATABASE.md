@@ -1,5 +1,7 @@
 # Database design and migration
 
+> Phase 2 adds an opt-in [shared profile](SHARED.md). Its runbook distinguishes the implemented boundaries from the pilot and target design below.
+
 V1 contains departments keyed by name, globally unique employee email, attendance keyed by employee and day, leaves, jobs, applications, payroll, reviews and audit. V2 links a unique employee to an application. Neither migration provides tenant scope. Preserve both checksums. The [domain catalog](DATA_CATALOG.md) lists proposed relations.
 
 | Proposed relationship | Invariant |

@@ -1,5 +1,7 @@
 # Architecture review · Phase 0
 
+> Phase 2 adds an opt-in [shared profile](SHARED.md). Its runbook distinguishes the implemented boundaries from the pilot and target design below.
+
 ## Baseline at 1decd92
 
 | Surface | Evidence | Consequence for migration |
