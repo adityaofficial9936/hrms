@@ -1,7 +1,8 @@
-package com.peoplecore;
+package com.peoplecore.recruiting;
 
-import static com.peoplecore.Access.require;
+import static com.peoplecore.identity.Access.require;
 
+import com.peoplecore.identity.Access;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.*;
@@ -20,9 +21,9 @@ class Recruitment {
   final Access a;
   final JdbcTemplate db;
 
-  Recruitment(Access a) {
+  Recruitment(Access a, JdbcTemplate db) {
     this.a = a;
-    db = a.db;
+    this.db = db;
   }
 
   @GetMapping("/careers")

@@ -69,6 +69,7 @@ public class PeopleCore {
   @Bean
   SecurityFilterChain chain(
     HttpSecurity http,
+    com.peoplecore.foundation.ApiErrors errors,
     JdbcTemplate db
   ) throws Exception {
     return http
@@ -77,17 +78,31 @@ public class PeopleCore {
           .requestMatchers(
             "/",
             "/index.html",
+            "/manifest.webmanifest",
+            "/icon.svg",
+            "/sw.js",
+            "/offline.html",
+            "/actuator/health/liveness",
+            "/actuator/health/readiness",
             "/assets/**",
             "/api/v1/session",
             "/api/v1/careers",
             "/error"
           )
           .permitAll()
+          .requestMatchers("/v3/api-docs/**")
+          .hasRole("ADMIN")
           .anyRequest()
           .authenticated()
       )
       .exceptionHandling(e ->
-        e.authenticationEntryPoint((q, r, x) -> r.setStatus(401))
+        e
+          .authenticationEntryPoint((q, r, x) ->
+            errors.write(q, r, 401, "Sign in required.")
+          )
+          .accessDeniedHandler((q, r, x) ->
+            errors.write(q, r, 403, "Access denied or session expired.")
+          )
       )
       .formLogin(f ->
         f
@@ -100,7 +115,9 @@ public class PeopleCore {
             );
             r.setStatus(204);
           })
-          .failureHandler((q, r, x) -> r.setStatus(401))
+          .failureHandler((q, r, x) ->
+            errors.write(q, r, 401, "Email or password incorrect.")
+          )
       )
       .logout(l ->
         l
@@ -136,7 +153,12 @@ public class PeopleCore {
                 hits.merge(new Window(m, q.getRemoteAddr()), 1, Integer::sum) >
                 12
               ) {
-                r.setStatus(429);
+                errors.write(
+                  q,
+                  r,
+                  429,
+                  "Too many requests. Try again in a minute."
+                );
                 return;
               }
             }

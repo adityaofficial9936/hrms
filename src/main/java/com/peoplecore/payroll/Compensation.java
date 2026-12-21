@@ -1,7 +1,8 @@
-package com.peoplecore;
+package com.peoplecore.payroll;
 
-import static com.peoplecore.Access.require;
+import static com.peoplecore.identity.Access.require;
 
+import com.peoplecore.identity.Access;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
@@ -19,43 +20,27 @@ class Compensation {
   final Access a;
   final JdbcTemplate db;
 
-  Compensation(Access a) {
+  Compensation(Access a, JdbcTemplate db) {
     this.a = a;
-    db = a.db;
-  }
-
-  record Pay(
-    @Positive long employee,
-    @NotNull @Pattern(regexp = "[0-9]{4}-(0[1-9]|1[0-2])") String period,
-    @NotNull @Positive @Digits(integer = 11, fraction = 2) BigDecimal basic,
-    @NotNull
-    @PositiveOrZero
-    @Digits(integer = 11, fraction = 2)
-    BigDecimal allowances,
-    @NotNull
-    @PositiveOrZero
-    @Digits(integer = 11, fraction = 2)
-    BigDecimal deductions
-  ) {
-    BigDecimal net() {
-      return basic.add(allowances).subtract(deductions);
-    }
+    this.db = db;
   }
 
   @PostMapping("/payroll/generate")
   @PreAuthorize("hasAnyRole('ADMIN','HR')")
   void pay(@Valid @RequestBody Pay p) {
     require(p.net().signum() >= 0, "Deductions exceed earnings");
-    a.log("Generated simulated payslip " + p.period + " for #" + p.employee);
+    a.log(
+      "Generated simulated payslip " + p.period() + " for #" + p.employee()
+    );
     require(
       db.update(
         "insert into payroll(employee,period,basic,allowances,deductions,net) select id,?,?,?,?,? from employees where id=? and active=true",
-        p.period,
-        p.basic,
-        p.allowances,
-        p.deductions,
+        p.period(),
+        p.basic(),
+        p.allowances(),
+        p.deductions(),
         p.net(),
-        p.employee
+        p.employee()
       ) == 1,
       "Employee unavailable"
     );

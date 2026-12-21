@@ -1,16 +1,17 @@
-FROM node:22-alpine AS ui
+FROM node:22.16.0-alpine AS ui
 WORKDIR /app/web
 COPY web/package*.json ./
 RUN npm ci
 COPY web/ ./
-RUN npm run build
+RUN npm run lint && npm test && npm run build
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
-COPY pom.xml .
+COPY pom.xml mvnw ./
+COPY .mvn .mvn
 COPY src src
 COPY --from=ui /app/src/main/resources/static src/main/resources/static
-RUN mvn -B package
+RUN ./mvnw -B package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

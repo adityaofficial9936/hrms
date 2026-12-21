@@ -1,3 +1,8 @@
+import { ThemeSwitch, formatMoney, formatInstant } from "./Preferences";
+if ("serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register("/sw.js")
+    .catch(() => console.warn("Offline page unavailable"));
 import { useState, useEffect, FormEvent, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -128,7 +133,7 @@ const labels: Record<string, string> = {
   arrival: "Check in",
   departure: "Check out",
   title: "Job title",
-  interview: "Interview time (IST)",
+  interview: "Interview time",
   job: "Position",
   net: "Net pay",
   period: "Month",
@@ -137,6 +142,8 @@ const labels: Record<string, string> = {
 };
 const label = (s: string) =>
   labels[s] || s.charAt(0).toUpperCase() + s.slice(1);
+const locale = localStorage.getItem("pc-locale") || "en-IN";
+const zone = localStorage.getItem("pc-zone") || "Asia/Kolkata";
 const date = (
   s: string,
   opts: Intl.DateTimeFormatOptions = {
@@ -144,10 +151,9 @@ const date = (
     month: "short",
     year: "numeric",
   },
-) => new Date(s.slice(0, 10) + "T12:00").toLocaleDateString("en-GB", opts);
+) => new Date(s.slice(0, 10) + "T12:00").toLocaleDateString(locale, opts);
 const time = (s: string) => s.slice(11, 16);
-const money = (n: number) =>
-  "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const money = (n: number) => formatMoney(n, "INR", locale);
 const initials = (name: string) =>
   name
     .split(" ")
@@ -197,7 +203,8 @@ async function api(path: string, body?: Row, patch = false) {
   const result = await r.json().catch(() => null);
   if (!r.ok)
     throw Error(
-      result?.message ||
+      result?.detail ||
+        result?.message ||
         (
           {
             401: "Email or password incorrect",
@@ -280,6 +287,37 @@ function App() {
       return () => clearTimeout(t);
     }
   }, [message]);
+  useEffect(() => {
+    if (!modal && !menu) return;
+    const panel = document.querySelector<HTMLElement>(
+      modal ? "[role=dialog]" : ".popup",
+    );
+    if (!panel) return;
+    const previous = document.activeElement as HTMLElement;
+    const targets = () =>
+      Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          "button:not(:disabled),input,select,a[href]",
+        ),
+      );
+    const first =
+      panel.querySelector<HTMLElement>("input,select") || targets()[0];
+    first?.focus();
+    function cycle(e: KeyboardEvent) {
+      if (e.key !== "Tab") return;
+      const list = targets();
+      const edge = e.shiftKey ? 0 : list.length - 1;
+      if (document.activeElement === list[edge]) {
+        e.preventDefault();
+        list[e.shiftKey ? list.length - 1 : 0]?.focus();
+      }
+    }
+    document.addEventListener("keydown", cycle);
+    return () => {
+      document.removeEventListener("keydown", cycle);
+      previous?.focus();
+    };
+  }, [menu, modal]);
   function go(p: string, q = "") {
     change(p);
     toggle("");
@@ -315,6 +353,7 @@ function App() {
       fail(e.message);
       if (e.message === "Session expired") {
         set(undefined);
+        go("home");
         show(undefined);
         await session();
       }
@@ -327,7 +366,7 @@ function App() {
       const [key, type] = typeof f === "string" ? [f, "text"] : f;
       return (
         <label key={key}>
-          {label(key)}
+          {key === "interview" ? "Interview time (IST)" : label(key)}
           {Array.isArray(type) ? (
             <select required name={key} defaultValue={modal?.item?.[key] ?? ""}>
               <option disabled value="">
@@ -398,7 +437,11 @@ function App() {
             </div>
             {modal.body}
             {fields(modal.fields || [])}
-            {error && <p className="error">{error}</p>}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
             {modal.path && (
               <button className="primary" disabled={busy}>
                 {modal.submit || "Save changes"}
@@ -409,7 +452,12 @@ function App() {
       )}
     </>
   );
-  if (!ready) return <div className="center">Opening PeopleCore…</div>;
+  if (!ready)
+    return (
+      <div className="center" role="status">
+        Opening PeopleCore…
+      </div>
+    );
   if (careers)
     return (
       <div className="center">
@@ -465,7 +513,11 @@ function App() {
             Password
             <input required type="password" name="password" />
           </label>
-          {error && <p className="error">{error}</p>}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
           <button className="primary" disabled={busy}>
             Sign in
           </button>
@@ -772,7 +824,8 @@ function App() {
     if (["starts", "ends", "work_day", "joined", "due"].includes(k))
       return date(v);
     if (["arrival", "departure"].includes(k)) return time(v);
-    if (["interview", "created"].includes(k)) return date(v) + " · " + time(v);
+    if (["interview", "created"].includes(k))
+      return formatInstant(v, zone, locale);
     return page === "payroll" ? money(v) : v;
   }
   function table(p: string, rows: Row[], cols = pages[p][2].split(" ")) {
@@ -865,8 +918,8 @@ function App() {
     return { day, late, on: records.length - late };
   });
   const colors = [
-    "#108879",
-    "#63c6ac",
+    "#2563eb",
+    "#52b9cf",
     "#f7bc68",
     "#8797ed",
     "#ed9283",
@@ -1083,7 +1136,7 @@ function App() {
         {hiring && (
           <section>
             <div className="row">
-              <h2>Interview schedule</h2>
+              <h2>Interview schedule · IST</h2>
               {more("interviews")}
             </div>
             {interviews
@@ -1133,6 +1186,8 @@ function App() {
                 {pages[links[i - 1]]?.[3] !== group && <h4>{group}</h4>}
                 <button
                   title={t}
+                  aria-label={t}
+                  aria-current={page === p ? "page" : undefined}
                   className={page === p ? "selected" : ""}
                   onClick={() => go(p)}
                 >
@@ -1154,6 +1209,39 @@ function App() {
               body: (
                 <>
                   <p>{me.email}</p>
+                  <label>
+                    Regional format
+                    <select
+                      defaultValue={locale}
+                      onChange={(e) => {
+                        localStorage.setItem("pc-locale", e.target.value);
+                        location.reload();
+                      }}
+                    >
+                      {["en-IN", "en-GB", "en-US", "hi-IN"].map((l) => (
+                        <option key={l}>{l}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Interview and audit table time zone
+                    <select
+                      defaultValue={zone}
+                      onChange={(e) => {
+                        localStorage.setItem("pc-zone", e.target.value);
+                        location.reload();
+                      }}
+                    >
+                      {[
+                        "Asia/Kolkata",
+                        "UTC",
+                        "America/New_York",
+                        "Europe/London",
+                      ].map((z) => (
+                        <option key={z}>{z}</option>
+                      ))}
+                    </select>
+                  </label>
                   <p>
                     {me.title} · {me.department}
                   </p>
@@ -1206,9 +1294,14 @@ function App() {
             <PanelLeft />
           </button>
           <b>{title}</b>
-          <button className="search" onClick={() => drop("search")}>
+          <button
+            aria-label="Search workspace"
+            className="search"
+            onClick={() => drop("search")}
+          >
             <Search /> <span>Search workspace</span>
           </button>
+          <ThemeSwitch />
           <button
             className="icon bell"
             aria-label="Notifications"

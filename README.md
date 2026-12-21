@@ -1,8 +1,8 @@
 # PeopleCore
 
-[Phase 0 review](PROGRESS.md) · [Product scope](docs/PRD.md) · [Feature register](FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Delivery plan](IMPLEMENTATION_PLAN.md)
+[Phase 1 status](PROGRESS.md) · [Product scope](docs/PRD.md) · [Feature register](FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Delivery plan](IMPLEMENTATION_PLAN.md)
 
-The SaaS design is proposed. The instructions below describe the existing pilot.
+Phase 1 adds the foundation, including a navy interface, light and dark themes, readiness checks and an offline fallback. [Local PostgreSQL and Redis instructions](docs/DEPLOYMENT.md) are available. Shared tenant security is still pending.
 
 Single-company HR and recruiting pilot. Use synthetic data until the production checks below are complete.
 
@@ -14,14 +14,14 @@ The demo binds to loopback and saves records under `data/`. Demo dates are relat
 
 ## Build and verify
 
-Use JDK 21, Maven 3.9, Node 22 and npm. This machine also has project-local tooling under ignored `.tools/`. The web build writes compiled assets into Spring's static resources. Always build it first.
+Use JDK 21, the included Maven Wrapper, Node 22.16.0 and npm. This machine also has project-local tooling under ignored `.tools/`. The web build writes compiled assets into Spring's static resources. Always build it first.
 
 ```sh
-(cd web && npm ci && npm run build)
-mvn clean verify
+(cd web && npm ci && npm run lint && npm test && npm run build)
+./mvnw clean verify
 ```
 
-The packaged Java application is `target/peoplecore-1.0.0.jar`. The default tests run in memory. For PostgreSQL set TEST_URL (JDBC), TEST_USER and TEST_PASSWORD together using a **fresh disposable database**. Tests run migrations and insert test accounts and records. Never supply a shared database. Run `cd web && node check.mjs` with Chrome installed and the seeded local demo running. Screenshots are written to `target/screens/`. The GitHub Actions workflow exercises PostgreSQL and builds the container. Docker and hosted CI have not been run locally.
+The packaged Java application is `target/peoplecore-1.0.0.jar`. The default tests run in memory. For PostgreSQL set TEST_URL (JDBC), TEST_USER and TEST_PASSWORD together using a **fresh disposable database**. Tests run migrations and insert test accounts and records. Never supply a shared database. Run `cd web && node check.mjs` with Chrome installed and the seeded local demo running. Screenshots are written to `target/screens/`. The GitHub Actions workflow is configured to exercise PostgreSQL and build the container. Docker and hosted CI have not been run locally.
 
 ## Deployment configuration
 
@@ -47,4 +47,4 @@ Start one instance with `java -jar target/peoplecore-1.0.0.jar`. Place it behind
 
 Complete security and privacy review, role and department access tests with your policies, secret rotation, session revocation, MFA or SSO, secure invitations and password recovery. Replace manual password distribution. Review public application consent, retention and spam controls. Set up backups and restore drills, monitoring, central audit retention, vulnerability scanning and load testing. Add server-side pagination for larger datasets. Validate leave, attendance and payroll rules with the responsible owners before enabling them.
 
-The wider brief also includes candidate accounts, assessments, offer generation, private document uploads and verification, scheduled email reminders, configurable shifts and holidays, advanced performance reviews, offboarding and multi-organization administration. These remain future work. The bell shows a summary of current requests and interviews. No external email, cloud storage, Redis or cloud deployment is configured.
+The wider brief also includes candidate accounts, assessments, offer generation, private document uploads and verification, scheduled email reminders, configurable shifts and holidays, advanced performance reviews, offboarding and multi-organization administration. These remain future work. The bell shows a summary of current requests and interviews. Redis connectivity is configured for dev, staging and prod. External email, private cloud storage and live deployments remain unconfigured.

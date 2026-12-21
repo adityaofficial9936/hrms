@@ -1,6 +1,6 @@
 # Delivery plan
 
-Only P00 is authorized. Each row is a separate execution prompt. Read AGENTS.md, inspect the baseline and select matrix IDs for the requested phase. Start from the previous verified milestone. Document changes to data, APIs, permissions and screens. Add negative, concurrent and tenant tests alongside each feature. Run the build, record evidence, reconcile scope, review and commit locally. Report blockers before moving on. A missing provider keeps the affected capability unverified.
+P00 and P01 have been authorized. P02 requires a separate instruction. Each row is a separate execution prompt. Read AGENTS.md, inspect the baseline and select matrix IDs for the requested phase. Start from the previous verified milestone. Document changes to data, APIs, permissions and screens. Add negative, concurrent and tenant tests alongside each feature. Run the build, record evidence, reconcile scope, review and commit locally. Report blockers before moving on. A missing provider keeps the affected capability unverified.
 
 |Phase|Instruction and scope|Exit evidence|
 |---|---|---|

@@ -840,23 +840,28 @@ The referenced sections of docs/MASTER_PROMPT.md define the full contract for ea
 
 |ID|Scope|Status|Depends on|Acceptance|Planned test|
 |---|---|---|---|---|---|
-|N01|§3 Toolchains and compatibility|Planned|P01|Clean builds reproduce pinned dependency graph and wrapper checksums|TN01|
-|N02|§4 Package boundaries|Planned|P01|Architecture test rejects cycles and private repository imports|TN02|
+|N01|§3 Toolchains and compatibility|Local pass|P01|Clean builds reproduce pinned dependency graph and wrapper checksums|TN01|
+|N02|§4 Package boundaries|Local pass|P01|Architecture test rejects cycles and private repository imports|TN02|
 |N03|§4 Transactional outbox|Planned|P04|Rollback emits nothing and replay produces one receipt per consumer|TN03|
 |N04|§5 Tenant verification|Planned|P02|Pool reuse after rollback, forged workspace IDs and revoked grants disclose zero rows|TN04|
 |N05|§5 Indirect tenant surfaces|Planned|P02|Files, caches, background tasks, exports and search pass isolation suite|TN05|
 |N06|§7 Data integrity|Planned|P02|Flyway upgrade and fresh install agree. Composite references reject foreign tenants|TN06|
 |N07|§7 Time and money|Planned|P03|Local day boundaries and decimal precision match reviewed fixtures|TN07|
 |N08|§7 Read performance|Planned|P03|Bounded pages have stable sort order and constant query count as page size grows|TN08|
-|N09|§8 REST conventions|Planned|P01|OpenAPI contracts match DTOs, validation, request IDs, pagination and problem details|TN09|
+|N09|§8 REST conventions|Partial|P01|OpenAPI contracts match DTOs, validation, request IDs, pagination and problem details|TN09|
 |N10|§8 Idempotency|Planned|P04|Identical keys replay the authorized response and altered input returns conflict|TN10|
 |N11|§9 Browser security|Planned|P02|Cross-origin writes fail, headers match policy and persistent storage contains no long-lived token|TN11|
-|N12|§9 Secret handling|Planned|P01|Missing required credentials prevent startup. Logs and scans contain no secrets|TN12|
+|N12|§9 Secret handling|Partial|P01|Missing required credentials prevent startup. Logs and scans contain no secrets|TN12|
 |N13|§10 Workflow consistency|Planned|P04|Reject stale decisions, invalid transitions and duplicate effects after retry|TN13|
 |N14|§11 Payroll separation|Review|P09|Simulation cannot finalize and no unverified rule enters a live run|TN14|
-|N15|§12 Layout and accessibility|Planned|P01|Role navigation, navy palette, both themes and keyboard flows pass at three widths|TN15|
-|N16|§12 Page states|Planned|P01|Each route exercises loading, empty, success, validation, failure and denial with real APIs|TN16|
+|N15|§12 Layout and accessibility|Partial|P01|Role navigation, navy palette, both themes and keyboard flows pass at three widths|TN15|
+|N16|§12 Page states|Partial|P01|Each route exercises loading, empty, success, validation, failure and denial with real APIs|TN16|
 |N17|§13 Quality gates|Planned|P17|CI records unit, database, authorization, component, browser, concurrency and load evidence|TN17|
 |N18|§14 Operations|Planned|P18|Health probes, alerts, trace correlation, scans, backup and rollback drills produce reviewable evidence|TN18|
 |N19|§15–17 Delivery discipline|Planned|P00|Every phase has a scoped report and updated matrix before the next phase begins|TN19|
-|N20|Product specification · international PWA|Planned|P01|Locale, zone and currency switch correctly. Offline cache excludes private content|TN20|
+|N20|Product specification · international PWA|Partial|P01|Locale, zone and currency switch correctly. Offline cache excludes private content|TN20|
+
+
+### Phase 1 evidence
+
+Local pass covers the clean staged-source build and the two package rules. Partial indicates remaining acceptance scope. N09 covers the directory cursor contract and selected problem responses. N12 covers profile checks, with hosted scanning pending. N15 covers theme and keyboard smoke at three widths, with full accessibility and permission combinations pending. N16 retains existing route states without comprehensive error injection. N20 covers localized formatting, display-zone controls and a public-only offline cache. Live currency configuration and organization time zones require the future organization model. See [progress](PROGRESS.md) for execution details.

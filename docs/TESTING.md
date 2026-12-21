@@ -12,3 +12,9 @@ The existing PeopleCoreTest methods session, restrict, attendance, approvalRace,
 6. Run k6 against agreed tenant sizes, concurrency and payloads. Collect p95 per route, errors, query counts and pool pressure. Report dataset, duration and warmup. Validate backup restoration, failover, image rollback and alerts in staging.
 
 Phase 0 validation checks source coverage, unique requirement and test IDs, document links, graph consistency, packaging and Git whitespace. Application regression tests belong to implementation changes.
+
+## Phase 1 commands
+
+Run ./mvnw clean verify with Java 21 after building web. FoundationTest verifies package rules and unsafe configuration rejection. PeopleCoreTest also checks the probes, OpenAPI path, request IDs, authorization and page limits. With Docker, ./mvnw verify -Dpostgres.container=true additionally runs the seven inherited integration tests against PostgreSQL 17. Without Docker they are reported as skipped. For a disposable native PostgreSQL database set TEST_URL, TEST_USER and TEST_PASSWORD and run ./mvnw test. Never reuse an existing business database.
+
+In web run npm ci, npm run lint, npm test and npm run build. With the demo running, node check.mjs exercises desktop, dark tablet and phone layouts, navigation, search, Escape and offline behavior. Set PEOPLECORE_URL for an alternate local demo port. Never point this check at a real tenant.

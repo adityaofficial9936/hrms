@@ -1,7 +1,8 @@
-package com.peoplecore;
+package com.peoplecore.people;
 
 import static org.springframework.http.HttpStatus.*;
 
+import com.peoplecore.identity.Access;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.*;
@@ -14,62 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-@org.springframework.stereotype.Service
-class Access {
-
-  final JdbcTemplate db;
-
-  Access(JdbcTemplate db) {
-    this.db = db;
-  }
-
-  String email() {
-    return SecurityContextHolder.getContext().getAuthentication().getName();
-  }
-
-  long id() {
-    var user = SecurityContextHolder.getContext().getAuthentication();
-    var ids = db.queryForList(
-      "select id from employees where active=true and email=? and access_role=?",
-      Long.class,
-      email(),
-      user.getAuthorities().iterator().next().getAuthority().substring(5)
-    );
-    if (ids.isEmpty()) throw new ResponseStatusException(FORBIDDEN);
-    return ids.getFirst();
-  }
-
-  void log(String event) {
-    id();
-    db.update("insert into audit(actor,event) values(?,?)", email(), event);
-  }
-
-  static void require(boolean ok, String error) {
-    if (!ok) throw new ResponseStatusException(CONFLICT, error);
-  }
-}
-
-@RestControllerAdvice
-class Errors {
-
-  @ExceptionHandler(ResponseStatusException.class)
-  org.springframework.http.ResponseEntity<?> failure(
-    ResponseStatusException e
-  ) {
-    return org.springframework.http.ResponseEntity.status(
-      e.getStatusCode()
-    ).body(Map.of("message", Objects.toString(e.getReason(), "Access denied")));
-  }
-
-  @ExceptionHandler(
-    org.springframework.dao.DataIntegrityViolationException.class
-  )
-  @ResponseStatus(CONFLICT)
-  Map<String, String> duplicate() {
-    return Map.of("message", "Duplicate entry or invalid linked record.");
-  }
-}
-
 @RestController
 @RequestMapping("/api/v1")
 @Transactional
@@ -79,9 +24,9 @@ class Workspace {
   final JdbcTemplate db;
   final BCryptPasswordEncoder encoder;
 
-  Workspace(Access a, BCryptPasswordEncoder e) {
+  Workspace(Access a, BCryptPasswordEncoder e, JdbcTemplate db) {
     access = a;
-    db = a.db;
+    this.db = db;
     encoder = e;
   }
 

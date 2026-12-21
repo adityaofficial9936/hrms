@@ -15,11 +15,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
+@org.springframework.test.context.ActiveProfiles("test")
 @SpringBootTest(
   properties = {
     "spring.datasource.url=${TEST_URL:jdbc:h2:mem:test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}",
     "spring.datasource.username=${TEST_USER:sa}",
     "spring.datasource.password=${TEST_PASSWORD:}",
+    "springdoc.api-docs.enabled=true",
     "ADMIN_EMAIL=admin@example.test",
     "ADMIN_PASSWORD=test-password-123",
   }
@@ -174,7 +176,7 @@ class PeopleCoreTest {
   void pay() {
     assertEquals(
       new BigDecimal("32000.10"),
-      new Compensation.Pay(
+      new com.peoplecore.payroll.Pay(
         1,
         "2026-12",
         new BigDecimal("30000.10"),
@@ -232,9 +234,13 @@ class PeopleCoreTest {
         Integer.class
       )
     );
-    for (String stage : Recruitment.stages.subList(
-      1,
-      Recruitment.stages.size()
+    for (String stage : java.util.List.of(
+      "Under Review",
+      "Shortlisted",
+      "Interview",
+      "Selected",
+      "Offer Accepted",
+      "Onboarding"
     )) {
       mvc
         .perform(
@@ -266,5 +272,48 @@ class PeopleCoreTest {
         Integer.class
       )
     );
+  }
+
+  @Test
+  void foundationContracts() throws Exception {
+    for (String probe : java.util.List.of("liveness", "readiness"))
+      mvc
+        .perform(get("/actuator/health/" + probe))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("UP"));
+    var admin = user("admin@example.test").roles("ADMIN");
+    mvc
+      .perform(get("/v3/api-docs").with(admin))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.paths['/api/v1/employees'].get").exists());
+    var result = mvc
+      .perform(get(api + "employees"))
+      .andExpect(status().isUnauthorized())
+      .andExpect(
+        content().contentTypeCompatibleWith("application/problem+json")
+      )
+      .andReturn()
+      .getResponse();
+    assertNotNull(result.getHeader("X-Request-ID"));
+    assertTrue(
+      result.getContentAsString().contains(result.getHeader("X-Request-ID"))
+    );
+    mvc
+      .perform(
+        get(api + "employees").with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(get(api + "employees?limit=101").with(admin))
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.status").value(400));
+    mvc
+      .perform(get(api + "employees?limit=1").with(admin))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.items.length()").value(1))
+      .andExpect(jsonPath("$.nextCursor").isNumber())
+      .andExpect(jsonPath("$.items[0].email").doesNotExist());
   }
 }

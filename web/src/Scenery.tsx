@@ -8,8 +8,8 @@ export function Landscape() {
     >
       <defs>
         <linearGradient id="mist">
-          <stop stopColor="#e1f5ed" />
-          <stop offset="1" stopColor="#e1f5ed" stopOpacity="0" />
+          <stop stopColor="#e7f0ff" />
+          <stop offset="1" stopColor="#e7f0ff" stopOpacity="0" />
         </linearGradient>
         <path
           id="pine"
@@ -18,24 +18,24 @@ export function Landscape() {
       </defs>
       <circle cx="504" cy="64" r="39" fill="#fff6d6" />
       <path
-        fill="#b7e4d6"
+        fill="#c8defb"
         d="M0 130L130 96 188 108 293 65 340 80 404 50 507 92 557 65 585 70 652 34 720 60V155H0"
       />
       <path
-        fill="#8ccfbe"
+        fill="#a5c7f5"
         d="M0 155V128L158 90 188 98 218 82 261 92 317 78 411 113 448 107 482 116 618 67 652 78 720 45V155"
       />
       <path
-        fill="#59b09e"
+        fill="#78a8ea"
         d="M0 155V145Q94 81 196 114T357 120L397 117 445 132 509 119 574 101 627 85 720 94V155"
       />
-      <path fill="#d2f2e6" d="M284 127H601L567 155H351Z" />
+      <path fill="#deeefe" d="M284 127H601L567 155H351Z" />
       <path
-        fill="#94d9c6"
+        fill="#a4c8f3"
         d="M409 132h128l-71 2zm-10 9h63l-22 2zm74 6h53l-12 2z"
       />
       {[0, 1].map((k) => (
-        <g key={k} fill={k ? "#155d55" : "#308878"}>
+        <g key={k} fill={k ? "#1e407b" : "#426cb2"}>
           <path
             d={
               k
@@ -67,7 +67,7 @@ export function Landscape() {
           })}
         </g>
       ))}
-      <g fill="none" stroke="#39796d" strokeWidth="1.6" strokeLinecap="round">
+      <g fill="none" stroke="#345984" strokeWidth="1.6" strokeLinecap="round">
         {[
           [337, 40],
           [365, 30],

@@ -1,7 +1,8 @@
-package com.peoplecore;
+package com.peoplecore.time;
 
-import static com.peoplecore.Access.require;
+import static com.peoplecore.identity.Access.require;
 
+import com.peoplecore.identity.Access;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.*;
@@ -18,9 +19,9 @@ class TimeOffice {
   final Access a;
   final JdbcTemplate db;
 
-  TimeOffice(Access a) {
+  TimeOffice(Access a, JdbcTemplate db) {
     this.a = a;
-    db = a.db;
+    this.db = db;
   }
 
   @PostMapping("/attendance/check-in")
