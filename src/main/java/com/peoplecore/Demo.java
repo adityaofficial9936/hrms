@@ -21,7 +21,7 @@ class Demo {
       "Operations Analyst",
     };
     for (int j = 0; j < 5; j++) {
-      db.update("insert into departments values(?)", teams[j]);
+      db.update("insert into departments(name) values(?)", teams[j]);
       db.update(
         "insert into jobs(title,department,location) values(?,?,?)",
         titles[j],

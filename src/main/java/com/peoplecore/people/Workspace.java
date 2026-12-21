@@ -3,6 +3,7 @@ package com.peoplecore.people;
 import static org.springframework.http.HttpStatus.*;
 
 import com.peoplecore.identity.Access;
+import com.peoplecore.organization.Organization;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.*;
@@ -24,7 +25,18 @@ class Workspace {
   final JdbcTemplate db;
   final BCryptPasswordEncoder encoder;
 
-  Workspace(Access a, BCryptPasswordEncoder e, JdbcTemplate db) {
+  final Organization org;
+  final Employment employment;
+
+  Workspace(
+    Access a,
+    BCryptPasswordEncoder e,
+    JdbcTemplate db,
+    Organization org,
+    Employment employment
+  ) {
+    this.org = org;
+    this.employment = employment;
     access = a;
     this.db = db;
     encoder = e;
@@ -57,6 +69,15 @@ class Workspace {
       );
       access.log("Viewed workspace including scoped payroll");
     }
+    out.put("settings", org.settings());
+    out.put("catalog", org.items());
+    if (hr) out.put(
+      "pendingProfiles",
+      db.queryForList(
+        "select employee from profile_changes where status='Pending'",
+        Long.class
+      )
+    );
     out.put("today", LocalDate.now());
     out.put(
       "departments",
@@ -70,7 +91,7 @@ class Workspace {
     out.put(
       "employees",
       db.queryForList(
-        "select id,name,email,title,department,joined,active,access_role from employees e where " +
+        "select id,name,email,title,department,joined,active,access_role,manager_id,employee_code,employment_type,probation_end,office,legal_entity,grade,business_unit,cost_center,revision from employees e where " +
           scope +
           " order by id desc"
       )
@@ -127,15 +148,6 @@ class Workspace {
     return out;
   }
 
-  record Department(@NotBlank @Size(max = 80) String name) {}
-
-  @PostMapping("/departments")
-  @PreAuthorize("hasRole('ADMIN')")
-  void department(@Valid @RequestBody Department d) {
-    access.log("Added department " + d.name);
-    db.update("insert into departments(name) values(?)", d.name.trim());
-  }
-
   record Member(
     @NotBlank @Size(max = 100) String name,
     @Email @NotBlank @Size(max = 150) String email,
@@ -146,6 +158,7 @@ class Workspace {
     @Pattern(regexp = "ADMIN|HR|MANAGER|RECRUITER|EMPLOYEE")
     String access_role,
     String password,
+    Integer revision,
     Long application
   ) {}
 
@@ -174,7 +187,10 @@ class Workspace {
       m.access_role,
       access.shared() ? "!" : encoder.encode(m.password)
     );
-    access.link(m.email.toLowerCase(Locale.ROOT));
+    employment.register(
+      m.email.toLowerCase(Locale.ROOT),
+      org.settings().prefix()
+    );
     if (m.application != null) {
       Access.require(
         m.access_role.equals("EMPLOYEE"),
@@ -240,20 +256,37 @@ class Workspace {
   @PatchMapping("/employees/{id}")
   @PreAuthorize("hasAnyRole('ADMIN','HR')")
   void edit(@PathVariable long id, @Valid @RequestBody Member m) {
-    access.log(
-      "Updated employee " + id + " · " + m.department + " · " + m.title
+    access.log("Updated employee #" + id);
+    org.lock();
+    Access.require(m.revision != null, "Refresh before editing");
+    Access.require(
+      db.queryForObject(
+        "select count(*) from employees where id=? and active and revision=? and (probation_end is null or probation_end>=?)",
+        Integer.class,
+        id,
+        m.revision,
+        m.joined
+      ) == 1,
+      "Record changed or joining date after probation"
     );
+    String before = employment.snapshot(id);
     Access.require(
       db.update(
-        "update employees set name=?,department=?,title=?,joined=? where id=? and (access_role='EMPLOYEE' or ?)",
+        "update employees set name=?,department=?,title=?,joined=?,revision=revision+1 where id=? and revision=? and (access_role='EMPLOYEE' or ?)",
         m.name,
         m.department,
         m.title,
         m.joined,
         id,
+        m.revision,
         admin()
       ) == 1,
       "Cannot edit this account"
+    );
+    employment.event(
+      id,
+      "Employment updated",
+      before + " → " + employment.snapshot(id)
     );
   }
 
@@ -262,6 +295,15 @@ class Workspace {
   void disable(@PathVariable long id) {
     Access.require(id != access.id(), "Cannot deactivate yourself");
     access.log("Deactivated employee " + id);
+    org.lock();
+    Access.require(
+      db.queryForObject(
+        "select count(*) from employees where manager_id=? and active",
+        Integer.class,
+        id
+      ) == 0,
+      "Reassign direct reports before deactivation"
+    );
     access.disable(id);
     Access.require(
       db.update(
@@ -270,5 +312,6 @@ class Workspace {
       ) == 1,
       "Account unavailable"
     );
+    employment.event(id, "Deactivated", "Account access removed");
   }
 }

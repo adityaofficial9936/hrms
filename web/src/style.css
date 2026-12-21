@@ -1007,3 +1007,220 @@ nav button:focus-visible {
     display: none;
   }
 }
+.workforce,
+.profile {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.workforce h1 {
+  margin-bottom: 6px;
+}
+.workforce .catalog {
+  display: grid;
+  grid-template-columns: 195px minmax(0, 1fr);
+  padding: 0;
+}
+.categories {
+  padding: 14px;
+  border-right: 1px solid var(--line);
+}
+.categories button,
+.tabs button {
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.categories button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+.categories [aria-pressed="true"],
+.tabs [aria-pressed="true"] {
+  color: #1748b7;
+  background: #e7efff;
+}
+.catalogItems {
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.catalogItems .row:first-child {
+  margin-bottom: 16px;
+}
+.catalogItems p,
+.profile p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+}
+.blank {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 240px;
+  gap: 8px;
+  color: var(--muted);
+}
+.blank svg.lucide {
+  width: 34px;
+  height: 34px;
+  color: var(--accent);
+}
+.crumb,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.crumb {
+  padding: 20px 0;
+  color: var(--muted);
+}
+.tree {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+  max-height: 510px;
+  overflow: auto;
+}
+.node {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.node button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.profileLink {
+  text-align: left;
+  color: var(--accent);
+}
+.profile dl {
+  margin: 0;
+}
+.profile dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+  padding: 9px 0;
+}
+.profile dt {
+  color: var(--muted);
+}
+.profile dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.importBtn {
+  margin-left: auto;
+}
+.modal textarea,
+.modal pre {
+  max-width: 100%;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  overflow: auto;
+}
+.modal pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  margin: 0;
+}
+.modal {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pair label,
+.week {
+  min-width: 0;
+}
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.week legend {
+  font-size: 13px;
+}
+.week label {
+  justify-items: center;
+}
+.week input {
+  margin: 0;
+  accent-color: #2563eb;
+}
+@media (min-width: 901px) {
+  .employees td:first-child,
+  .employees th:first-child {
+    position: sticky;
+    left: 0;
+    background: white;
+    z-index: 1;
+    box-shadow: 2px 0 6px #1527440a;
+  }
+  [data-theme="dark"] .employees :is(td, th):first-child {
+    background: #162237;
+  }
+}
+@media (max-width: 680px) {
+  .workforce .catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .categories {
+    display: flex;
+    overflow: auto;
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .categories button {
+    width: auto;
+  }
+  .catalogItems {
+    padding: 15px;
+  }
+  .blank {
+    min-height: 130px;
+  }
+  .tree {
+    grid-template-columns: 1fr;
+  }
+  .importBtn {
+    margin: 0;
+  }
+  .workforce .row input {
+    width: 100%;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .tabs {
+    gap: 1px;
+  }
+  .tabs button {
+    padding: 7px;
+    font-size: 12px;
+  }
+}

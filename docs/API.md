@@ -50,3 +50,20 @@ The following routes are relative to /api/v1. First GET /session for the shared 
 |GET or POST /careers?company=north-demo|Openings and applications restricted to that company. Browser URL is /?company=north-demo#careers.|
 
 All employee writes, pay records, reviews, attendance and leave paths still use the existing API. Shared employee creation links the account by normalized email and does not set a shared password. POST /password revokes all sessions in shared mode.
+
+## Phase 3 workforce routes under /api/v1
+
+Use the current session and CSRF token for writes. Organization settings, items, parent departments and scoped assignments are part of GET /workspace. Employee edits and assignment changes require the latest revision.
+
+|Method|Path|Authorized use|
+|---|---|---|
+|POST|/organization/settings, /organization/items|Administrator configuration|
+|PATCH|/departments|Administrator changes a parent|
+|POST|/employees/import|Admin or HR sends a JSON object with a csv string and receives created and skipped counts|
+|GET|/profiles/{id}|Self, HR or admin reads restricted history, submissions and records|
+|POST|/profiles/me/changes|Submit personal details for review|
+|POST|/profiles/changes/{id}/{decision}|Another HR or admin selects Approved or Rejected for a pending change ID|
+|POST|/profiles/{id}/assignment|HR or admin updates employment and manager within role restrictions|
+|POST|/profiles/{id}/records|HR or admin adds a permitted record for another employee|
+
+See [workforce procedures](WORKFORCE.md) for limits and retry behavior.

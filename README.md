@@ -1,6 +1,6 @@
 # PeopleCore
 
-[Phase 2 status](PROGRESS.md) · [Product scope](docs/PRD.md) · [Feature register](FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Delivery plan](IMPLEMENTATION_PLAN.md)
+[Phase 3 status](PROGRESS.md) · [Workforce guide](docs/WORKFORCE.md) · [Product scope](docs/PRD.md) · [Feature register](FEATURE_MATRIX.md) · [Architecture](docs/ARCHITECTURE.md) · [Delivery plan](IMPLEMENTATION_PLAN.md)
 
 Phase 1 adds the foundation, including a navy interface, light and dark themes, readiness checks and an offline fallback. [Local PostgreSQL and Redis instructions](docs/DEPLOYMENT.md) are available. [Phase 2 shared mode](docs/SHARED.md) is available separately for evaluation. It requires a new database. The local demo remains single-company.
 

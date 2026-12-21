@@ -1,3 +1,11 @@
+import {
+  Organization,
+  DepartmentFields,
+  Assignment,
+  ImportFields,
+  Profile,
+} from "./Workforce";
+import { Network, FileUp } from "lucide-react";
 import { CompanyLogin } from "./CompanyLogin";
 import { ThemeSwitch, formatMoney, formatInstant } from "./Preferences";
 if ("serviceWorker" in navigator)
@@ -45,6 +53,9 @@ import { Landscape } from "./Scenery";
 
 type Row = Record<string, any>;
 type Data = {
+  settings: Row;
+  catalog: Row[];
+  pendingProfiles?: number[];
   authenticator?: boolean;
   company?: string;
   slug?: string;
@@ -75,10 +86,16 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   employees: [
     "Employees",
     Users,
-    "name department title joined active",
+    "name department manager joined active",
     "Workspace",
   ],
-  departments: ["Departments", Building2, "name members", "Workspace"],
+  departments: [
+    "Departments",
+    Building2,
+    "name parent_name members",
+    "Workspace",
+  ],
+  organization: ["Organization", Network, "", "Workspace"],
   attendance: [
     "Attendance",
     Clock3,
@@ -132,6 +149,9 @@ const labels: Record<string, string> = {
   kind: "Leave type",
   starts: "Start date",
   ends: "End date",
+  parent_name: "Parent department",
+  employment_type: "Type",
+  manager: "Reports to",
   employee: "Employee",
   work_day: "Date",
   arrival: "Check in",
@@ -302,6 +322,7 @@ function App() {
     [offset, skip] = useState(0),
     [sort, order] = useState(""),
     [week, range] = useState(7);
+  const [status, statusFilter] = useState("");
   const [companies, setCompanies] = useState<Row[]>([]);
   const [careers, publicJobs] = useState<Row[]>();
   async function refresh() {
@@ -372,11 +393,13 @@ function App() {
     const targets = () =>
       Array.from(
         panel.querySelectorAll<HTMLElement>(
-          "button:not(:disabled),input,select,a[href]",
+          "button:not(:disabled),input:not([type=hidden]),select,textarea,a[href]",
         ),
       );
     const first =
-      panel.querySelector<HTMLElement>("input,select") || targets()[0];
+      panel.querySelector<HTMLElement>(
+        "input:not([type=hidden]),select,textarea",
+      ) || targets()[0];
     first?.focus();
     function cycle(e: KeyboardEvent) {
       if (e.key !== "Tab") return;
@@ -395,6 +418,7 @@ function App() {
   }, [menu, modal]);
   function go(p: string, q = "") {
     change(p);
+    statusFilter("");
     toggle("");
     search(q);
     skip(0);
@@ -437,7 +461,18 @@ function App() {
           });
           return;
         }
-        await api(modal.path!, { ...modal.item, ...values }, modal.patch);
+        const payload: Row = { ...modal.item, ...values };
+        if (modal.path === "organization/settings")
+          payload.working_days = new FormData(e.currentTarget)
+            .getAll("working_days")
+            .map(Number);
+        if (modal.path?.endsWith("/assignment")) {
+          payload.manager_id = payload.manager_id
+            ? Number(payload.manager_id)
+            : null;
+          payload.probation_end = payload.probation_end || null;
+        }
+        const result = await api(modal.path!, payload, modal.patch);
         if (shared && modal.path === "password") {
           channel?.postMessage("signed-out");
           location.reload();
@@ -446,7 +481,13 @@ function App() {
         if (d) await refresh();
         skip(0);
         show(undefined);
-        toast(careers ? "Application received" : "Changes saved");
+        toast(
+          modal.path === "employees/import"
+            ? result.created + " imported · " + result.skipped + " skipped"
+            : careers
+              ? "Application received"
+              : "Changes saved",
+        );
       }
     } catch (e: any) {
       fail(e.message);
@@ -486,6 +527,7 @@ function App() {
               required
               name={key}
               type={type}
+              list={key === "title" ? "designations" : undefined}
               defaultValue={modal?.item?.[key]}
               min={type === "number" ? 0 : undefined}
               step={type === "number" ? ".01" : undefined}
@@ -514,6 +556,7 @@ function App() {
           }}
         >
           <form
+            key={modal.title}
             role="dialog"
             aria-modal="true"
             aria-label={modal.title}
@@ -534,6 +577,13 @@ function App() {
                 <X />
               </button>
             </div>
+            <datalist id="designations">
+              {d?.catalog
+                .filter((x) => x.kind === "Designation")
+                .map((x) => (
+                  <option key={x.id}>{x.name}</option>
+                ))}
+            </datalist>
             {modal.body}
             {fields(modal.fields || [])}
             {error && (
@@ -656,10 +706,39 @@ function App() {
     .filter((c) => c.stage === "Interview")
     .sort((a, b) => a.interview.localeCompare(b.interview));
   const mine = present.find((a) => a.employee === me.id);
+  const byId = new Map(employees.map((r) => [r.id, r]));
+  const canEdit = (r: Row) => hr && (admin || r.access_role === "EMPLOYEE");
+  async function profile(r: Row) {
+    try {
+      const self = me.id === r.id;
+      const detail = self || hr ? await api("profiles/" + r.id) : undefined;
+      open({
+        title: r.name,
+        body: (
+          <Profile
+            r={r}
+            detail={detail}
+            self={self}
+            hr={hr}
+            open={open}
+            manager={byId.get(r.manager_id)}
+            canEdit={canEdit(r)}
+          />
+        ),
+      });
+    } catch (e: any) {
+      toast(e.message);
+    }
+  }
   const data: Record<string, Row[]> = {
     ...Object.fromEntries(
       Object.entries(d).filter(([, v]) => Array.isArray(v)),
     ),
+    employees: employees.map((e) => ({
+      ...e,
+      employee_code: e.employee_code || "EMP-" + e.id,
+      manager: byId.get(e.manager_id)?.name,
+    })),
     departments: departments.map((t) => ({
       ...t,
       members: active.filter((e) => e.department === t.name).length,
@@ -715,7 +794,7 @@ function App() {
           departments: {
             title: "Add department",
             path: "departments",
-            fields: ["name"],
+            body: <DepartmentFields teams={teams} />,
           },
         }
       : {}),
@@ -830,9 +909,22 @@ function App() {
               {button("Reject", { path: path + "/reject", patch: true }, <X />)}
             </>
           );
+    if (p === "departments" && admin)
+      return button("Set parent", {
+        path: "departments",
+        patch: true,
+        body: <DepartmentFields teams={teams} row={r} />,
+        submit: "Save",
+      });
     if (p === "employees" && hr && r.active)
       return (
         <>
+          {canEdit(r) &&
+            button("Assign", {
+              path: "profiles/" + r.id + "/assignment",
+              body: <Assignment r={r} active={active} items={d!.catalog} />,
+              submit: "Save assignment",
+            })}
           {(admin || r.access_role === "EMPLOYEE") &&
             button("Edit", {
               path,
@@ -920,6 +1012,25 @@ function App() {
   }
   function cell(k: string, v: any, r: Row) {
     if (v == null) return "—";
+    if (k === "department" && page === "employees")
+      return (
+        <>
+          {v}
+          <small>{r.employment_type}</small>
+        </>
+      );
+    if (k === "name" && page === "employees")
+      return (
+        <button className="person profileLink" onClick={() => profile(r)}>
+          <Avatar name={v} />
+          <span>
+            {v} {d?.pendingProfiles?.includes(r.id) && <sup>Review</sup>}
+            <small>
+              {r.employee_code} · {r.title}
+            </small>
+          </span>
+        </button>
+      );
     if (k === "name" && r.id)
       return (
         <span className="person">
@@ -991,6 +1102,15 @@ function App() {
     );
   const rows = raw.filter(
     (r) =>
+      (page !== "employees" ||
+        !status ||
+        (status === "Review"
+          ? d.pendingProfiles?.includes(r.id)
+          : status === "Active"
+            ? r.active
+            : status === "Inactive"
+              ? !r.active
+              : r.employment_type === status)) &&
       (!key || !filter || String(r[key]) === filter) &&
       Object.values(r).join(" ").toLowerCase().includes(query.toLowerCase()),
   );
@@ -1003,7 +1123,21 @@ function App() {
     );
   }
   function download(p: string, list: Row[]) {
-    const cols = pages[p][2].split(" ");
+    const cols =
+      p === "employees"
+        ? [
+            "employee_code",
+            "name",
+            "email",
+            "department",
+            "title",
+            "joined",
+            "manager",
+            "employment_type",
+            "office",
+            "active",
+          ]
+        : pages[p][2].split(" ");
     const csv = [cols.map(label), ...list.map((r) => cols.map((c) => r[c]))]
       .map((row) =>
         row
@@ -1352,6 +1486,12 @@ function App() {
               body: (
                 <>
                   <p>{me.email}</p>
+                  <button
+                    type="button"
+                    onClick={() => profile(byId.get(me.id)!)}
+                  >
+                    My employee profile
+                  </button>
                   {shared && (
                     <>
                       {d.authenticator ? (
@@ -1622,6 +1762,15 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : page === "organization" ? (
+            <Organization
+              settings={d.settings}
+              items={d.catalog}
+              active={active}
+              open={open}
+              admin={admin}
+              profile={profile}
+            />
           ) : page === "reports" ? (
             <section>
               <h2>Download reports</h2>
@@ -1641,6 +1790,22 @@ function App() {
             <>
               <div className="row heading">
                 <h1>{title}</h1>
+                {page === "employees" && hr && (
+                  <button
+                    className="text importBtn"
+                    onClick={() =>
+                      open({
+                        title: "Import employees",
+                        path: "employees/import",
+                        submit: "Import employees",
+                        body: <ImportFields shared={shared} />,
+                      })
+                    }
+                  >
+                    <FileUp />
+                    Import CSV
+                  </button>
+                )}
                 {page === "jobs" && (
                   <a
                     href={
@@ -1700,7 +1865,7 @@ function App() {
                     .join(" · ")}
                 </p>
               )}
-              <section className="list">
+              <section className={"list " + page}>
                 <div className="tools">
                   <input
                     placeholder={"Search " + title.toLowerCase()}
@@ -1722,6 +1887,29 @@ function App() {
                       <option value="">All · {label(key)}</option>
                       {Array.from(new Set(raw.map((r) => r[key]))).map((x) => (
                         <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  )}
+                  {page === "employees" && (
+                    <select
+                      aria-label="Employment filter"
+                      value={status}
+                      onChange={(e) => {
+                        statusFilter(e.target.value);
+                        skip(0);
+                      }}
+                    >
+                      <option value="">All employment</option>
+                      {[
+                        "Active",
+                        "Inactive",
+                        "Permanent",
+                        "Temporary",
+                        "Contract",
+                        "Intern",
+                        ...(hr ? ["Review"] : []),
+                      ].map((k) => (
+                        <option key={k}>{k}</option>
                       ))}
                     </select>
                   )}

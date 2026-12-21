@@ -63,24 +63,24 @@ P03 · Requires M02. Reject reporting cycles and resolve effective settings by l
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F03-01|Multiple companies and legal entities.|Planned|Verify multiple companies and legal entities against the approved business fixture and reject out-of-scope access|T03-01|
-|F03-02|Branch and office management.|Planned|Verify branch and office management against the approved business fixture and reject out-of-scope access|T03-02|
-|F03-03|Department and subdepartment management.|Planned|Verify department and subdepartment management against the approved business fixture and reject out-of-scope access|T03-03|
-|F03-04|Designation management.|Planned|Verify designation management against the approved business fixture and reject out-of-scope access|T03-04|
-|F03-05|Job grades and employee levels.|Planned|Verify job grades and employee levels against the approved business fixture and reject out-of-scope access|T03-05|
-|F03-06|Business units.|Planned|Verify business units against the approved business fixture and reject out-of-scope access|T03-06|
-|F03-07|Cost centers.|Planned|Verify cost centers against the approved business fixture and reject out-of-scope access|T03-07|
-|F03-08|Reporting hierarchy.|Planned|Counts and visible fields match the authorized fixture across pages|T03-08|
-|F03-09|Interactive organization chart.|Planned|Counts and visible fields match the authorized fixture across pages|T03-09|
-|F03-10|Multiple office locations.|Planned|Verify multiple office locations against the approved business fixture and reject out-of-scope access|T03-10|
-|F03-11|Company policies.|Planned|Saved changes affect only the intended scope and version|T03-11|
-|F03-12|Financial year configuration.|Planned|Saved changes affect only the intended scope and version|T03-12|
-|F03-13|Working week configuration.|Planned|Saved changes affect only the intended scope and version|T03-13|
-|F03-14|Time zone and currency configuration.|Planned|Saved changes affect only the intended scope and version|T03-14|
-|F03-15|Employee ID generation rules.|Planned|Saved changes affect only the intended scope and version|T03-15|
-|F03-16|Company branding.|Planned|Verify company branding against the approved business fixture and reject out-of-scope access|T03-16|
-|F03-17|Holiday calendars.|Planned|Verify holiday calendars against the approved business fixture and reject out-of-scope access|T03-17|
-|F03-18|Organization-specific custom fields.|Planned|Saved changes affect only the intended scope and version|T03-18|
+|F03-01|Multiple companies and legal entities.|Partial|Verify multiple companies and legal entities against the approved business fixture and reject out-of-scope access|T03-01|
+|F03-02|Branch and office management.|Partial|Verify branch and office management against the approved business fixture and reject out-of-scope access|T03-02|
+|F03-03|Department and subdepartment management.|Partial|Verify department and subdepartment management against the approved business fixture and reject out-of-scope access|T03-03|
+|F03-04|Designation management.|Partial|Verify designation management against the approved business fixture and reject out-of-scope access|T03-04|
+|F03-05|Job grades and employee levels.|Partial|Verify job grades and employee levels against the approved business fixture and reject out-of-scope access|T03-05|
+|F03-06|Business units.|Partial|Verify business units against the approved business fixture and reject out-of-scope access|T03-06|
+|F03-07|Cost centers.|Partial|Verify cost centers against the approved business fixture and reject out-of-scope access|T03-07|
+|F03-08|Reporting hierarchy.|Partial|Counts and visible fields match the authorized fixture across pages|T03-08|
+|F03-09|Interactive organization chart.|Partial|Counts and visible fields match the authorized fixture across pages|T03-09|
+|F03-10|Multiple office locations.|Partial|Verify multiple office locations against the approved business fixture and reject out-of-scope access|T03-10|
+|F03-11|Company policies.|Partial|Saved changes affect only the intended scope and version|T03-11|
+|F03-12|Financial year configuration.|Partial|Saved changes affect only the intended scope and version|T03-12|
+|F03-13|Working week configuration.|Partial|Saved changes affect only the intended scope and version|T03-13|
+|F03-14|Time zone and currency configuration.|Partial|Saved changes affect only the intended scope and version|T03-14|
+|F03-15|Employee ID generation rules.|Partial|Saved changes affect only the intended scope and version|T03-15|
+|F03-16|Company branding.|Partial|Verify company branding against the approved business fixture and reject out-of-scope access|T03-16|
+|F03-17|Holiday calendars.|Partial|Verify holiday calendars against the approved business fixture and reject out-of-scope access|T03-17|
+|F03-18|Organization-specific custom fields.|Partial|Saved changes affect only the intended scope and version|T03-18|
 
 ## M04 · Employee information management (HRIS)
 
@@ -88,29 +88,29 @@ P03 · Requires M03. A transfer preserves prior assignment history and employee 
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F04-01|Centralized employee directory.|Pilot|Counts and visible fields match the authorized fixture across pages|T04-01|
-|F04-02|Personal and professional profiles.|Pilot|Verify personal and professional profiles against the approved business fixture and reject out-of-scope access|T04-02|
-|F04-03|Emergency contacts.|Planned|Verify emergency contacts against the approved business fixture and reject out-of-scope access|T04-03|
-|F04-04|Educational qualifications.|Planned|Verify educational qualifications against the approved business fixture and reject out-of-scope access|T04-04|
-|F04-05|Previous employment history.|Planned|Counts and visible fields match the authorized fixture across pages|T04-05|
-|F04-06|Employee skills.|Planned|Verify employee skills against the approved business fixture and reject out-of-scope access|T04-06|
-|F04-07|Employment contracts.|Planned|Verify employment contracts against the approved business fixture and reject out-of-scope access|T04-07|
+|F04-01|Centralized employee directory.|Partial|Counts and visible fields match the authorized fixture across pages|T04-01|
+|F04-02|Personal and professional profiles.|Partial|Verify personal and professional profiles against the approved business fixture and reject out-of-scope access|T04-02|
+|F04-03|Emergency contacts.|Partial|Verify emergency contacts against the approved business fixture and reject out-of-scope access|T04-03|
+|F04-04|Educational qualifications.|Partial|Verify educational qualifications against the approved business fixture and reject out-of-scope access|T04-04|
+|F04-05|Previous employment history.|Partial|Counts and visible fields match the authorized fixture across pages|T04-05|
+|F04-06|Employee skills.|Partial|Verify employee skills against the approved business fixture and reject out-of-scope access|T04-06|
+|F04-07|Employment contracts.|Partial|Verify employment contracts against the approved business fixture and reject out-of-scope access|T04-07|
 |F04-08|Employee document management.|Planned|Verify employee document management against the approved business fixture and reject out-of-scope access|T04-08|
-|F04-09|Bank account information with restricted access.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T04-09|
-|F04-10|Employee identification records.|Planned|Verify employee identification records against the approved business fixture and reject out-of-scope access|T04-10|
-|F04-11|Permanent, temporary, contractual and intern employee types.|Planned|Verify permanent, temporary, contractual and intern employee types against the approved business fixture and reject out-of-scope access|T04-11|
-|F04-12|Employee lifecycle status.|Pilot|Current state and event order match the seeded timeline|T04-12|
-|F04-13|Probation tracking.|Planned|Current state and event order match the seeded timeline|T04-13|
-|F04-14|Confirmation letters.|Planned|Verify confirmation letters against the approved business fixture and reject out-of-scope access|T04-14|
-|F04-15|Promotions and transfers.|Planned|Verify promotions and transfers against the approved business fixture and reject out-of-scope access|T04-15|
-|F04-16|Department changes.|Pilot|Verify department changes against the approved business fixture and reject out-of-scope access|T04-16|
-|F04-17|Reporting manager changes.|Planned|Counts and visible fields match the authorized fixture across pages|T04-17|
-|F04-18|Salary revision history.|Planned|Counts and visible fields match the authorized fixture across pages|T04-18|
-|F04-19|Bulk employee import using CSV or Excel.|Planned|Invalid rows have indexed errors and retries create no duplicates|T04-19|
-|F04-20|Employee data export.|Pilot|Counts and visible fields match the authorized fixture across pages|T04-20|
-|F04-21|Advanced search and filtering.|Pilot|Counts and visible fields match the authorized fixture across pages|T04-21|
-|F04-22|Employee profile change approval.|Planned|Only eligible actors advance the task once with a recorded decision|T04-22|
-|F04-23|Complete employee activity history.|Planned|Counts and visible fields match the authorized fixture across pages|T04-23|
+|F04-09|Bank account information with restricted access.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T04-09|
+|F04-10|Employee identification records.|Partial|Verify employee identification records against the approved business fixture and reject out-of-scope access|T04-10|
+|F04-11|Permanent, temporary, contractual and intern employee types.|Partial|Verify permanent, temporary, contractual and intern employee types against the approved business fixture and reject out-of-scope access|T04-11|
+|F04-12|Employee lifecycle status.|Partial|Current state and event order match the seeded timeline|T04-12|
+|F04-13|Probation tracking.|Partial|Current state and event order match the seeded timeline|T04-13|
+|F04-14|Confirmation letters.|Partial|Verify confirmation letters against the approved business fixture and reject out-of-scope access|T04-14|
+|F04-15|Promotions and transfers.|Partial|Verify promotions and transfers against the approved business fixture and reject out-of-scope access|T04-15|
+|F04-16|Department changes.|Partial|Verify department changes against the approved business fixture and reject out-of-scope access|T04-16|
+|F04-17|Reporting manager changes.|Partial|Counts and visible fields match the authorized fixture across pages|T04-17|
+|F04-18|Salary revision history.|Partial|Counts and visible fields match the authorized fixture across pages|T04-18|
+|F04-19|Bulk employee import using CSV or Excel.|Partial|Invalid rows have indexed errors and retries create no duplicates|T04-19|
+|F04-20|Employee data export.|Partial|Counts and visible fields match the authorized fixture across pages|T04-20|
+|F04-21|Advanced search and filtering.|Partial|Counts and visible fields match the authorized fixture across pages|T04-21|
+|F04-22|Employee profile change approval.|Partial|Only eligible actors advance the task once with a recorded decision|T04-22|
+|F04-23|Complete employee activity history.|Partial|Counts and visible fields match the authorized fixture across pages|T04-23|
 
 ## M05 · Recruitment and applicant tracking system
 
@@ -846,8 +846,8 @@ The referenced sections of docs/MASTER_PROMPT.md define the full contract for ea
 |N04|§5 Tenant verification|Local pass|P02|Pool reuse after rollback, forged workspace IDs and revoked grants disclose zero rows|TN04|
 |N05|§5 Indirect tenant surfaces|Partial|P02|Files, caches, background tasks, exports and search pass isolation suite|TN05|
 |N06|§7 Data integrity|Partial|P02|Flyway upgrade and fresh install agree. Composite references reject foreign tenants|TN06|
-|N07|§7 Time and money|Planned|P03|Local day boundaries and decimal precision match reviewed fixtures|TN07|
-|N08|§7 Read performance|Planned|P03|Bounded pages have stable sort order and constant query count as page size grows|TN08|
+|N07|§7 Time and money|Partial|P03|Local day boundaries and decimal precision match reviewed fixtures|TN07|
+|N08|§7 Read performance|Partial|P03|Bounded pages have stable sort order and constant query count as page size grows|TN08|
 |N09|§8 REST conventions|Partial|P01|OpenAPI contracts match DTOs, validation, request IDs, pagination and problem details|TN09|
 |N10|§8 Idempotency|Planned|P04|Identical keys replay the authorized response and altered input returns conflict|TN10|
 |N11|§9 Browser security|Partial|P02|Cross-origin writes fail, headers match policy and persistent storage contains no long-lived token|TN11|
@@ -869,3 +869,7 @@ Local pass covers the clean staged-source build and the two package rules. Parti
 ### Phase 2 evidence
 
 SharedTest exercises the opt-in shared profile only. Local pass refers to tested operations with synthetic records. Email activation and recovery used a captured message. Authenticator enrollment is optional. Access tokens are JWTs and refresh credentials are opaque. Role grants are fixed defaults. Current browser exports derive from scoped workspace results. Support, private files, shared caches and background jobs remain outside verified coverage. See [shared-mode limits](docs/SHARED.md).
+
+### Phase 3 evidence
+
+Partial indicates implemented behavior with outstanding acceptance criteria. The [workforce guide](docs/WORKFORCE.md) describes the tested subset and remaining limitations. Browser coverage includes office settings, import, assignment and reporting navigation. Java coverage includes cycles, approval permissions, rollback, import retry and shared-company isolation. N07 includes decimal salary records and stored settings. N08 includes capped history results. Day boundaries and large-directory query budgets remain unverified.

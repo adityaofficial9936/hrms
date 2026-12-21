@@ -316,4 +316,278 @@ class PeopleCoreTest {
       .andExpect(jsonPath("$.nextCursor").isNumber())
       .andExpect(jsonPath("$.items[0].email").doesNotExist());
   }
+
+  @Test
+  void importRollbackAndRetry() throws Exception {
+    String csv =
+      "name,email,department,title,joined\nLee,lee@example.test,People,Engineer,2026-01-02\n";
+    var json = new com.fasterxml.jackson.databind.ObjectMapper();
+    var admin = user("admin@example.test").roles("ADMIN");
+    mvc
+      .perform(
+        post(api + "employees/import")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            json.writeValueAsString(
+              java.util.Map.of(
+                "csv",
+                csv + "Bad,no-email,Unknown,Tester,2026-01-01"
+              )
+            )
+          )
+      )
+      .andExpect(status().isBadRequest());
+    assertEquals(
+      0,
+      db.queryForObject(
+        "select count(*) from employees where email='lee@example.test'",
+        Integer.class
+      )
+    );
+    for (int count : new int[] { 1, 0 })
+      mvc
+        .perform(
+          post(api + "employees/import")
+            .with(admin)
+            .with(csrf())
+            .contentType("application/json")
+            .content(json.writeValueAsString(java.util.Map.of("csv", csv)))
+        )
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.created").value(count))
+        .andExpect(jsonPath("$.skipped").value(1 - count));
+  }
+
+  @Test
+  void reportingAndHistory() throws Exception {
+    var admin = user("admin@example.test").roles("ADMIN");
+    Long alice = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    Long lead = db.queryForObject(
+      "select id from employees where email='admin@example.test'",
+      Long.class
+    );
+    for (int code : new int[] { 200, 409 })
+      mvc
+        .perform(
+          post(api + "profiles/" + alice + "/assignment")
+            .with(admin)
+            .with(csrf())
+            .contentType("application/json")
+            .content(
+              new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(
+                java.util.Map.of(
+                  "manager_id",
+                  lead,
+                  "employment_type",
+                  "Permanent",
+                  "revision",
+                  0
+                )
+              )
+            )
+        )
+        .andExpect(status().is(code));
+    mvc
+      .perform(
+        post(api + "profiles/" + lead + "/assignment")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(
+              java.util.Map.of(
+                "manager_id",
+                alice,
+                "employment_type",
+                "Permanent",
+                "revision",
+                0
+              )
+            )
+          )
+      )
+      .andExpect(status().isConflict());
+    mvc
+      .perform(
+        patch(api + "employees/" + alice)
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            """
+            {"revision":1,"name":"Alice","email":"alice@example.test","department":"People","title":"Senior Assistant","joined":"2026-01-01","access_role":"EMPLOYEE"}
+            """
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "profiles/" + alice).with(admin))
+      .andExpect(status().isOk())
+      .andExpect(
+        jsonPath("$.history[0].details").value(
+          org.hamcrest.Matchers.containsString("Senior Assistant")
+        )
+      );
+  }
+
+  @Test
+  void privateProfile() throws Exception {
+    var employee = user("alice@example.test").roles("EMPLOYEE");
+    Long alice = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    var admin = user("admin@example.test").roles("ADMIN");
+    mvc
+      .perform(get(api + "profiles/1").with(employee))
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(
+        post(api + "profiles/me/changes")
+          .with(employee)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(
+              java.util.Map.of("emergency", "private fixture")
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    Long change = db.queryForObject(
+      "select id from profile_changes where employee=?",
+      Long.class,
+      alice
+    );
+    mvc
+      .perform(
+        post(api + "profiles/changes/" + change + "/Approved")
+          .with(employee)
+          .with(csrf())
+      )
+      .andExpect(status().isForbidden());
+    for (int code : new int[] { 200, 409 })
+      mvc
+        .perform(
+          post(api + "profiles/changes/" + change + "/Approved")
+            .with(admin)
+            .with(csrf())
+        )
+        .andExpect(status().is(code));
+    mvc
+      .perform(get(api + "workspace").with(admin))
+      .andExpect(
+        content().string(
+          org.hamcrest.Matchers.not(
+            org.hamcrest.Matchers.containsString("private fixture")
+          )
+        )
+      );
+    mvc
+      .perform(get(api + "profiles/" + alice).with(employee))
+      .andExpect(jsonPath("$.current[0].emergency").value("private fixture"));
+  }
+
+  @Test
+  void organizationBoundaries() throws Exception {
+    var admin = user("admin@example.test").roles("ADMIN");
+    var alice = user("alice@example.test").roles("EMPLOYEE");
+    String settings = """
+    {"display_name":"Studio","working_days":[1,2,3,4,5],"zone":"Asia/Kolkata","currency":"INR","prefix":"PC","fiscal_start":4}
+    """;
+    mvc
+      .perform(
+        post(api + "organization/settings")
+          .with(alice)
+          .with(csrf())
+          .contentType("application/json")
+          .content(settings)
+      )
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(
+        post(api + "organization/settings")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(settings)
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "workspace").with(alice))
+      .andExpect(jsonPath("$.settings.display_name").value("Studio"));
+    mvc
+      .perform(
+        post(api + "departments")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            """
+            {"name":"Talent","parent":"People"}
+            """
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(
+        patch(api + "departments")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            """
+            {"name":"People","parent":"Talent"}
+            """
+          )
+      )
+      .andExpect(status().isConflict());
+    var id = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    mvc
+      .perform(
+        post(api + "profiles/" + id + "/records")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            """
+            {"kind":"Bank ending","details":"123456789","effective":"2026-01-01"}
+            """
+          )
+      )
+      .andExpect(status().isConflict());
+    mvc
+      .perform(
+        post(api + "profiles/" + id + "/records")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            """
+            {"kind":"Salary revision","details":"Annual review","amount":450000,"effective":"2026-01-01"}
+            """
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "profiles/" + id).with(alice))
+      .andExpect(jsonPath("$.records[0].currency").value("INR"));
+    mvc
+      .perform(get(api + "workspace").with(admin))
+      .andExpect(
+        content().string(
+          org.hamcrest.Matchers.not(
+            org.hamcrest.Matchers.containsString("Annual review")
+          )
+        )
+      );
+  }
 }

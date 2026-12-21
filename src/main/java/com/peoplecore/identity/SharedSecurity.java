@@ -46,14 +46,14 @@ class SharedSecurity {
       """
       select count(*) from pg_class c join pg_namespace n on c.relnamespace=n.oid
       where n.nspname='public' and relname in
-      ('departments','employees','applications','jobs','leaves','reviews','payroll','attendance','audit')
+      ('departments','employees','applications','jobs','leaves','reviews','payroll','attendance','audit','organization_settings','org_items','employment_history','profile_changes','personnel_records')
       and relrowsecurity and relforcerowsecurity and relowner<>(select oid from pg_roles where rolname=current_user)
       and exists(select from pg_policy where polrelid=c.oid and polname='isolated')
       """,
       Integer.class
     );
     if (
-      protectedTables == null || protectedTables != 9
+      protectedTables == null || protectedTables != 14
     ) throw new IllegalStateException("Shared database protections missing");
     return http
       .securityContext(c ->
@@ -99,7 +99,13 @@ class SharedSecurity {
           .hasAuthority("people.disable")
           .requestMatchers("/api/v1/employees/*")
           .hasAuthority("people.write")
-          .requestMatchers("/api/v1/departments")
+          .requestMatchers(
+            "/api/v1/profiles/*/assignment",
+            "/api/v1/profiles/*/records",
+            "/api/v1/profiles/changes/**"
+          )
+          .hasAuthority("people.write")
+          .requestMatchers("/api/v1/departments", "/api/v1/organization/**")
           .hasAuthority("organization.write")
           .requestMatchers("/api/v1/jobs/**", "/api/v1/applications/**")
           .hasAuthority("hiring.write")

@@ -194,7 +194,7 @@ public class PeopleCore {
       ) throw new IllegalArgumentException(
         "Admin password must be 14–72 bytes"
       );
-      db.update("insert into departments values('People')");
+      db.update("insert into departments(name) values('People')");
       db.update(
         "insert into employees(name,email,department,title,joined,access_role,password_hash) values(?,?,'People','HR Director',?,'ADMIN',?)",
         demo ? "Aditya Yadav" : "Administrator",

@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 21 December 2026
 
-**Phase 2 shared-mode foundation verified locally. Production and hosted CI remain unverified. P03 awaits instruction.**
+**Phase 3 workforce features verified locally. Production and hosted CI remain unverified. P04 awaits instruction.**
+
+## Phase 3 evidence
+
+[Workforce guide and limitations](docs/WORKFORCE.md) · [API](docs/API.md)
+
+- Added organization configuration, reporting hierarchy, employee assignments and history, personal update reviews, personnel records and atomic CSV import. V5 adds workforce storage. V6 scopes shared references, access grants and row policies.
+- A clean Java package passed 11 H2 and two architecture tests. The nine shared tests ran separately and passed with restricted PostgreSQL 19, intercepted mail and Chrome. Docker was unavailable, so 11 container tests remain unverified.
+- Frontend lint, two tests and production build passed. Chrome exercised workforce changes against a disposable demo. After a local backup, the existing demo migrated from V2 to V5 and passed readiness, directory and responsive browser checks.
+- No production deployment. Calendar integration, secure files, broader acceptance testing and hosted CI remain outstanding.
 
 ## Phase 2 evidence
 

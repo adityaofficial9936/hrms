@@ -582,4 +582,90 @@ class SharedTest {
       )
     );
   }
+
+  @Test
+  void workforceIsolation() throws Exception {
+    String bearer = "Bearer " + login("activate").token;
+    Long other = transaction.execute(status -> {
+      bind(b);
+      return db.queryForObject("select id from employees", Long.class);
+    });
+    Long own = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from employees", Long.class);
+    });
+    mvc
+      .perform(get(api + "profiles/" + other).header("Authorization", bearer))
+      .andExpect(status().isNotFound());
+    mvc
+      .perform(
+        post(api + "profiles/" + own + "/assignment")
+          .header("Authorization", bearer)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(
+              java.util.Map.of(
+                "manager_id",
+                other,
+                "employment_type",
+                "Permanent",
+                "revision",
+                0
+              )
+            )
+          )
+      )
+      .andExpect(status().isConflict());
+    mvc
+      .perform(
+        post(api + "organization/items")
+          .header("Authorization", bearer)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            """
+              {"kind":"Office","name":"Private site","details":"Tower 1"}
+            """
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(
+        post(api + "employees/import")
+          .header("Authorization", bearer)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "csv",
+                "name,email,department,title,joined\nImport," +
+                  tag +
+                  "-import@example.test,People,Sales,2026-01-01"
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.created").value(1));
+    transaction.executeWithoutResult(status -> {
+      bind(b);
+      assertEquals(
+        0,
+        db.queryForObject("select count(*) from org_items", Integer.class)
+      );
+      assertEquals(
+        0,
+        db.queryForObject(
+          "select count(*) from employment_history",
+          Integer.class
+        )
+      );
+      assertEquals(
+        1,
+        db.queryForObject("select count(*) from employees", Integer.class)
+      );
+    });
+  }
 }
