@@ -118,34 +118,34 @@ P05 · Requires M04, M25. One application per opening and candidate survives a r
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F05-01|Manpower requisitions.|Planned|Verify manpower requisitions against the approved business fixture and reject out-of-scope access|T05-01|
-|F05-02|Hiring budget approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T05-02|
-|F05-03|Job opening creation.|Pilot|One valid request persists once and duplicate input cannot double-post|T05-03|
-|F05-04|Public careers website.|Pilot|Verify public careers website against the approved business fixture and reject out-of-scope access|T05-04|
-|F05-05|Internal job postings.|Planned|Verify internal job postings against the approved business fixture and reject out-of-scope access|T05-05|
-|F05-06|Candidate registration.|Planned|One valid request persists once and duplicate input cannot double-post|T05-06|
-|F05-07|Resume upload.|Planned|Reject unapproved content and unauthorized retrieval|T05-07|
-|F05-08|Job applications.|Pilot|Verify job applications against the approved business fixture and reject out-of-scope access|T05-08|
-|F05-09|Employee referrals.|Planned|Verify employee referrals against the approved business fixture and reject out-of-scope access|T05-09|
-|F05-10|Recruitment agency management.|Planned|Verify recruitment agency management against the approved business fixture and reject out-of-scope access|T05-10|
-|F05-11|Candidate talent pool.|Planned|Verify candidate talent pool against the approved business fixture and reject out-of-scope access|T05-11|
-|F05-12|Duplicate application detection.|Pilot|Verify duplicate application detection against the approved business fixture and reject out-of-scope access|T05-12|
-|F05-13|Recruiter assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T05-13|
-|F05-14|Candidate shortlisting.|Pilot|Verify candidate shortlisting against the approved business fixture and reject out-of-scope access|T05-14|
-|F05-15|Custom recruitment pipelines.|Planned|Saved changes affect only the intended scope and version|T05-15|
-|F05-16|Interview scheduling and rescheduling.|Pilot|Verify interview scheduling and rescheduling against the approved business fixture and reject out-of-scope access|T05-16|
-|F05-17|Multiple interview rounds.|Planned|Verify multiple interview rounds against the approved business fixture and reject out-of-scope access|T05-17|
-|F05-18|Interview panel management.|Planned|Verify interview panel management against the approved business fixture and reject out-of-scope access|T05-18|
-|F05-19|Interview scorecards.|Planned|Verify interview scorecards against the approved business fixture and reject out-of-scope access|T05-19|
-|F05-20|Candidate feedback.|Planned|Verify candidate feedback against the approved business fixture and reject out-of-scope access|T05-20|
-|F05-21|Candidate communication history.|Planned|Counts and visible fields match the authorized fixture across pages|T05-21|
-|F05-22|Background verification tracking.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T05-22|
-|F05-23|Offer approval workflow.|Planned|Only eligible actors advance the task once with a recorded decision|T05-23|
-|F05-24|Offer letter generation.|Planned|Verify offer letter generation against the approved business fixture and reject out-of-scope access|T05-24|
-|F05-25|Offer acceptance and rejection.|Planned|Only eligible actors advance the task once with a recorded decision|T05-25|
-|F05-26|Recruitment analytics.|Planned|Counts and visible fields match the authorized fixture across pages|T05-26|
-|F05-27|Time-to-hire and cost-per-hire reports.|Planned|Counts and visible fields match the authorized fixture across pages|T05-27|
-|F05-28|Candidate-to-employee conversion.|Pilot|Verify candidate-to-employee conversion against the approved business fixture and reject out-of-scope access|T05-28|
+|F05-01|Manpower requisitions.|Partial|Verify manpower requisitions against the approved business fixture and reject out-of-scope access|T05-01|
+|F05-02|Hiring budget approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T05-02|
+|F05-03|Job opening creation.|Partial|One valid request persists once and duplicate input cannot double-post|T05-03|
+|F05-04|Public careers website.|Partial|Verify public careers website against the approved business fixture and reject out-of-scope access|T05-04|
+|F05-05|Internal job postings.|Partial|Verify internal job postings against the approved business fixture and reject out-of-scope access|T05-05|
+|F05-06|Candidate registration.|Partial|One valid request persists once and duplicate input cannot double-post|T05-06|
+|F05-07|Resume upload.|Partial|Reject unapproved content and unauthorized retrieval|T05-07|
+|F05-08|Job applications.|Partial|Verify job applications against the approved business fixture and reject out-of-scope access|T05-08|
+|F05-09|Employee referrals.|Partial|Verify employee referrals against the approved business fixture and reject out-of-scope access|T05-09|
+|F05-10|Recruitment agency management.|Partial|Verify recruitment agency management against the approved business fixture and reject out-of-scope access|T05-10|
+|F05-11|Candidate talent pool.|Partial|Verify candidate talent pool against the approved business fixture and reject out-of-scope access|T05-11|
+|F05-12|Duplicate application detection.|Partial|Verify duplicate application detection against the approved business fixture and reject out-of-scope access|T05-12|
+|F05-13|Recruiter assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T05-13|
+|F05-14|Candidate shortlisting.|Partial|Verify candidate shortlisting against the approved business fixture and reject out-of-scope access|T05-14|
+|F05-15|Custom recruitment pipelines.|Partial|Saved changes affect only the intended scope and version|T05-15|
+|F05-16|Interview scheduling and rescheduling.|Partial|Verify interview scheduling and rescheduling against the approved business fixture and reject out-of-scope access|T05-16|
+|F05-17|Multiple interview rounds.|Partial|Verify multiple interview rounds against the approved business fixture and reject out-of-scope access|T05-17|
+|F05-18|Interview panel management.|Partial|Verify interview panel management against the approved business fixture and reject out-of-scope access|T05-18|
+|F05-19|Interview scorecards.|Partial|Verify interview scorecards against the approved business fixture and reject out-of-scope access|T05-19|
+|F05-20|Candidate feedback.|Partial|Verify candidate feedback against the approved business fixture and reject out-of-scope access|T05-20|
+|F05-21|Candidate communication history.|Partial|Counts and visible fields match the authorized fixture across pages|T05-21|
+|F05-22|Background verification tracking.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T05-22|
+|F05-23|Offer approval workflow.|Partial|Only eligible actors advance the task once with a recorded decision|T05-23|
+|F05-24|Offer letter generation.|Partial|Verify offer letter generation against the approved business fixture and reject out-of-scope access|T05-24|
+|F05-25|Offer acceptance and rejection.|Partial|Only eligible actors advance the task once with a recorded decision|T05-25|
+|F05-26|Recruitment analytics.|Partial|Counts and visible fields match the authorized fixture across pages|T05-26|
+|F05-27|Time-to-hire and cost-per-hire reports.|Partial|Counts and visible fields match the authorized fixture across pages|T05-27|
+|F05-28|Candidate-to-employee conversion.|Partial|Verify candidate-to-employee conversion against the approved business fixture and reject out-of-scope access|T05-28|
 
 ## M06 · Assessment management
 
@@ -153,24 +153,24 @@ P05 · Requires M05. A late or repeated submission cannot change the recorded sc
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F06-01|Assessment creation.|Planned|One valid request persists once and duplicate input cannot double-post|T06-01|
-|F06-02|Question banks.|Planned|Verify question banks against the approved business fixture and reject out-of-scope access|T06-02|
-|F06-03|MCQ assessments.|Planned|Verify mcq assessments against the approved business fixture and reject out-of-scope access|T06-03|
-|F06-04|Subjective assessments.|Planned|Verify subjective assessments against the approved business fixture and reject out-of-scope access|T06-04|
-|F06-05|Coding assessments.|Planned|Verify coding assessments against the approved business fixture and reject out-of-scope access|T06-05|
-|F06-06|Aptitude tests.|Planned|Verify aptitude tests against the approved business fixture and reject out-of-scope access|T06-06|
-|F06-07|Section-wise assessments.|Planned|Verify section-wise assessments against the approved business fixture and reject out-of-scope access|T06-07|
-|F06-08|Configurable time limits.|Planned|Verify configurable time limits against the approved business fixture and reject out-of-scope access|T06-08|
-|F06-09|Randomized question order.|Planned|Verify randomized question order against the approved business fixture and reject out-of-scope access|T06-09|
-|F06-10|Automatic MCQ evaluation.|Planned|Verify automatic mcq evaluation against the approved business fixture and reject out-of-scope access|T06-10|
-|F06-11|Manual subjective and coding evaluation.|Planned|Verify manual subjective and coding evaluation against the approved business fixture and reject out-of-scope access|T06-11|
-|F06-12|Passing criteria.|Planned|Verify passing criteria against the approved business fixture and reject out-of-scope access|T06-12|
-|F06-13|Negative marking configuration.|Planned|Saved changes affect only the intended scope and version|T06-13|
-|F06-14|Assessment attempt restrictions.|Planned|Verify assessment attempt restrictions against the approved business fixture and reject out-of-scope access|T06-14|
-|F06-15|Assessment submission history.|Planned|Counts and visible fields match the authorized fixture across pages|T06-15|
-|F06-16|Evaluator assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T06-16|
-|F06-17|Candidate assessment reports.|Planned|Counts and visible fields match the authorized fixture across pages|T06-17|
-|F06-18|Assessment integrity event logging.|Planned|Verify assessment integrity event logging against the approved business fixture and reject out-of-scope access|T06-18|
+|F06-01|Assessment creation.|Partial|One valid request persists once and duplicate input cannot double-post|T06-01|
+|F06-02|Question banks.|Partial|Verify question banks against the approved business fixture and reject out-of-scope access|T06-02|
+|F06-03|MCQ assessments.|Partial|Verify mcq assessments against the approved business fixture and reject out-of-scope access|T06-03|
+|F06-04|Subjective assessments.|Partial|Verify subjective assessments against the approved business fixture and reject out-of-scope access|T06-04|
+|F06-05|Coding assessments.|Partial|Verify coding assessments against the approved business fixture and reject out-of-scope access|T06-05|
+|F06-06|Aptitude tests.|Partial|Verify aptitude tests against the approved business fixture and reject out-of-scope access|T06-06|
+|F06-07|Section-wise assessments.|Partial|Verify section-wise assessments against the approved business fixture and reject out-of-scope access|T06-07|
+|F06-08|Configurable time limits.|Partial|Verify configurable time limits against the approved business fixture and reject out-of-scope access|T06-08|
+|F06-09|Randomized question order.|Partial|Verify randomized question order against the approved business fixture and reject out-of-scope access|T06-09|
+|F06-10|Automatic MCQ evaluation.|Partial|Verify automatic mcq evaluation against the approved business fixture and reject out-of-scope access|T06-10|
+|F06-11|Manual subjective and coding evaluation.|Partial|Verify manual subjective and coding evaluation against the approved business fixture and reject out-of-scope access|T06-11|
+|F06-12|Passing criteria.|Partial|Verify passing criteria against the approved business fixture and reject out-of-scope access|T06-12|
+|F06-13|Negative marking configuration.|Partial|Saved changes affect only the intended scope and version|T06-13|
+|F06-14|Assessment attempt restrictions.|Partial|Verify assessment attempt restrictions against the approved business fixture and reject out-of-scope access|T06-14|
+|F06-15|Assessment submission history.|Partial|Counts and visible fields match the authorized fixture across pages|T06-15|
+|F06-16|Evaluator assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T06-16|
+|F06-17|Candidate assessment reports.|Partial|Counts and visible fields match the authorized fixture across pages|T06-17|
+|F06-18|Assessment integrity event logging.|Partial|Verify assessment integrity event logging against the approved business fixture and reject out-of-scope access|T06-18|
 
 ## M07 · Employee onboarding
 
@@ -877,3 +877,7 @@ Partial indicates implemented behavior with outstanding acceptance criteria. The
 ### Phase 4 evidence
 
 Partial records local coverage of standalone approval requests and in-app delivery. Tests exercise pinned versions, parallel votes and replay, expiry, cancellation, threshold routing, scheduled reads and company isolation. The outbox uses unique recipient events and attempts. Tests use intercepted SMTP with retry and ambiguous outcomes. Live provider delivery, configurable templates, push transport, load testing and automatic module execution remain open. See [operations and limits](docs/APPROVALS.md) and [test results](PROGRESS.md).
+
+### Phase 5 evidence
+
+Partial indicates a local implementation with outstanding acceptance criteria. M05 includes text résumé import, a consent-based pool, agency records, configurable selection requirements, panel text, one scorecard per round and one offer per application. M06 uses reusable whole tests, section labels, shuffled questions, fixed deadlines and manual review of coding answers. The [hiring guide](docs/RECRUITMENT.md) lists outstanding controls. See [progress](PROGRESS.md) for browser, concurrency, negative and isolation test results.

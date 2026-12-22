@@ -1285,3 +1285,116 @@ nav button:focus-visible {
 .flowStack > * {
   min-width: 0;
 }
+main.careersPage {
+  width: min(820px, 94vw);
+  margin: 0 auto;
+  padding: 36px 0 64px;
+}
+.careersPage > section {
+  margin-top: 32px;
+  padding: clamp(18px, 4vw, 38px);
+  display: grid;
+  gap: 22px;
+}
+.careersPage .row,
+.workforce .row {
+  flex-wrap: wrap;
+}
+.careersPage .flowItem {
+  margin: 0;
+  padding: 20px 0 0;
+}
+.careersPage .flowStack {
+  margin: 0;
+}
+.jobFind {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.jobFind input {
+  flex: 1;
+}
+.careersPage p,
+.hiringFile p,
+.workforce code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.careersPage .flowStack,
+.workforce .flowStack {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.flowStack textarea,
+.modal textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 100%;
+  font: inherit;
+  line-height: 1.5;
+  padding: 12px;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+  resize: vertical;
+}
+.flowStack fieldset {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+}
+.flowStack legend {
+  font-weight: 650;
+  padding: 0 8px;
+}
+.flowStack .choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+.flowStack .flowActions label {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 130px;
+}
+.flowStack [role="timer"] {
+  position: sticky;
+  top: 15px;
+  background: #e7efff;
+  color: #1748b7;
+  border-radius: 8px;
+  padding: 10px;
+  z-index: 2;
+}
+.careersPage h1,
+.hiringFile h2,
+.workforce .flowActions {
+  overflow-wrap: anywhere;
+}
+.hiringFile section > p,
+.workforce .flowItem p {
+  margin-top: 10px;
+}
+.hiringFile .grid {
+  align-items: start;
+}
+.workforce [role="alert"] {
+  color: #cc4949;
+}
+@media (max-width: 720px) {
+  .hiringFile .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workforce .flowPanel,
+  .careersPage > section {
+    padding: 16px;
+  }
+  .careersPage h1 {
+    font-size: 23px;
+  }
+}

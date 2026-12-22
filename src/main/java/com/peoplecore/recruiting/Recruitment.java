@@ -1,132 +1,123 @@
 package com.peoplecore.recruiting;
 
-import static com.peoplecore.identity.Access.require;
-
-import com.peoplecore.identity.Access;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import java.time.*;
 import java.util.*;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1")
-@Transactional
 class Recruitment {
 
   static final String HIRING = "hasAnyRole('ADMIN','HR','RECRUITER')";
-  final Access a;
-  final JdbcTemplate db;
+  final Hiring service;
+  final Exams exams;
 
-  Recruitment(Access a, JdbcTemplate db) {
-    this.a = a;
-    this.db = db;
+  Recruitment(Hiring service, Exams exams) {
+    this.service = service;
+    this.exams = exams;
   }
 
   @GetMapping("/careers")
   List<Map<String, Object>> openings(
     @RequestParam(required = false) String company
   ) {
-    a.publicCompany(company);
-    return db.queryForList(
-      "select id,title,department,location,status from jobs where status='Open' order by id desc"
-    );
+    return service.openings(company);
   }
 
-  record Job(
-    @NotBlank @Size(max = 100) String title,
-    @NotBlank String department,
-    @NotBlank @Size(max = 100) String location
-  ) {}
+  @PostMapping("/careers")
+  Map<String, Object> apply(
+    @Valid @RequestBody Hiring.Applicant c,
+    @RequestParam(required = false) String company
+  ) {
+    return service.apply(c, company, false, false);
+  }
+
+  @PostMapping("/careers/portal")
+  Map<String, Object> portal(
+    @Valid @RequestBody Hiring.Portal input,
+    @RequestParam(required = false) String company
+  ) {
+    return service.portal(company, input);
+  }
+
+  @PostMapping("/internal-jobs")
+  Map<String, Object> internal(@Valid @RequestBody Hiring.Applicant c) {
+    return service.apply(c, null, true, false);
+  }
 
   @PostMapping("/jobs")
   @PreAuthorize(HIRING)
-  void publish(@Valid @RequestBody Job j) {
-    a.log("Published " + j.title);
-    db.update(
-      "insert into jobs(title,department,location) values(?,?,?)",
-      j.title,
-      j.department,
-      j.location
-    );
+  void publish(@Valid @RequestBody Hiring.Job j) {
+    service.publish(j);
+  }
+
+  @PostMapping("/jobs/{id}/manage")
+  @PreAuthorize("hasAnyRole('ADMIN','HR')")
+  void manage(
+    @PathVariable long id,
+    @Valid @RequestBody Hiring.JobAction input
+  ) {
+    service.manage(id, input);
   }
 
   @PostMapping("/jobs/{id}/close")
   @PreAuthorize(HIRING)
   void close(@PathVariable long id) {
-    a.log("Closed job #" + id);
-    require(
-      db.update("update jobs set status='Closed' where id=?", id) == 1,
-      "Job unavailable"
-    );
+    service.close(id);
   }
 
-  record Applicant(
-    @Positive long job,
-    @NotBlank @Size(max = 100) String name,
-    @Email @NotBlank @Size(max = 150) String email
-  ) {}
-
-  @PostMapping("/careers")
-  void apply(
-    @Valid @RequestBody Applicant c,
-    @RequestParam(required = false) String company
-  ) {
-    a.publicCompany(company);
-    require(
-      db.update(
-        "insert into applications(job,name,email) select id,?,? from jobs where id=? and status='Open'",
-        c.name,
-        c.email.toLowerCase(Locale.ROOT),
-        c.job
-      ) == 1,
-      "Position closed"
-    );
+  @PostMapping("/jobs/agencies")
+  @PreAuthorize("hasAnyRole('ADMIN','HR')")
+  void agency(@Valid @RequestBody Hiring.Agency input) {
+    service.agency(input);
   }
 
-  record Move(@NotBlank String stage, LocalDateTime interview) {}
+  @PostMapping("/jobs/agencies/{id}/archive")
+  @PreAuthorize("hasAnyRole('ADMIN','HR')")
+  void archive(@PathVariable UUID id) {
+    service.archive(id);
+  }
 
-  static final List<String> stages = List.of(
-    "Applied",
-    "Under Review",
-    "Shortlisted",
-    "Interview",
-    "Selected",
-    "Offer Accepted",
-    "Onboarding"
-  );
+  @PostMapping("/applications/manual")
+  @PreAuthorize(HIRING)
+  void manual(@Valid @RequestBody Hiring.Applicant c) {
+    service.apply(c, null, false, true);
+  }
 
   @PatchMapping("/applications/{id}/status")
   @PreAuthorize(HIRING)
-  void advance(@PathVariable long id, @Valid @RequestBody Move m) {
-    a.log("Application #" + id + " → " + m.stage);
-    var current = db.queryForList(
-      "select stage from applications where id=? for update",
-      String.class,
-      id
-    );
-    require(!current.isEmpty(), "Unknown application");
-    int i = stages.indexOf(current.getFirst());
-    require(
-      i >= 0 &&
-        (m.stage.equals("Rejected") ||
-          m.stage.equals("Withdrawn") ||
-          (i == 3 && m.stage.equals("Interview")) ||
-          (i + 1 < stages.size() && stages.get(i + 1).equals(m.stage))),
-      "Invalid stage change"
-    );
-    if (m.stage.equals("Interview")) require(
-      m.interview != null && m.interview.isAfter(LocalDateTime.now()),
-      "Choose a future interview"
-    );
-    db.update(
-      "update applications set stage=?,interview=? where id=?",
-      m.stage,
-      m.stage.equals("Interview") ? m.interview : null,
-      id
-    );
+  void advance(@PathVariable long id, @Valid @RequestBody Hiring.Move m) {
+    service.advance(id, m);
+  }
+
+  @GetMapping("/applications/{id}")
+  @PreAuthorize(HIRING)
+  Map<String, Object> detail(@PathVariable long id) {
+    return service.detail(id);
+  }
+
+  @PostMapping("/applications/{id}/events")
+  @PreAuthorize(HIRING)
+  void update(@PathVariable long id, @Valid @RequestBody Hiring.Update input) {
+    service.update(id, input);
+  }
+
+  @PostMapping("/applications/tests")
+  @PreAuthorize(HIRING)
+  UUID create(@Valid @RequestBody Exams.Assessment input) {
+    return exams.create(input);
+  }
+
+  @PostMapping("/applications/{id}/invite")
+  @PreAuthorize(HIRING)
+  void invite(@PathVariable long id, @Valid @RequestBody Exams.Invite input) {
+    service.invite(id, input);
+  }
+
+  @PostMapping("/applications/{id}/grade")
+  @PreAuthorize(HIRING)
+  void grade(@PathVariable long id, @Valid @RequestBody Exams.Grade input) {
+    service.grade(id, input);
   }
 }

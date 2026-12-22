@@ -900,4 +900,197 @@ class SharedTest {
         );
     });
   }
+
+  @Test
+  void applicantIsolation() throws Exception {
+    var token = "Bearer " + login("activate").token;
+    mvc
+      .perform(
+        post(api + "jobs")
+          .with(csrf())
+          .header("Authorization", token)
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "title",
+                "Advisor",
+                "department",
+                "People",
+                "location",
+                "Remote"
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    long job = transaction.execute(s -> {
+      bind(a);
+      return db.queryForObject("select id from jobs", Long.class);
+    });
+    var apply = mvc
+      .perform(
+        post(api + "careers?company=a" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "job",
+                job,
+                "name",
+                "Person",
+                "email",
+                "person@example.test"
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk())
+      .andReturn();
+    String code = mapper
+      .readTree(apply.getResponse().getContentAsByteArray())
+      .get("code")
+      .asText();
+    var payload = mapper.writeValueAsBytes(
+      Map.of("code", code, "action", "view")
+    );
+    mvc
+      .perform(
+        post(api + "careers/portal?company=b" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(payload)
+      )
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(
+        post(api + "careers/portal?company=a" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(payload)
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.title").value("Advisor"));
+    long application = transaction.execute(s -> {
+      bind(a);
+      return db.queryForObject("select id from applications", Long.class);
+    });
+    mvc
+      .perform(
+        post(api + "applications/tests")
+          .header("Authorization", token)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "title",
+                "Writing",
+                "minutes",
+                5,
+                "pass_percent",
+                50,
+                "questions",
+                List.of(
+                  Map.of(
+                    "kind",
+                    "Written",
+                    "section",
+                    "Writing",
+                    "prompt",
+                    "Explain",
+                    "options",
+                    List.of()
+                  )
+                )
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    var invite = transaction.execute(s -> {
+      bind(a);
+      return Map.of(
+        "assessment",
+        db.queryForObject("select id from assessment_bank", UUID.class),
+        "evaluator",
+        db.queryForObject("select id from employees", Long.class),
+        "days",
+        1
+      );
+    });
+    mvc
+      .perform(
+        post(api + "applications/" + application + "/invite")
+          .header("Authorization", token)
+          .with(csrf())
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(invite))
+      )
+      .andExpect(status().isOk());
+    UUID test = transaction.execute(s -> {
+      bind(a);
+      return db.queryForObject("select id from test_attempts", UUID.class);
+    });
+    mvc
+      .perform(
+        post(api + "careers/portal?company=a" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of("code", code, "action", "start", "test", test)
+            )
+          )
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.tests[0].items[0].prompt").value("Explain"));
+    mvc
+      .perform(
+        post(api + "careers/portal?company=a" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "code",
+                code,
+                "action",
+                "submit",
+                "test",
+                test,
+                "answers",
+                List.of("Response")
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(
+        post(api + "applications/" + application + "/grade")
+          .header("Authorization", token)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of("test", test, "points", 75, "review", "Reviewed")
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    transaction.executeWithoutResult(s -> {
+      bind(b);
+      for (String table : List.of(
+        "assessment_bank",
+        "test_attempts",
+        "hiring_events"
+      ))
+        assertEquals(
+          0,
+          db.queryForObject("select count(*) from " + table, Integer.class)
+        );
+    });
+  }
 }

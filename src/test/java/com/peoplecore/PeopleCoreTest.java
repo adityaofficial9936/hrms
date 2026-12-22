@@ -203,19 +203,26 @@ class PeopleCoreTest {
           )
       )
       .andExpect(status().isOk());
-    long job = db.queryForObject("select id from jobs", Long.class);
+    long job = db.queryForObject(
+      "select id from jobs where title='Coordinator'",
+      Long.class
+    );
     String form = """
     {"job":%d,"name":"Test Hire","email":"new@example.test"}
     """.formatted(job);
     mvc
       .perform(
-        post(api + "careers")
+        post(api + "applications/manual")
+          .with(admin)
           .with(csrf())
           .contentType("application/json")
           .content(form)
       )
       .andExpect(status().isOk());
-    long id = db.queryForObject("select id from applications", Long.class);
+    long id = db.queryForObject(
+      "select id from applications where email='new@example.test'",
+      Long.class
+    );
     String hire = """
     {"application":%d,"name":"Test Hire","email":"new@example.test","title":"Coordinator","joined":"2026-12-01","department":"People","access_role":"EMPLOYEE","password":"test-password-123"}
     """.formatted(id);
@@ -883,5 +890,484 @@ class PeopleCoreTest {
     assertEquals(409, flow("admin", read, Map.of()));
     assertEquals(200, flow("alice", read, Map.of()));
     assertEquals(200, flow("alice", read, Map.of()));
+  }
+
+  private final com.fasterxml.jackson.databind.ObjectMapper json =
+    new com.fasterxml.jackson.databind.ObjectMapper();
+
+  private com.fasterxml.jackson.databind.JsonNode publicPost(
+    String path,
+    Object body,
+    int expected
+  ) throws Exception {
+    var res = mvc
+      .perform(
+        post(api + path)
+          .with(csrf())
+          .contentType("application/json")
+          .content(json.writeValueAsBytes(body))
+      )
+      .andExpect(status().is(expected))
+      .andReturn()
+      .getResponse();
+    return json.readTree(res.getContentAsByteArray());
+  }
+
+  @Test
+  void candidateExam() throws Exception {
+    var admin = user("admin@example.test").roles("ADMIN");
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "jobs",
+        Map.of(
+          "title",
+          "Test analyst",
+          "department",
+          "People",
+          "location",
+          "Remote"
+        )
+      )
+    );
+    long job = db.queryForObject(
+      "select id from jobs where title='Test analyst'",
+      Long.class
+    );
+    long me = db.queryForObject(
+      "select id from employees where email='admin@example.test'",
+      Long.class
+    );
+    var apply = Map.of(
+      "job",
+      job,
+      "name",
+      "Case",
+      "email",
+      "case@example.test"
+    );
+    String code = publicPost("careers", apply, 200).get("code").asText();
+    publicPost("careers", apply, 409);
+    long id = db.queryForObject(
+      "select id from applications where job=?",
+      Long.class,
+      job
+    );
+    String base = "applications/" + id;
+    String portal = "careers/portal";
+    publicPost(portal, Map.of("code", code + "X", "action", "view"), 403);
+    assertEquals(
+      403,
+      flow("alice", base + "/events", Map.of("kind", "Message", "text", "Hi"))
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        base + "/events",
+        Map.of("kind", "Note", "text", "Private feedback")
+      )
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        base + "/events",
+        Map.of("kind", "Message", "text", "Welcome")
+      )
+    );
+    var choice = Map.of(
+      "kind",
+      "MCQ",
+      "section",
+      "Numbers",
+      "prompt",
+      "Two plus two",
+      "options",
+      List.of("3", "4"),
+      "correct",
+      1
+    );
+    var written = Map.of(
+      "kind",
+      "Coding",
+      "section",
+      "Logic",
+      "prompt",
+      "Describe a loop",
+      "options",
+      List.of()
+    );
+    for (String title : List.of("Mixed", "Late")) {
+      assertEquals(
+        200,
+        flow(
+          "admin",
+          "applications/tests",
+          Map.of(
+            "title",
+            title,
+            "minutes",
+            5,
+            "pass_percent",
+            75,
+            "penalty",
+            20,
+            "questions",
+            List.of(choice, written)
+          )
+        )
+      );
+      var assessment = db.queryForObject(
+        "select id from assessment_bank where title=?",
+        UUID.class,
+        title
+      );
+      var invite = Map.of("assessment", assessment, "evaluator", me, "days", 3);
+      assertEquals(200, flow("admin", base + "/invite", invite));
+      assertEquals(409, flow("admin", base + "/invite", invite));
+      var attempt = db.queryForObject(
+        "select id from test_attempts where applicant=? and assessment=?",
+        UUID.class,
+        id,
+        assessment
+      );
+      var start = Map.of("code", code, "action", "start", "test", attempt);
+      var view = publicPost(portal, start, 200);
+      assertFalse(view.toString().contains("correct"));
+      assertFalse(view.toString().contains("Private feedback"));
+      assertTrue(view.toString().contains("Welcome"));
+      var items = view.findValue("items");
+      List<String> answers = new ArrayList<>();
+      for (var q : items)
+        answers.add(
+          q.get("kind").asText().equals("MCQ") ? "1" : "for each item"
+        );
+      var submit = Map.of(
+        "code",
+        code,
+        "action",
+        "submit",
+        "test",
+        attempt,
+        "answers",
+        answers
+      );
+      if (title.equals("Late")) {
+        db.update(
+          "update test_attempts set deadline=? where id=?",
+          OffsetDateTime.now().minusMinutes(1),
+          attempt
+        );
+        publicPost(portal, submit, 409);
+        assertNull(
+          db.queryForObject(
+            "select submitted from test_attempts where id=?",
+            Object.class,
+            attempt
+          )
+        );
+      } else {
+        publicPost(portal, start, 409);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+          var startTogether = new CyclicBarrier(2);
+          Callable<Integer> send = () -> {
+            startTogether.await(10, TimeUnit.SECONDS);
+            return mvc
+              .perform(
+                post(api + portal)
+                  .with(csrf())
+                  .contentType("application/json")
+                  .content(json.writeValueAsBytes(submit))
+              )
+              .andReturn()
+              .getResponse()
+              .getStatus();
+          };
+          var a = pool.submit(send);
+          var b = pool.submit(send);
+          assertEquals(
+            Set.of(200, 409),
+            Set.of(a.get(15, TimeUnit.SECONDS), b.get(15, TimeUnit.SECONDS))
+          );
+        }
+        assertEquals(
+          1,
+          db.queryForObject(
+            "select count(*) from hiring_events where applicant=? and kind='Assessment submitted'",
+            Integer.class,
+            id
+          )
+        );
+        var grade = Map.of("test", attempt, "points", 50, "review", "Clear");
+        assertEquals(200, flow("admin", base + "/grade", grade));
+        assertEquals(409, flow("admin", base + "/grade", grade));
+        assertEquals(
+          75,
+          db.queryForObject(
+            "select score from test_attempts where id=?",
+            Integer.class,
+            attempt
+          )
+        );
+      }
+    }
+    mvc
+      .perform(get(api + base).with(admin))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.tests.length()").value(2));
+    mvc
+      .perform(get(api + "workspace").with(admin))
+      .andExpect(jsonPath("$.applications[*].portal_hash").doesNotExist());
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void internalAndOffers() throws Exception {
+    db.update(
+      "insert into employees(name,email,department,title,joined,access_role,password_hash) values('Approver','approver@example.test','People','Lead',current_date,'HR','!')"
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "jobs",
+        Map.of(
+          "title",
+          "Internal",
+          "department",
+          "People",
+          "location",
+          "Pune",
+          "internal_only",
+          true,
+          "budget",
+          15000
+        )
+      )
+    );
+    long job = db.queryForObject(
+      "select id from jobs where title='Internal'",
+      Long.class
+    );
+    assertEquals(
+      409,
+      flow("admin", "jobs/" + job + "/manage", Map.of("action", "approve"))
+    );
+    mvc
+      .perform(
+        post(api + "jobs/" + job + "/manage")
+          .with(user("approver@example.test").roles("HR"))
+          .with(csrf())
+          .contentType("application/json")
+          .content("{\"action\":\"approve\"}")
+      )
+      .andExpect(status().isOk());
+    var input = Map.of(
+      "job",
+      job,
+      "email",
+      "alice@example.test",
+      "name",
+      "Alice"
+    );
+    publicPost("careers", input, 409);
+    var res = mvc
+      .perform(
+        post(api + "internal-jobs")
+          .with(user("alice@example.test").roles("EMPLOYEE"))
+          .with(csrf())
+          .contentType("application/json")
+          .content(json.writeValueAsBytes(input))
+      )
+      .andExpect(status().isOk())
+      .andReturn()
+      .getResponse();
+    String code = json
+      .readTree(res.getContentAsByteArray())
+      .get("code")
+      .asText();
+    long id = db.queryForObject(
+      "select id from applications where job=?",
+      Long.class,
+      job
+    );
+    db.update("update applications set stage='Selected' where id=?", id);
+    String path = "applications/" + id + "/events";
+    assertEquals(
+      200,
+      flow("admin", path, Map.of("kind", "Offer", "text", "Offer terms"))
+    );
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        path,
+        Map.of("kind", "Approve", "text", "Reviewed", "verified", true)
+      )
+    );
+    mvc
+      .perform(
+        post(api + path)
+          .with(user("approver@example.test").roles("HR"))
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            "{\"kind\":\"Approve\",\"text\":\"Reviewed\",\"verified\":true}"
+          )
+      )
+      .andExpect(status().isOk());
+    var accept = Map.of("code", code, "action", "accept");
+    assertEquals(
+      "Offer Accepted",
+      publicPost("careers/portal", accept, 200).get("stage").asText()
+    );
+    publicPost("careers/portal", accept, 409);
+  }
+
+  @Test
+  void agencyAndScreeningRules() throws Exception {
+    var agency = Map.of(
+      "name",
+      "Talent House",
+      "contact",
+      "agency@example.test"
+    );
+    assertEquals(403, flow("alice", "jobs/agencies", agency));
+    assertEquals(200, flow("admin", "jobs/agencies", agency));
+    UUID agencyId = db.queryForObject(
+      "select id from hiring_agencies where name='Talent House'",
+      UUID.class
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "jobs",
+        Map.of(
+          "title",
+          "Coordinator II",
+          "department",
+          "People",
+          "location",
+          "Chennai",
+          "min_rounds",
+          1
+        )
+      )
+    );
+    long job = db.queryForObject(
+      "select id from jobs where title='Coordinator II'",
+      Long.class
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "applications/manual",
+        Map.of(
+          "name",
+          "Interviewee",
+          "email",
+          "interviewee@example.test",
+          "job",
+          job,
+          "agency",
+          agencyId
+        )
+      )
+    );
+    long id = db.queryForObject(
+      "select id from applications where job=? and source_name='Talent House'",
+      Long.class,
+      job
+    );
+    String path = "applications/" + id;
+    assertEquals(
+      200,
+      flow("admin", "jobs/agencies/" + agencyId + "/archive", Map.of())
+    );
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        "applications/manual",
+        Map.of(
+          "name",
+          "Interviewee",
+          "email",
+          "second@example.test",
+          "job",
+          job,
+          "agency",
+          agencyId
+        )
+      )
+    );
+    db.update(
+      "insert into employees(name,email,department,title,joined,access_role,password_hash) values('Recruiter','broker@example.test','People','Lead',current_date,'RECRUITER','!')"
+    );
+    mvc
+      .perform(
+        get(api + path).with(user("broker@example.test").roles("RECRUITER"))
+      )
+      .andExpect(status().isConflict());
+    var admin = user("admin@example.test").roles("ADMIN");
+    for (String stage : List.of(
+      "Under Review",
+      "Shortlisted",
+      "Interview",
+      "Selected"
+    )) {
+      mvc
+        .perform(
+          patch(api + path + "/status")
+            .with(admin)
+            .with(csrf())
+            .contentType("application/json")
+            .content(
+              json.writeValueAsBytes(
+                Map.of(
+                  "stage",
+                  stage,
+                  "label",
+                  "Technical",
+                  "panel",
+                  "Team",
+                  "interview",
+                  LocalDateTime.now().plusDays(1).toString()
+                )
+              )
+            )
+        )
+        .andExpect(status().is(stage.equals("Selected") ? 409 : 200));
+    }
+    var round = db.queryForObject(
+      "select id from interview_rounds where applicant=?",
+      UUID.class,
+      id
+    );
+    var feedback = Map.of(
+      "kind",
+      "Scorecard",
+      "text",
+      "Strong",
+      "rating",
+      5,
+      "round",
+      round
+    );
+    assertEquals(200, flow("admin", path + "/events", feedback));
+    assertEquals(409, flow("admin", path + "/events", feedback));
+    mvc
+      .perform(
+        patch(api + path + "/status")
+          .with(admin)
+          .with(csrf())
+          .contentType("application/json")
+          .content("{\"stage\":\"Selected\"}")
+      )
+      .andExpect(status().isOk());
   }
 }

@@ -1,6 +1,15 @@
-# PeopleCore delivery status · 21 December 2026
+# PeopleCore delivery status · 22 December 2026
 
-**Phase 4 approvals and notifications verified locally. Production and hosted CI remain unverified. P05 awaits instruction.**
+**Phase 5 recruitment and assessment workflows verified locally. Production and hosted CI remain unverified. P06 awaits instruction.**
+
+## Phase 5 evidence
+
+[Hiring guide and limitations](docs/RECRUITMENT.md) · [API](docs/API.md)
+
+- Added a scoped hiring service, assessment service, candidate portal, recruiter hiring file, internal roles, sourcing, hiring analytics and Chrome workflow. V9 and V11 add recruitment and agency records. Shared migrations V10 and V12 enforce tenant references and row policies.
+- A clean Java package passed. The latest 17 integration and two architecture tests passed on H2 and again with standalone PostgreSQL 19. Duplicate simultaneous submissions produced one success, one conflict and one submission event. Other cases include late submission, manual grading, scorecard requirements, agency archives and separate offer reviewers. All 12 shared tests passed separately, including applicant isolation and grading with the restricted database login.
+- Frontend lint, two component tests and production bundle passed. Chrome ran approval, workforce and two-browser hiring workflows against an isolated demo. Hiring coverage includes text résumé import, consent and withdrawal, private portal return, messages, timed testing and mixed evaluation. The retained demo was backed up, migrated from V7 to V11 and passed readiness, responsive navigation and careers checks.
+- Docker unavailable. The 17 Testcontainers cases and hosted CI remain unverified. No external mail, identity checks, provider integrations or production deployment occurred. Use only synthetic data pending the controls in the hiring guide.
 
 ## Phase 4 evidence
 

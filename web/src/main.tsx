@@ -1,3 +1,12 @@
+import { Careers } from "./Careers";
+import {
+  JobFields,
+  FileView,
+  Assessments,
+  HiringReport,
+  OpportunityList,
+} from "./Hiring";
+import { FileQuestion, ChartColumn, Briefcase } from "lucide-react";
 import { Approvals } from "./Approvals";
 import { ClipboardCheck } from "lucide-react";
 import {
@@ -67,6 +76,10 @@ type Data = {
   departments: Row[];
   leaves: Row[];
   attendance: Row[];
+  agencies: Row[];
+  internalJobs: Row[];
+  reviewers?: Row[];
+  assessments?: Row[];
   jobs?: Row[];
   applications?: Row[];
   reviews: Row[];
@@ -114,7 +127,7 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   jobs: [
     "Job openings",
     BriefcaseBusiness,
-    "title department location status",
+    "title department location assigned status",
     "Recruitment",
   ],
   applications: [
@@ -129,6 +142,9 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
     "name title interview email",
     "Recruitment",
   ],
+  tests: ["Assessments", FileQuestion, "", "Recruitment"],
+  hiringReport: ["Hiring analytics", ChartColumn, "", "Recruitment"],
+  opportunities: ["Internal roles", Briefcase, "", "Recruitment"],
   payroll: [
     "Payroll",
     Wallet,
@@ -160,7 +176,9 @@ const labels: Record<string, string> = {
   arrival: "Check in",
   departure: "Check out",
   title: "Job title",
-  interview: "Interview time",
+  interview: "Interview time (IST)",
+  panel: "Interview panel",
+  label: "Round name",
   job: "Position",
   net: "Net pay",
   period: "Month",
@@ -256,8 +274,9 @@ async function api(
       "auth/login",
       "auth/verify",
       "careers",
+      "careers/portal",
     ].includes(path);
-  if (shared && path === "careers")
+  if (shared && (path === "careers" || path === "careers/portal"))
     path += "?company=" + encodeURIComponent(slug || publicSlug);
 
   const r = await fetch("/api/v1/" + path, {
@@ -327,6 +346,7 @@ function App() {
     [week, range] = useState(7);
   const [status, statusFilter] = useState("");
   const [companies, setCompanies] = useState<Row[]>([]);
+  const [applicant, inspect] = useState<number>();
   const [careers, publicJobs] = useState<Row[]>();
   const [unread, count] = useState(0),
     [inboxTab, startInbox] = useState("To review");
@@ -443,6 +463,7 @@ function App() {
   }, [menu, modal]);
   function go(p: string, q = "") {
     startInbox("To review");
+    inspect(undefined);
     change(p);
     statusFilter("");
     toggle("");
@@ -633,42 +654,7 @@ function App() {
         Opening PeopleCore…
       </div>
     );
-  if (careers)
-    return (
-      <div className="center">
-        <section className="public">
-          <Logo />
-          <h1>Open positions</h1>
-          {careers.map((j) => (
-            <div className="row line" key={j.id}>
-              <div>
-                <b>{j.title}</b>
-                <small>
-                  {j.department} · {j.location}
-                </small>
-              </div>
-              <button
-                className="primary"
-                onClick={() =>
-                  open({
-                    title: j.title,
-                    path: "careers",
-                    item: { job: j.id },
-                    fields: ["name", ["email", "email"]],
-                    submit: "Send application",
-                  })
-                }
-              >
-                Apply
-              </button>
-            </div>
-          ))}
-          {!careers.length && "No open roles today."}
-          <a href="/">Employee portal</a>
-        </section>
-        {overlay}
-      </div>
-    );
+  if (careers) return <Careers jobs={careers} logo={<Logo />} api={api} />;
   if (!d && shared)
     return (
       <CompanyLogin
@@ -781,8 +767,15 @@ function App() {
   };
   const links = Object.keys(pages).filter(
     (k) =>
-      !(["applications", "jobs", "interviews"].includes(k) && !hiring) &&
-      !(k === "audit" && !admin),
+      !(
+        [
+          "applications",
+          "jobs",
+          "interviews",
+          "tests",
+          "hiringReport",
+        ].includes(k) && !hiring
+      ) && !(k === "audit" && !admin),
   );
   const teams = departments.map((t) => t.name);
   const member: Field[] = [
@@ -871,11 +864,44 @@ function App() {
             title: "Post a job",
             path: "jobs",
             fields: ["title", ["department", teams], "location"],
-            submit: "Publish",
+            body: (
+              <JobFields
+                reviewers={d.reviewers || []}
+                me={me.id}
+                hr={hr}
+                currency={d.settings.currency}
+              />
+            ),
+            submit: "Save opening",
           },
           applications: {
             title: "Add candidate",
-            path: "careers",
+            path: "applications/manual",
+            body: (
+              <>
+                <label>
+                  Registered agency
+                  <select name="agency">
+                    <option value="">Direct sourcing</option>
+                    {d.agencies
+                      .filter((a) => a.active)
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label>
+                  Source
+                  <input
+                    name="source"
+                    maxLength={100}
+                    defaultValue="Recruiter"
+                  />
+                </label>
+              </>
+            ),
             fields: [
               ["job", jobs.map((j) => ({ ...j, name: j.title }))],
               "name",
@@ -964,8 +990,53 @@ function App() {
             button("Deactivate", { path: path + "/deactivate" })}
         </>
       );
-    if (p === "jobs" && r.status === "Open")
-      return button("Close position", { path: path + "/close" });
+    if (p === "jobs")
+      return (
+        <>
+          {r.status === "Open" &&
+            button("Close position", { path: path + "/close" })}
+          {hr &&
+            r.status === "Pending" &&
+            me.id !== r.requested_by &&
+            ["approve", "reject"].map((action) =>
+              button(
+                action === "approve" ? "Approve budget" : "Reject requisition",
+                {
+                  path: path + "/manage",
+                  item: { action },
+                  body: (
+                    <p>
+                      {r.title} · {r.department} ·{" "}
+                      {r.budget
+                        ? r.currency + " " + r.budget
+                        : "No budget specified"}
+                      <br />
+                      {r.description}
+                    </p>
+                  ),
+                },
+              ),
+            )}
+          {hr &&
+            button("Assign recruiter", {
+              path: path + "/manage",
+              item: { action: "assign", recruiter: r.recruiter },
+              fields: [["recruiter", d!.reviewers || []]],
+            })}
+          {hr &&
+            button("Hiring cost", {
+              path: path + "/manage",
+              item: { action: "cost", cost: r.hiring_cost },
+              fields: [["cost", "number"]],
+              body: (
+                <p>
+                  Total recruitment spend in{" "}
+                  {r.currency || d!.settings.currency}
+                </p>
+              ),
+            })}
+        </>
+      );
     if (p === "reviews" && !r.rating && lead && r.employee !== me.id)
       return button("Review", {
         path,
@@ -1001,38 +1072,55 @@ function App() {
         "Onboarding",
       ];
       const i = stages.indexOf(r.stage);
+      const file = (
+        <button className="text" onClick={() => inspect(r.id)}>
+          Hiring file
+        </button>
+      );
       if (i === 6 && hr)
-        return button("Complete onboarding", {
-          ...create.employees,
-          title: "Complete onboarding",
-          item: {
-            name: r.name,
-            email: r.email,
-            application: r.id,
-            title: r.title,
-            access_role: "EMPLOYEE",
-            department: d?.jobs?.find((j) => j.id === r.job)?.department,
-            joined: today,
-          },
-          fields: shared ? member : [...member, ["password", "password"]],
-          submit: "Create employee",
-        });
+        return (
+          <>
+            {file}
+            {button("Complete onboarding", {
+              ...create.employees,
+              title: "Complete onboarding",
+              item: {
+                name: r.name,
+                email: r.email,
+                application: r.id,
+                title: r.title,
+                access_role: "EMPLOYEE",
+                department: d?.jobs?.find((j) => j.id === r.job)?.department,
+                joined: today,
+              },
+              fields: shared ? member : [...member, ["password", "password"]],
+              submit: "Create employee",
+            })}
+          </>
+        );
       const move = (stage: string, title = stage) =>
         button(title, {
           path: "applications/" + r.id + "/status",
           patch: true,
           item: { stage },
           fields:
-            stage === "Interview" ? [["interview", "datetime-local"]] : [],
+            stage === "Interview"
+              ? ["label", "panel", ["interview", "datetime-local"]]
+              : [],
         });
       return (
-        i >= 0 && (
-          <>
-            {i < 6 && move(stages[i + 1], "Move to " + stages[i + 1])}
-            {i === 3 && move("Interview", "Reschedule")}
-            {move("Rejected", "Reject")}
-          </>
-        )
+        <>
+          {file}
+          {i >= 0 && (
+            <>
+              {i < 6 &&
+                !(i === 4 && (r.portal || !hr)) &&
+                move(stages[i + 1], "Move to " + stages[i + 1])}
+              {i === 3 && move("Interview", "Add round")}
+              {move("Rejected", "Reject")}
+            </>
+          )}
+        </>
       );
     }
   }
@@ -1122,6 +1210,7 @@ function App() {
       </div>
     );
   }
+  const currentApplicant = d.applications?.find((r) => r.id === applicant);
   const raw = data[page] || [],
     key = ["status", "stage", "department", "period", "work_day"].find(
       (k) => raw[0]?.[k] != null,
@@ -1796,6 +1885,21 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : page === "tests" && hiring ? (
+            <Assessments d={d} api={api} refresh={refresh} />
+          ) : page === "opportunities" ? (
+            <OpportunityList d={d} api={api} />
+          ) : page === "hiringReport" && hiring && !currentApplicant ? (
+            <HiringReport d={d} api={api} refresh={refresh} inspect={inspect} />
+          ) : currentApplicant && hiring ? (
+            <FileView
+              key={currentApplicant.id}
+              d={d}
+              r={currentApplicant}
+              api={api}
+              back={() => inspect(undefined)}
+              refresh={refresh}
+            />
           ) : page === "approvals" ? (
             <Approvals
               key={String(d.company) + me.id + inboxTab}

@@ -62,6 +62,7 @@ jobs:
           node check.mjs
           WORKFORCE_TEST_URL=http://127.0.0.1:8080/ node approval-check.mjs
           WORKFORCE_TEST_URL=http://127.0.0.1:8080/ node workforce-check.mjs
+          RECRUITMENT_TEST_URL=http://127.0.0.1:8080/ node recruitment-check.mjs
       - run: docker build -t peoplecore:ci .
       - name: Scan source and image
         run: |

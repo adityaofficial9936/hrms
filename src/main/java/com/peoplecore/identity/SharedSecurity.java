@@ -46,14 +46,14 @@ class SharedSecurity {
       """
       select count(*) from pg_class c join pg_namespace n on c.relnamespace=n.oid
       where n.nspname='public' and relname in
-      ('departments','employees','applications','jobs','leaves','reviews','payroll','attendance','audit','organization_settings','org_items','employment_history','profile_changes','personnel_records','flow_rules','flow_requests','flow_tasks','flow_events','notices','notice_attempts')
+      ('departments','employees','applications','jobs','leaves','reviews','payroll','attendance','audit','organization_settings','org_items','employment_history','profile_changes','personnel_records','flow_rules','flow_requests','flow_tasks','flow_events','notices','notice_attempts','hiring_events','interview_rounds','assessment_bank','test_attempts','hiring_offers','hiring_agencies')
       and relrowsecurity and relforcerowsecurity and relowner<>(select oid from pg_roles where rolname=current_user)
       and exists(select from pg_policy where polrelid=c.oid and polname='isolated')
       """,
       Integer.class
     );
     if (
-      protectedTables == null || protectedTables != 20
+      protectedTables == null || protectedTables != 26
     ) throw new IllegalStateException("Shared database protections missing");
     return http
       .securityContext(c ->
@@ -78,6 +78,7 @@ class SharedSecurity {
             "/actuator/health/liveness",
             "/api/v1/session",
             "/api/v1/careers",
+            "/api/v1/careers/portal",
             "/api/v1/auth/login",
             "/api/v1/auth/verify",
             "/api/v1/auth/refresh"
@@ -156,7 +157,7 @@ class SharedSecurity {
             String path = q.getServletPath();
             if (
               q.getMethod().equals("POST") &&
-              (path.contains("/auth/") || path.endsWith("/careers"))
+              (path.contains("/auth/") || path.contains("/careers"))
             ) {
               String window = System.currentTimeMillis() / 60000 + ":";
               limits.keySet().removeIf(k -> !k.startsWith(window));

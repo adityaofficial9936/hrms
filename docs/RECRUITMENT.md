@@ -1,0 +1,28 @@
+# Recruitment and assessments
+
+Use synthetic applicants and the loopback demo for evaluation. Shared mode requires the existing restricted PostgreSQL setup. Back up the application and database as a pair before upgrading.
+
+## Run a hiring cycle
+
+1. In **Job openings**, choose **Post a job**. Select the department, visibility, location, recruiter, budget and screening requirements. Recruiter-created and budgeted jobs need approval by another HR officer or administrator. HR can publish unbudgeted jobs directly. Each opening can require up to ten completed scorecards and a passing assessment before selection.
+2. Use **Public careers** to open the published vacancies. Shared links include the company slug. Employees can apply or refer through **Internal roles**. For tests requiring a pass, the candidate must apply directly. Use **Hiring analytics → Agencies** to register or archive an agency, then select the source when adding a candidate manually.
+3. A direct applicant can import a UTF-8 text résumé of up to 3,000 characters and edit the text before sending. The browser sends text only. Applicants may opt into consideration for other roles and revoke it from **Track application**. The talent pool lists consenting applications while the code remains valid, for up to 90 days. Leaving the pool does not erase the application.
+4. Save the private application code on receipt. Return to **Track application** with that code for status, recruiter messages, interviews, assessments and offer decisions. The code grants access to one application. There is no lost-code recovery or automatic email verification. Never include the code in a URL, ticket, log or internal note.
+5. In **Candidates**, open **Hiring file** to add a private note, publish a portal message, record a background check result, schedule or reschedule interview rounds in India Standard Time and record panel feedback. Recruiters see assigned jobs. Administrators and HR have company-wide visibility. Assign legacy openings to a recruiter before expecting them in that recruiter's list.
+6. Under **Assessments**, create a reusable test. Invite the candidate through **Hiring file → Tests**. An eligible evaluator can finalize a written submission once. Use the candidate list to progress through review, shortlisting, interview and selection. A missed requirement prevents selection.
+7. For selected portal candidates, prepare the letter in **Offer**. A different HR reviewer must independently verify the person's identity and control of the portal code, then attest to that check before approval. The applicant can print, accept or decline the letter. HR can record offline acceptance for manual and legacy applications. The existing onboarding step converts the applicant once and revokes portal access. Scanned document verification is pending Phase 6.
+8. **Hiring analytics** reports per-opening application counts, interview counts, hires, average elapsed days from submission to employee conversion and cost per hire using recorded spend. Records without both timestamps are excluded from elapsed-time averages.
+
+## Scoring and integrity
+
+One invitation per application and test. An invitation lasts 1–90 days. Starting fixes the shuffled question order and the deadline at the earlier of invitation expiry and the configured 1–240 minutes. Portal access can expire earlier. The server checks the time while holding the application lock. Refreshing does not reset the timer. Local answers are lost on reload. Only submitted answers are saved.
+
+Tests contain up to 40 questions with section labels. Correct choices earn 100 points. Skipped choices earn zero. Wrong choices deduct the configured 0–100 points. The assigned evaluator awards an aggregate 0–100 points per manual question, bounded by the manual total. The percentage is total points divided by question count, rounded down with a zero minimum. Meeting the configured percentage passes. Candidate code is stored as text and never run. A tab-hidden event is a browser signal, insufficient on its own to establish misconduct.
+
+## Security and operating limits
+
+- V9 adds opening, application, activity, interview, offer and assessment data. V10 scopes references and forces row policies. V11 adds agencies, talent permissions and screening settings. V12 protects agencies. The shared startup check now covers 26 business tables.
+- Portal codes are random bearer credentials with only their digest persisted. Public access requires the correct company in shared mode. The server omits answer keys and private notes from candidate responses. Codes cannot establish identity. Do not send real offers until the identity, privacy, retention, rate-limit and recovery controls have been reviewed.
+- Selection gates customize the fixed stage sequence. Panel membership is recorded as text. There is one scorecard per round and one offer per application. Manual and referral entries do not get a candidate portal. Interview times and portal messages do not send mail, calendar invites or provider requests. Verification records are entered by HR. No live background checks run.
+- Secure binary uploads, automated retention and deletion, independent panel accounts, configurable stage graphs, separate question reuse across tests, secure code execution, external communications and production load testing remain outstanding.
+- To repeat the browser scenario from web, run `RECRUITMENT_TEST_URL=http://127.0.0.1:18087/ node recruitment-check.mjs` against a disposable demo. It creates test data and uses separate Chrome sessions. Never run it against retained records.

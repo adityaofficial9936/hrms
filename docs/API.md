@@ -86,3 +86,22 @@ Use the existing session and CSRF contract. All routes use the current company. 
 |POST|/notifications/preferences|Set email boolean when configured|
 |POST|/notifications/announce|Admin sends UUID id, message and optional at timestamp with offset|
 |GET|/notifications/deliveries|Admin inspects delivery status and attempts|
+
+## Phase 5 under /api/v1
+
+Writes require CSRF protection. Public requests in shared mode require the company slug in the company query parameter. Pass the application code only in the body of the portal POST. See the [hiring guide](RECRUITMENT.md) for limits and scoring.
+
+|Method|Path|Allowed operation|
+|---|---|---|
+|GET, POST|/careers|List public openings or apply with job, name, email, optional summary and pool_consent|
+|POST|/careers/portal|Use code and action view, removeConsent, withdraw, start, focus, submit, accept or decline. Test actions include test UUID and submission includes ordered string answers with zero-based choices|
+|POST|/internal-jobs|Signed-in internal application or referral|
+|POST|/jobs, /jobs/{id}/close|Create an opening or close an accessible open position|
+|POST|/jobs/{id}/manage|Admin or HR can approve or reject a requisition, assign a recruiter or record cost|
+|POST|/jobs/agencies, /jobs/agencies/{id}/archive|Admin or HR registers or archives a source|
+|POST|/applications/manual|Hiring staff records a sourced candidate for an accessible job|
+|PATCH|/applications/{id}/status|Move one stage, reject, withdraw or schedule an interview with optional round UUID for rescheduling|
+|GET|/applications/{id}|Read scoped history, interviews, submissions and offer|
+|POST|/applications/{id}/events|Record a note, message, verification, scorecard, offer or review|
+|POST|/applications/tests|Publish a reusable test with sections, questions, timing and grading rules|
+|POST|/applications/{id}/invite, /applications/{id}/grade|Assign an eligible evaluator and expiry, or finalize manual points and feedback|

@@ -51,7 +51,10 @@ class Workspace {
     );
     String role = me.get("access_role").toString();
     boolean hr = Set.of("ADMIN", "HR").contains(role);
-    boolean hiring = hr || role.equals("RECRUITER");
+    boolean hiring =
+      (hr || role.equals("RECRUITER")) &&
+      (!access.shared() ||
+        access.grant().permissions().contains("hiring.write"));
     boolean manager = role.equals("MANAGER");
     var out = new HashMap<String, Object>();
     out.put("me", me);
@@ -129,12 +132,49 @@ class Workspace {
           " order by period desc"
       )
     );
+    out.put(
+      "internalJobs",
+      db.queryForList(
+        "select id,title,location,department,description from jobs where internal_only and status='Open' order by id desc"
+      )
+    );
     if (hiring) {
-      out.put("jobs", db.queryForList("select * from jobs order by id desc"));
+      String visibility = hr ? "1=1" : "j.recruiter=" + id;
+      out.put(
+        "jobs",
+        db.queryForList(
+          "select j.*,e.name as assigned from jobs j left join employees e on e.id=j.recruiter where " +
+            visibility +
+            " order by j.id desc"
+        )
+      );
       out.put(
         "applications",
         db.queryForList(
-          "select a.*,j.title from applications a join jobs j on j.id=a.job order by a.id desc"
+          """
+          select a.id,a.job,a.name,a.email,a.stage,a.interview,a.applied_at,a.hired_at,a.source_name,a.verification,
+          (a.portal_hash is not null) as portal,(a.pool_consent and a.valid_until>current_timestamp and a.stage not in ('Withdrawn','Employee Created')) as pooled,j.title from applications a join jobs j on j.id=a.job where
+          """ +
+            visibility +
+            " order by a.id desc"
+        )
+      );
+      out.put(
+        "agencies",
+        db.queryForList(
+          "select id,name,contact,active from hiring_agencies order by name"
+        )
+      );
+      out.put(
+        "assessments",
+        db.queryForList(
+          "select id,title,minutes,pass_percent,penalty,author from assessment_bank order by created desc"
+        )
+      );
+      out.put(
+        "reviewers",
+        db.queryForList(
+          "select id,name,access_role from employees where active and access_role in ('ADMIN','HR','RECRUITER') order by name"
         )
       );
     }
@@ -199,7 +239,7 @@ class Workspace {
       Access.require(
         db.update(
           """
-          update applications set stage='Employee Created',employee_id=(select id from employees where email=?)
+          update applications set stage='Employee Created',hired_at=current_timestamp,portal_hash=null,employee_id=(select id from employees where email=?)
           where id=? and email=? and stage='Onboarding' and employee_id is null
           """,
           m.email.toLowerCase(Locale.ROOT),
