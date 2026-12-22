@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 5 recruitment and assessment workflows verified locally. Production and hosted CI remain unverified. P06 awaits instruction.**
+**Phase 6 documents and onboarding verified locally. Live storage, scanning, production and hosted CI remain unverified. P07 awaits instruction.**
+
+## Phase 6 evidence
+
+[Document and onboarding operations](docs/JOINING.md) · [API](docs/API.md)
+
+- Added document and onboarding packages, the AWS Java SDK storage adapter, loopback scanner client, portal acknowledgement and evidence, joining tasks, milestone notices, conversion checks and two React screens. V13 creates five tables and V14 applies shared constraints, grants and forced row policies.
+- Clean packaging passed. H2 and standalone PostgreSQL 19 each passed 18 integration, two scanner and two architecture tests. All 13 shared tests passed separately with restricted PostgreSQL. Concurrent conversions produced one employee and membership. The candidate code stopped working and a second company could not download the evidence. The scanner protocol fixture exercises clean, blocked, error and disconnected outcomes. Shared tests simulate scanner verdicts.
+- Frontend lint, two component tests and the bundle passed. Chrome verified approval, workforce, recruitment and document workflows. The combined run timed out at onboarding login after the preceding tests. The onboarding check passed in an independent disposable demo, now a separate CI step. The retained demo was backed up and migrated from V11 to V13.
+- No production changes, live file transfers, live scans or signature requests. Docker unavailable, leaving 18 Testcontainers cases and hosted automation unverified. Permanent disposal, plan reassignment, production storage, scanner validation and electronic signatures remain open.
 
 ## Phase 5 evidence
 

@@ -92,6 +92,7 @@ public class PeopleCore {
             "/api/v1/session",
             "/api/v1/careers",
             "/api/v1/careers/portal",
+            "/api/v1/careers/documents",
             "/error"
           )
           .permitAll()

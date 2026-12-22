@@ -64,6 +64,7 @@ public class DeliveryWorker {
       try {
         scoped(slug, () -> {
           remind();
+          milestones();
           return true;
         });
         if (enabled) for (int i = 0; i < 25; i++) {
@@ -80,6 +81,53 @@ public class DeliveryWorker {
           "Notification worker interrupted for one workspace ({})",
           failure.getClass().getSimpleName()
         );
+      }
+    }
+  }
+
+  private void milestones() {
+    var soon = LocalDate.now().plusDays(14);
+    for (var row : db.queryForList(
+      "select id,employee from private_documents where state='Approved' and employee is not null and not reminded and expires<=? order by expires limit 100 for update",
+      soon
+    )) {
+      if (
+        db.update(
+          "update private_documents set reminded=true where id=? and not reminded",
+          row.get("id")
+        ) == 1
+      ) alerts.notifyUser(
+        (long) row.get("employee"),
+        "expiry:" + row.get("id"),
+        "Check the expiry date of a document in your library."
+      );
+    }
+    for (var row : db.queryForList(
+      """
+      select p.id,a.employee_id,e.probation_end from joining_plans p join applications a on a.id=p.applicant
+      join employees e on e.id=a.employee_id where not p.reminded and e.active and e.probation_end<=? order by e.probation_end limit 100
+      """,
+      soon
+    )) {
+      if (
+        db.update(
+          "update joining_plans set reminded=true where id=? and not reminded",
+          row.get("id")
+        ) == 1
+      ) {
+        for (long officer : db.queryForList(
+          "select id from employees where active and access_role in ('ADMIN','HR')",
+          Long.class
+        ))
+          alerts.notifyUser(
+            officer,
+            "probation:" + row.get("id"),
+            "Review probation for employee #" +
+              row.get("employee_id") +
+              " by " +
+              row.get("probation_end") +
+              "."
+          );
       }
     }
   }

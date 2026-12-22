@@ -33,6 +33,15 @@ class Recruitment {
     return service.apply(c, company, false, false);
   }
 
+  @PostMapping("/careers/documents")
+  UUID evidence(
+    @RequestParam(required = false) String company,
+    @RequestHeader("X-Application-Code") String code,
+    @RequestPart("file") org.springframework.web.multipart.MultipartFile file
+  ) {
+    return service.evidence(company, code, file);
+  }
+
   @PostMapping("/careers/portal")
   Map<String, Object> portal(
     @Valid @RequestBody Hiring.Portal input,

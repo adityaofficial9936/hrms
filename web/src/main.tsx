@@ -1,3 +1,6 @@
+import { Documents } from "./Documents";
+import { Joining } from "./Joining";
+import { FolderLock, UserPlus } from "lucide-react";
 import { Careers } from "./Careers";
 import {
   JobFields,
@@ -145,6 +148,8 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   tests: ["Assessments", FileQuestion, "", "Recruitment"],
   hiringReport: ["Hiring analytics", ChartColumn, "", "Recruitment"],
   opportunities: ["Internal roles", Briefcase, "", "Recruitment"],
+  joining: ["Onboarding", UserPlus, "", "People"],
+  documents: ["Documents", FolderLock, "", "People"],
   payroll: [
     "Payroll",
     Wallet,
@@ -265,6 +270,14 @@ async function api(
   patch = false,
   retried = false,
 ): Promise<any> {
+  const upload =
+    body instanceof FormData
+      ? body
+      : body?.fileData instanceof FormData
+        ? body.fileData
+        : null;
+  const publicUpload = path === "careers/documents";
+  const download = path.endsWith("/download");
   const login = path === "auth/login" && !shared;
   const protectedRoute =
     shared &&
@@ -275,8 +288,12 @@ async function api(
       "auth/verify",
       "careers",
       "careers/portal",
+      "careers/documents",
     ].includes(path);
-  if (shared && (path === "careers" || path === "careers/portal"))
+  if (
+    shared &&
+    (path === "careers" || path === "careers/portal" || publicUpload)
+  )
     path += "?company=" + encodeURIComponent(slug || publicSlug);
 
   const r = await fetch("/api/v1/" + path, {
@@ -286,15 +303,22 @@ async function api(
       ...(protectedRoute && accessToken
         ? { Authorization: "Bearer " + accessToken }
         : {}),
-      "Content-Type": login
-        ? "application/x-www-form-urlencoded"
-        : "application/json",
+      ...(publicUpload ? { "X-Application-Code": body!.code.trim() } : {}),
+      ...(upload
+        ? {}
+        : {
+            "Content-Type": login
+              ? "application/x-www-form-urlencoded"
+              : "application/json",
+          }),
     },
-    body: body
-      ? login
-        ? new URLSearchParams(body)
-        : JSON.stringify(body)
-      : undefined,
+    body: upload
+      ? upload
+      : body
+        ? login
+          ? new URLSearchParams(body)
+          : JSON.stringify(body)
+        : undefined,
   });
   if (r.status === 401 && protectedRoute && !retried) {
     await renew();
@@ -303,6 +327,7 @@ async function api(
   if (r.status === 401 && path === "auth/verify")
     throw Error("Invalid or expired code. Check your details and try again.");
   if (r.status === 401 && !login) throw Error("Session expired");
+  if (download && r.ok) return r.blob();
   const result = await r.json().catch(() => null);
   if (!r.ok)
     throw Error(
@@ -1081,21 +1106,9 @@ function App() {
         return (
           <>
             {file}
-            {button("Complete onboarding", {
-              ...create.employees,
-              title: "Complete onboarding",
-              item: {
-                name: r.name,
-                email: r.email,
-                application: r.id,
-                title: r.title,
-                access_role: "EMPLOYEE",
-                department: d?.jobs?.find((j) => j.id === r.job)?.department,
-                joined: today,
-              },
-              fields: shared ? member : [...member, ["password", "password"]],
-              submit: "Create employee",
-            })}
+            <button className="text" onClick={() => go("joining")}>
+              Open onboarding
+            </button>
           </>
         );
       const move = (stage: string, title = stage) =>
@@ -1885,6 +1898,17 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : page === "documents" ? (
+            <Documents key={String(d.company) + me.id} api={api} d={d} />
+          ) : page === "joining" ? (
+            <Joining
+              key={String(d.company) + me.id}
+              shared={shared}
+              go={go}
+              refresh={refresh}
+              d={d}
+              api={api}
+            />
           ) : page === "tests" && hiring ? (
             <Assessments d={d} api={api} refresh={refresh} />
           ) : page === "opportunities" ? (

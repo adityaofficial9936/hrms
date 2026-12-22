@@ -68,6 +68,13 @@ public class ApiErrors {
     return problem(req, 400, "Check the request fields and try again.");
   }
 
+  @ExceptionHandler(
+    org.springframework.web.multipart.MaxUploadSizeExceededException.class
+  )
+  ProblemDetail tooLarge(HttpServletRequest req) {
+    return problem(req, 413, "Choose a file up to 5 MB.");
+  }
+
   @ExceptionHandler(DataIntegrityViolationException.class)
   ProblemDetail duplicate(HttpServletRequest req) {
     return problem(req, 409, "Duplicate entry or invalid linked record.");

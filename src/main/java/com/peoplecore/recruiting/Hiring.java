@@ -23,9 +23,17 @@ class Hiring {
   final JdbcTemplate db;
   final Organization org;
   final Exams exams;
+  final com.peoplecore.onboarding.Joining joining;
   private final SecureRandom random = new SecureRandom();
 
-  Hiring(Access access, JdbcTemplate db, Organization org, Exams exams) {
+  Hiring(
+    Access access,
+    JdbcTemplate db,
+    Organization org,
+    Exams exams,
+    com.peoplecore.onboarding.Joining joining
+  ) {
+    this.joining = joining;
     this.access = access;
     this.db = db;
     this.org = org;
@@ -315,13 +323,30 @@ class Hiring {
     return portal ? Map.of("code", code) : Map.of();
   }
 
+  UUID evidence(
+    String company,
+    String code,
+    org.springframework.web.multipart.MultipartFile file
+  ) {
+    access.publicCompany(company);
+    require(code.length() <= 70, "Invalid code");
+    var rows = db.queryForList(
+      "select id from applications where portal_hash=? and valid_until>current_timestamp and stage='Onboarding' for update",
+      Long.class,
+      digest(code)
+    );
+    require(rows.size() == 1, "Application unavailable");
+    return joining.upload(rows.getFirst(), false, file);
+  }
+
   record Portal(
     @NotBlank @Size(max = 70) String code,
     @NotNull
     @Pattern(
-      regexp = "view|start|submit|withdraw|accept|decline|focus|removeConsent"
+      regexp = "view|start|submit|withdraw|accept|decline|focus|removeConsent|acknowledge"
     )
     String action,
+    UUID plan,
     UUID test,
     @Size(max = 40) List<@NotNull @Size(max = 4000) String> answers
   ) {}
@@ -342,7 +367,13 @@ class Hiring {
     var out = rows.getFirst();
     long id = (long) out.remove("id");
     String stage = (String) out.get("stage");
-    if (input.action.equals("removeConsent")) {
+    if (input.action.equals("acknowledge")) {
+      require(
+        stage.equals("Onboarding") && input.plan != null,
+        "No active plan"
+      );
+      joining.accept(id, input.plan);
+    } else if (input.action.equals("removeConsent")) {
       if (
         db.update(
           "update applications set pool_consent=false where id=? and pool_consent",
@@ -407,6 +438,7 @@ class Hiring {
         id
       )
     );
+    if (stage.equals("Onboarding")) out.put("joining", joining.portal(id));
     out.put("tests", exams.list(id, false));
     out.put("serverTime", OffsetDateTime.now());
     return out;

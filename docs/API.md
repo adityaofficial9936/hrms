@@ -105,3 +105,23 @@ Writes require CSRF protection. Public requests in shared mode require the compa
 |POST|/applications/{id}/events|Record a note, message, verification, scorecard, offer or review|
 |POST|/applications/tests|Publish a reusable test with sections, questions, timing and grading rules|
 |POST|/applications/{id}/invite, /applications/{id}/grade|Assign an eligible evaluator and expiry, or finalize manual points and feedback|
+
+## Phase 6 under /api/v1
+
+See [documents and onboarding](JOINING.md) for lifecycle and configuration. Authenticated routes use existing session or bearer authentication. Writes and downloads require CSRF protection. Multipart uploads use a file part named file.
+
+|Method|Route|Action|
+|---|---|---|
+|GET|/documents, /documents/{id}/history|Read scoped document metadata and access history|
+|POST|/documents|Upload with JSON metadata part including title, category, owner employee ID, optional previous UUID and dates|
+|POST|/documents/letters|Create a text document for independent review|
+|POST|/documents/{id}/{action}|HR rescan, approve, reject or archive|
+|POST|/documents/{id}/download|Read authorized bytes as an attachment|
+|GET|/onboarding|Assigned work for all users and scoped plans, templates and progress for HR|
+|POST|/onboarding/templates, /onboarding/plans|HR registers department terms and creates a plan|
+|POST|/onboarding/tasks/{task}|Assigned employee completes one open task|
+|POST|/onboarding/plans/{plan}/witness|HR attests offline agreement and policy acceptance|
+|POST|/onboarding/{applicant}/documents|HR supplies requested evidence for an offline hire|
+|POST|/careers/portal|An onboarding applicant uses view or acknowledge with code and plan UUID|
+|POST|/careers/documents|Upload requested evidence using X-Application-Code and the shared company query parameter where applicable|
+|POST|/employees|Conversion with application now requires a matching job, completed tasks, acceptance, active buddy and any required approved evidence. A matching replay succeeds without changing credentials|

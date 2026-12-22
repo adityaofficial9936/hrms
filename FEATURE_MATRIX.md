@@ -178,23 +178,23 @@ P06 · Requires M05, M21, M25. Conversion creates one linked employee or rolls b
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F07-01|Preboarding portal.|Planned|Verify preboarding portal against the approved business fixture and reject out-of-scope access|T07-01|
-|F07-02|Digital offer acceptance.|Planned|Verify digital offer acceptance against the approved business fixture and reject out-of-scope access|T07-02|
-|F07-03|Document collection.|Planned|Verify document collection against the approved business fixture and reject out-of-scope access|T07-03|
-|F07-04|Document verification.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T07-04|
-|F07-05|Employment agreement acceptance.|Planned|Verify employment agreement acceptance against the approved business fixture and reject out-of-scope access|T07-05|
+|F07-01|Preboarding portal.|Partial|Verify preboarding portal against the approved business fixture and reject out-of-scope access|T07-01|
+|F07-02|Digital offer acceptance.|Partial|Verify digital offer acceptance against the approved business fixture and reject out-of-scope access|T07-02|
+|F07-03|Document collection.|Partial|Verify document collection against the approved business fixture and reject out-of-scope access|T07-03|
+|F07-04|Document verification.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T07-04|
+|F07-05|Employment agreement acceptance.|Partial|Verify employment agreement acceptance against the approved business fixture and reject out-of-scope access|T07-05|
 |F07-06|Electronic signature provider integration.|External|Provider fixture reconciles after timeout and replay|T07-06|
-|F07-07|Onboarding task templates.|Planned|Saved changes affect only the intended scope and version|T07-07|
-|F07-08|Department-specific onboarding checklists.|Planned|Verify department-specific onboarding checklists against the approved business fixture and reject out-of-scope access|T07-08|
-|F07-09|HR and IT task assignments.|Planned|One valid request persists once and duplicate input cannot double-post|T07-09|
-|F07-10|Equipment allocation.|Planned|One valid request persists once and duplicate input cannot double-post|T07-10|
-|F07-11|Employee account provisioning.|Planned|Verify employee account provisioning against the approved business fixture and reject out-of-scope access|T07-11|
-|F07-12|Induction scheduling.|Planned|Verify induction scheduling against the approved business fixture and reject out-of-scope access|T07-12|
-|F07-13|Policy acknowledgement.|Planned|Saved changes affect only the intended scope and version|T07-13|
-|F07-14|Buddy assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T07-14|
-|F07-15|Onboarding progress tracking.|Planned|Current state and event order match the seeded timeline|T07-15|
-|F07-16|Probation reminders.|Planned|Only eligible recipients receive the intended event once|T07-16|
-|F07-17|Transactional candidate-to-employee conversion.|Pilot|Verify transactional candidate-to-employee conversion against the approved business fixture and reject out-of-scope access|T07-17|
+|F07-07|Onboarding task templates.|Partial|Saved changes affect only the intended scope and version|T07-07|
+|F07-08|Department-specific onboarding checklists.|Partial|Verify department-specific onboarding checklists against the approved business fixture and reject out-of-scope access|T07-08|
+|F07-09|HR and IT task assignments.|Partial|One valid request persists once and duplicate input cannot double-post|T07-09|
+|F07-10|Equipment allocation.|Partial|One valid request persists once and duplicate input cannot double-post|T07-10|
+|F07-11|Employee account provisioning.|Partial|Verify employee account provisioning against the approved business fixture and reject out-of-scope access|T07-11|
+|F07-12|Induction scheduling.|Partial|Verify induction scheduling against the approved business fixture and reject out-of-scope access|T07-12|
+|F07-13|Policy acknowledgement.|Partial|Saved changes affect only the intended scope and version|T07-13|
+|F07-14|Buddy assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T07-14|
+|F07-15|Onboarding progress tracking.|Partial|Current state and event order match the seeded timeline|T07-15|
+|F07-16|Probation reminders.|Partial|Only eligible recipients receive the intended event once|T07-16|
+|F07-17|Transactional candidate-to-employee conversion.|Partial|Verify transactional candidate-to-employee conversion against the approved business fixture and reject out-of-scope access|T07-17|
 
 ## M08 · Attendance management
 
@@ -516,22 +516,22 @@ P06 · Requires M02, M31. Quarantined objects never receive a download grant.
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F21-01|Employee document storage.|Planned|Reject unapproved content and unauthorized retrieval|T21-01|
-|F21-02|Company policy documents.|Planned|Saved changes affect only the intended scope and version|T21-02|
-|F21-03|Employment contracts.|Planned|Verify employment contracts against the approved business fixture and reject out-of-scope access|T21-03|
-|F21-04|Offer letters.|Planned|Verify offer letters against the approved business fixture and reject out-of-scope access|T21-04|
-|F21-05|Experience letters.|Planned|Verify experience letters against the approved business fixture and reject out-of-scope access|T21-05|
-|F21-06|Relieving letters.|Planned|Verify relieving letters against the approved business fixture and reject out-of-scope access|T21-06|
-|F21-07|Salary certificates.|Planned|Match approved boundary examples and reject invalid inputs|T21-07|
-|F21-08|Appointment letters.|Planned|Verify appointment letters against the approved business fixture and reject out-of-scope access|T21-08|
-|F21-09|Document templates.|Planned|Saved changes affect only the intended scope and version|T21-09|
-|F21-10|Document version history.|Planned|Counts and visible fields match the authorized fixture across pages|T21-10|
-|F21-11|Document expiration reminders.|Planned|Only eligible recipients receive the intended event once|T21-11|
-|F21-12|Document approval.|Planned|Only eligible actors advance the task once with a recorded decision|T21-12|
+|F21-01|Employee document storage.|Partial|Reject unapproved content and unauthorized retrieval|T21-01|
+|F21-02|Company policy documents.|Partial|Saved changes affect only the intended scope and version|T21-02|
+|F21-03|Employment contracts.|Partial|Verify employment contracts against the approved business fixture and reject out-of-scope access|T21-03|
+|F21-04|Offer letters.|Partial|Verify offer letters against the approved business fixture and reject out-of-scope access|T21-04|
+|F21-05|Experience letters.|Partial|Verify experience letters against the approved business fixture and reject out-of-scope access|T21-05|
+|F21-06|Relieving letters.|Partial|Verify relieving letters against the approved business fixture and reject out-of-scope access|T21-06|
+|F21-07|Salary certificates.|Partial|Match approved boundary examples and reject invalid inputs|T21-07|
+|F21-08|Appointment letters.|Partial|Verify appointment letters against the approved business fixture and reject out-of-scope access|T21-08|
+|F21-09|Document templates.|Partial|Saved changes affect only the intended scope and version|T21-09|
+|F21-10|Document version history.|Partial|Counts and visible fields match the authorized fixture across pages|T21-10|
+|F21-11|Document expiration reminders.|Partial|Only eligible recipients receive the intended event once|T21-11|
+|F21-12|Document approval.|Partial|Only eligible actors advance the task once with a recorded decision|T21-12|
 |F21-13|Electronic signature integration.|External|Provider fixture reconciles after timeout and replay|T21-13|
-|F21-14|Secure document downloads.|Planned|Reject unapproved content and unauthorized retrieval|T21-14|
-|F21-15|Document access history.|Planned|Counts and visible fields match the authorized fixture across pages|T21-15|
-|F21-16|Retention and deletion policies.|Planned|Saved changes affect only the intended scope and version|T21-16|
+|F21-14|Secure document downloads.|Partial|Reject unapproved content and unauthorized retrieval|T21-14|
+|F21-15|Document access history.|Partial|Counts and visible fields match the authorized fixture across pages|T21-15|
+|F21-16|Retention and deletion policies.|Partial|Saved changes affect only the intended scope and version|T21-16|
 
 ## M22 · HR helpdesk and grievance management
 
@@ -881,3 +881,7 @@ Partial records local coverage of standalone approval requests and in-app delive
 ### Phase 5 evidence
 
 Partial indicates a local implementation with outstanding acceptance criteria. M05 includes text résumé import, a consent-based pool, agency records, configurable selection requirements, panel text, one scorecard per round and one offer per application. M06 uses reusable whole tests, section labels, shuffled questions, fixed deadlines and manual review of coding answers. The [hiring guide](docs/RECRUITMENT.md) lists outstanding controls. See [progress](PROGRESS.md) for browser, concurrency, negative and isolation test results.
+
+### Phase 6 evidence
+
+Partial indicates local coverage of the document lifecycle, departmental joining plans and transactionally linked hires. A clean scanner verdict is required for uploads to reach review. The tested storage path uses database bytes and a simulated scanner. Archived data is retained. Acknowledgements and witnessed acceptance do not provide third-party signatures. See [operations](docs/JOINING.md) for service requirements and [test evidence](PROGRESS.md) for remaining gates.

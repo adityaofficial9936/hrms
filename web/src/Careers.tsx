@@ -1,3 +1,4 @@
+import { Preboarding } from "./Joining";
 import { useState, useEffect, type ReactNode, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -236,6 +237,14 @@ export function Careers({
               <h1>{profile.title}</h1>
               <sup>{profile.stage}</sup>
             </div>
+            {profile.joining?.id && (
+              <Preboarding
+                plan={profile.joining}
+                api={api}
+                code={code}
+                update={view}
+              />
+            )}
             {profile.interview && (
               <p>
                 <CalendarClock /> Interview ·{" "}

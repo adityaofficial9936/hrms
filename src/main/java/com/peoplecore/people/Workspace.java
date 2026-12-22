@@ -27,14 +27,17 @@ class Workspace {
 
   final Organization org;
   final Employment employment;
+  final com.peoplecore.onboarding.Joining joining;
 
   Workspace(
     Access a,
     BCryptPasswordEncoder e,
     JdbcTemplate db,
     Organization org,
-    Employment employment
+    Employment employment,
+    com.peoplecore.onboarding.Joining joining
   ) {
+    this.joining = joining;
     this.org = org;
     this.employment = employment;
     access = a;
@@ -205,6 +208,22 @@ class Workspace {
   @PostMapping("/employees")
   @PreAuthorize("hasAnyRole('ADMIN','HR')")
   void create(@Valid @RequestBody Member m) {
+    if (m.application != null) {
+      Access.require(
+        m.access_role.equals("EMPLOYEE"),
+        "New hires start as employees"
+      );
+      if (
+        joining.converted(
+          m.application,
+          m.name,
+          m.email.toLowerCase(Locale.ROOT),
+          m.title,
+          m.department,
+          m.joined
+        )
+      ) return;
+    }
     access.log("Added " + m.email);
     Access.require(
       m.access_role.equals("EMPLOYEE") || admin(),
@@ -248,6 +267,7 @@ class Workspace {
         ) == 1,
         "Application is unavailable or email changed"
       );
+      joining.finish(m.application);
       access.log("Completed onboarding #" + m.application);
     }
   }

@@ -264,6 +264,69 @@ class PeopleCoreTest {
         )
         .andExpect(status().isOk());
     }
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "onboarding/templates",
+        Map.of(
+          "title",
+          "New starter",
+          "department",
+          "People",
+          "policy",
+          "Read handbook",
+          "agreement",
+          "Terms",
+          "hr_task",
+          "Check identity",
+          "it_task",
+          "Set up access"
+        )
+      )
+    );
+    UUID template = db.queryForObject(
+      "select id from joining_templates where title='New starter'",
+      UUID.class
+    );
+    long officer = db.queryForObject(
+      "select id from employees where email='admin@example.test'",
+      Long.class
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "onboarding/plans",
+        Map.of(
+          "applicant",
+          id,
+          "template",
+          template,
+          "buddy",
+          officer,
+          "hr",
+          officer,
+          "it",
+          officer,
+          "equipment",
+          "Laptop",
+          "induction",
+          LocalDateTime.now().plusDays(1).toString(),
+          "probation",
+          LocalDate.now().plusMonths(3).toString()
+        )
+      )
+    );
+    UUID plan = db.queryForObject(
+      "select id from joining_plans where applicant=?",
+      UUID.class,
+      id
+    );
+    assertEquals(
+      200,
+      flow("admin", "onboarding/plans/" + plan + "/witness", Map.of())
+    );
     mvc
       .perform(
         post(api + "employees")
@@ -272,7 +335,44 @@ class PeopleCoreTest {
           .contentType("application/json")
           .content(hire)
       )
-      .andExpect(status().isOk());
+      .andExpect(status().isConflict());
+    for (UUID task : db.queryForList(
+      "select id from joining_tasks where plan_id=?",
+      UUID.class,
+      plan
+    )) {
+      assertEquals(409, flow("alice", "onboarding/tasks/" + task, Map.of()));
+      assertEquals(200, flow("admin", "onboarding/tasks/" + task, Map.of()));
+    }
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      var start = new CyclicBarrier(2);
+      Callable<Integer> convert = () -> {
+        start.await(8, TimeUnit.SECONDS);
+        return mvc
+          .perform(
+            post(api + "employees")
+              .with(user("admin@example.test").roles("ADMIN"))
+              .with(csrf())
+              .contentType("application/json")
+              .content(hire)
+          )
+          .andReturn()
+          .getResponse()
+          .getStatus();
+      };
+      var first = pool.submit(convert);
+      var second = pool.submit(convert);
+      assertEquals(200, first.get(15, TimeUnit.SECONDS));
+      assertEquals(200, second.get(15, TimeUnit.SECONDS));
+    }
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from private_documents where category='Agreement receipt' and applicant=?",
+        Integer.class,
+        id
+      )
+    );
     assertEquals(
       1,
       db.queryForObject(
@@ -1369,5 +1469,125 @@ class PeopleCoreTest {
           .content("{\"stage\":\"Selected\"}")
       )
       .andExpect(status().isOk());
+  }
+
+  @Test
+  void privateDocuments() throws Exception {
+    long alice = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    var employee = user("alice@example.test").roles("EMPLOYEE");
+    var admin = user("admin@example.test").roles("ADMIN");
+    var metadata = new org.springframework.mock.web.MockMultipartFile(
+      "metadata",
+      "metadata",
+      "application/json",
+      json.writeValueAsBytes(
+        Map.of("employee", alice, "title", "Identity", "category", "Personal")
+      )
+    );
+    mvc
+      .perform(
+        multipart(api + "documents")
+          .file("file", "not pdf".getBytes())
+          .file(metadata)
+          .with(employee)
+          .with(csrf())
+      )
+      .andExpect(status().isConflict());
+    var file = new org.springframework.mock.web.MockMultipartFile(
+      "file",
+      "record.pdf",
+      "application/pdf",
+      "%PDF-1.7\n%%EOF".getBytes()
+    );
+    UUID id = json.readValue(
+      mvc
+        .perform(
+          multipart(api + "documents")
+            .file(metadata)
+            .file(file)
+            .with(employee)
+            .with(csrf())
+        )
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsByteArray(),
+      UUID.class
+    );
+    var path = "documents/" + id + "/";
+    assertEquals(409, flow("admin", path + "download", Map.of()));
+    assertEquals(409, flow("admin", path + "approve", Map.of()));
+    assertEquals(409, flow("alice", path + "download", Map.of()));
+    db.update("update private_documents set state='Review' where id=?", id);
+    assertEquals(409, flow("alice", path + "download", Map.of()));
+    assertEquals(200, flow("admin", path + "approve", Map.of()));
+    mvc
+      .perform(
+        post(api + path + "download")
+          .with(employee)
+          .with(csrf())
+      )
+      .andExpect(status().isOk())
+      .andExpect(header().string("Cache-Control", "no-store"))
+      .andExpect(content().bytes(file.getBytes()));
+    mvc
+      .perform(get(api + path + "history").with(admin))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$[0].action_name").value("Downloaded"));
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "documents/letters",
+        Map.of(
+          "employee",
+          alice,
+          "category",
+          "Appointment letter",
+          "title",
+          "Welcome",
+          "body",
+          "Hello {{name}}"
+        )
+      )
+    );
+    UUID letter = db.queryForObject(
+      "select id from private_documents where title='Welcome'",
+      UUID.class
+    );
+    assertEquals(
+      409,
+      flow("admin", "documents/" + letter + "/approve", Map.of())
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "documents/letters",
+        Map.of(
+          "employee",
+          alice,
+          "category",
+          "Appointment letter",
+          "title",
+          "Welcome",
+          "body",
+          "Hello {{name}} again",
+          "previous",
+          letter
+        )
+      )
+    );
+    assertEquals(
+      2,
+      db.queryForObject(
+        "select count(*) from private_documents where family=?",
+        Integer.class,
+        letter
+      )
+    );
   }
 }

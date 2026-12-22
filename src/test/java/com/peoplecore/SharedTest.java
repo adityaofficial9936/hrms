@@ -1093,4 +1093,247 @@ class SharedTest {
         );
     });
   }
+
+  @MockitoBean
+  com.peoplecore.documents.FileInspection scanner;
+
+  private String joiningPost(
+    String token,
+    String path,
+    Object payload,
+    int statusCode
+  ) throws Exception {
+    return mvc
+      .perform(
+        post(api + path)
+          .with(csrf())
+          .header("Authorization", token)
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(payload))
+      )
+      .andExpect(status().is(statusCode))
+      .andReturn()
+      .getResponse()
+      .getContentAsString();
+  }
+
+  @Test
+  void onboardingIsolation() throws Exception {
+    var auth = login("activate");
+    String token = "Bearer " + auth.token;
+    String person = "starter" + email;
+    long me = transaction.execute(s -> {
+      bind(a);
+      db.update(
+        "insert into jobs(title,department,location) values('Tester','People','Remote')"
+      );
+      return db.queryForObject("select id from employees", Long.class);
+    });
+    long job = transaction.execute(s -> {
+      bind(a);
+      return db.queryForObject("select id from jobs", Long.class);
+    });
+    String code = mapper
+      .readTree(
+        mvc
+          .perform(
+            post(api + "careers?company=a" + tag)
+              .with(csrf())
+              .contentType("application/json")
+              .content(
+                mapper.writeValueAsBytes(
+                  Map.of("job", job, "name", "Starter", "email", person)
+                )
+              )
+          )
+          .andExpect(status().isOk())
+          .andReturn()
+          .getResponse()
+          .getContentAsByteArray()
+      )
+      .get("code")
+      .asText();
+    long applicant = transaction.execute(s -> {
+      bind(a);
+      db.update("update applications set stage='Onboarding'");
+      return db.queryForObject("select id from applications", Long.class);
+    });
+    var template = mapper.readValue(
+      joiningPost(
+        token,
+        "onboarding/templates",
+        Map.of(
+          "title",
+          "Team",
+          "department",
+          "People",
+          "agreement",
+          "Terms",
+          "policy",
+          "Handbook",
+          "hr_task",
+          "Meet",
+          "it_task",
+          "Prepare",
+          "evidence",
+          "Certificate"
+        ),
+        200
+      ),
+      UUID.class
+    );
+    var plan = mapper.readValue(
+      joiningPost(
+        token,
+        "onboarding/plans",
+        Map.of(
+          "applicant",
+          applicant,
+          "template",
+          template,
+          "buddy",
+          me,
+          "hr",
+          me,
+          "it",
+          me,
+          "equipment",
+          "Laptop",
+          "induction",
+          java.time.LocalDateTime.now().plusDays(1).toString(),
+          "probation",
+          java.time.LocalDate.now().plusDays(10).toString()
+        ),
+        200
+      ),
+      UUID.class
+    );
+    mvc
+      .perform(get(api + "onboarding").header("Authorization", token))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.plans.length()").value(1));
+    var hire = Map.of(
+      "name",
+      "Starter",
+      "email",
+      person,
+      "joined",
+      java.time.LocalDate.now().toString(),
+      "department",
+      "People",
+      "title",
+      "Tester",
+      "application",
+      applicant,
+      "access_role",
+      "EMPLOYEE"
+    );
+    joiningPost(token, "onboarding/plans/" + plan + "/witness", Map.of(), 409);
+    mvc
+      .perform(
+        post(api + "careers/portal?company=a" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of("code", code, "action", "acknowledge", "plan", plan)
+            )
+          )
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.joining.acknowledged").exists());
+    for (UUID task : transaction.execute(s -> {
+      bind(a);
+      return db.queryForList("select id from joining_tasks", UUID.class);
+    }))
+      joiningPost(token, "onboarding/tasks/" + task, Map.of(), 200);
+    when(scanner.scan(any(byte[].class))).thenReturn("Quarantined", "Review");
+    var part = new org.springframework.mock.web.MockMultipartFile(
+      "file",
+      "proof.txt",
+      "text/plain",
+      "Evidence".getBytes()
+    );
+    var id = mapper.readValue(
+      mvc
+        .perform(
+          multipart(api + "careers/documents?company=a" + tag)
+            .file(part)
+            .header("X-Application-Code", code)
+            .with(csrf())
+        )
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsByteArray(),
+      UUID.class
+    );
+    String path = "documents/" + id + "/";
+    joiningPost(token, path + "download", Map.of(), 409);
+    joiningPost(token, "employees", hire, 409);
+    joiningPost(token, path + "rescan", Map.of(), 200);
+    joiningPost(token, path + "approve", Map.of(), 200);
+    try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+      var start = new java.util.concurrent.CyclicBarrier(2);
+      java.util.concurrent.Callable<String> convert = () -> {
+        start.await(10, java.util.concurrent.TimeUnit.SECONDS);
+        return joiningPost(token, "employees", hire, 200);
+      };
+      var one = pool.submit(convert);
+      var two = pool.submit(convert);
+      one.get();
+      two.get();
+    }
+    transaction.executeWithoutResult(s -> {
+      bind(a);
+      assertEquals(
+        1,
+        db.queryForObject(
+          "select count(*) from accounts ac join memberships m on ac.id=m.account_id join employees e on e.id=m.employee and e.tenant_id=m.tenant_id join applications ap on ap.employee_id=e.id where ac.email=?",
+          Integer.class,
+          person
+        )
+      );
+      assertEquals(
+        1,
+        db.queryForObject(
+          "select count(*) from private_documents where category='Agreement receipt'",
+          Integer.class
+        )
+      );
+    });
+    mvc
+      .perform(
+        post(api + "careers/portal?company=a" + tag)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(Map.of("code", code, "action", "view"))
+          )
+      )
+      .andExpect(status().isForbidden());
+    String other =
+      "Bearer " +
+      postToken(
+        "sessions/switch",
+        Map.of("company", b),
+        auth.token,
+        null
+      ).token;
+    joiningPost(other, path + "download", Map.of(), 409);
+    transaction.executeWithoutResult(s -> {
+      bind(b);
+      for (String table : List.of(
+        "private_documents",
+        "document_events",
+        "joining_plans",
+        "joining_tasks",
+        "joining_templates"
+      ))
+        assertEquals(
+          0,
+          db.queryForObject("select count(*) from " + table, Integer.class)
+        );
+    });
+  }
 }

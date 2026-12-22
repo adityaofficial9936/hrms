@@ -1398,3 +1398,47 @@ main.careersPage {
     font-size: 23px;
   }
 }
+.docs .flowItem,
+.joining .flowItem,
+.joining p,
+.joining details {
+  overflow-wrap: anywhere;
+}
+.docs .flowActions,
+.joining .flowActions {
+  flex-wrap: wrap;
+}
+.joining details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  width: 100%;
+}
+.joining summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.joining details p,
+.joining .flowStack p {
+  white-space: pre-wrap;
+  margin-top: 8px;
+}
+.joining .flowPanel > h2 {
+  margin-top: 16px;
+}
+.joining .blank {
+  text-align: center;
+}
+.docs .flowItem > .flowActions {
+  max-width: 100%;
+}
+.docs select,
+.joining select,
+.joining input,
+.docs input {
+  min-width: 0;
+  max-width: 100%;
+}
+.docs .flowStack,
+.joining .flowStack {
+  width: 100%;
+}
