@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 7 core attendance and scheduling verified locally. Remaining capabilities are tracked in the register. P08 awaits approval.**
+**Phase 8 core leave management verified locally. P09 requires separate approval. No production changes.**
+
+## Phase 8 evidence
+
+[Leave rules and limitations](docs/LEAVE.md) · [API](docs/API.md)
+
+- Added LeaveService, Leave.tsx, the scoped workspace projection, controller, test cases, CI workflow and browser script. V17 stores policy versions and signed ledger movements. Shared V18 adds forced isolation and tenant references. Startup now checks 38 protected tables.
+- Clean Maven packaging passed. After adding two more regression cases the final H2 and standalone PostgreSQL 19 runs each passed 30 active tests. All 15 shared tests passed separately with restricted PostgreSQL including tenant switching and foreign cancellation denial. The approval race produced one success and one conflict with a single deduction. Coverage also includes retained policy versions, credits, probation, monthly accrual, holidays, carry limits, legacy opening reserves, delegation and cancellations.
+- Frontend lint, two component tests and production bundle passed. Chrome verified a new policy, an employee half-day request on mobile, independent approval, cancellation and ledger entries on an isolated demo. The local demo database and prior JAR were backed up and compared byte for byte before migration to V17. Readiness, existing leave history, balances and tabs passed on port 8080.
+- Docker unavailable. The 24 Testcontainers cases and hosted CI remain unverified. No external provider or payroll action. Eight-hour days, calendar-year balances, carry rules and approval scope need employer review. Parental eligibility, unpaid pay effects and encashment remain unresolved.
 
 ## Phase 7 evidence
 

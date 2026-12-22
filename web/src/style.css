@@ -1491,3 +1491,41 @@ main.careersPage {
   color: var(--accent);
   overflow-wrap: anywhere;
 }
+.leaveAccount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+.leaveAccount .tabs,
+.leaveAccount .row {
+  flex-wrap: wrap;
+}
+.leaveAccount .tabs button {
+  gap: 6px;
+}
+.leaveCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 198px), 1fr));
+  gap: 14px;
+}
+.leaveCards p,
+.leaveAccount .flowActions span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.leaveCards strong {
+  color: var(--accent);
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+.leaveCards p {
+  margin: 12px 0;
+}
+.leaveAccount .scroll {
+  margin: 14px 0 0;
+}
+.leaveAccount h3 {
+  font-size: 14px;
+  margin: 22px 0 12px;
+}

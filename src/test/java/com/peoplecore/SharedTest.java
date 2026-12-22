@@ -1366,4 +1366,64 @@ class SharedTest {
       )
       .andExpect(status().isOk());
   }
+
+  @Test
+  void leaveIsolation() throws Exception {
+    String bearer = "Bearer " + login("activate").token;
+    var day = java.time.LocalDate.now().with(
+      java.time.temporal.TemporalAdjusters.nextOrSame(
+        java.time.DayOfWeek.MONDAY
+      )
+    );
+    mvc
+      .perform(
+        post(api + "leaves")
+          .header("Authorization", bearer)
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "kind",
+                "Sick",
+                "reason",
+                "Test",
+                "starts",
+                day.toString(),
+                "ends",
+                day.toString()
+              )
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "leaves").header("Authorization", bearer))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.ledger[0].delta_minutes").value(-480));
+    long id = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from leaves", Long.class);
+    });
+    transaction.executeWithoutResult(status -> {
+      bind(b);
+      assertEquals(
+        0,
+        db.queryForObject("select count(*) from leave_ledger", Integer.class)
+      );
+    });
+    var second = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      bearer.substring(7),
+      null
+    );
+    mvc
+      .perform(
+        patch(api + "leaves/" + id + "/cancel")
+          .header("Authorization", "Bearer " + second.token)
+          .with(csrf())
+      )
+      .andExpect(status().isConflict());
+  }
 }

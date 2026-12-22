@@ -81,6 +81,15 @@ jobs:
           curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:18089/actuator/health/readiness
           cd web
           TIME_TEST_URL=http://127.0.0.1:18089/ node time-check.mjs
+      - name: Verify leave on an isolated demo
+        run: |
+          base=$(mktemp -d)
+          (cd "$base" && exec java -jar "$GITHUB_WORKSPACE/target/peoplecore-1.0.0.jar" --spring.profiles.active=demo --server.port=18090) &
+          app=$!
+          trap 'kill "$app"' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:18090/actuator/health/readiness
+          cd web
+          LEAVE_TEST_URL=http://127.0.0.1:18090/ node leave-check.mjs
       - run: docker build -t peoplecore:ci .
       - name: Scan source and image
         run: |

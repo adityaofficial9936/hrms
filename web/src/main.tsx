@@ -1,3 +1,4 @@
+import { LeavePanel, LeaveFields } from "./Leave";
 import { Attendance } from "./Attendance";
 import { Documents } from "./Documents";
 import { Joining } from "./Joining";
@@ -125,7 +126,7 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   leaves: [
     "Leave requests",
     CalendarDays,
-    "name kind starts ends days reason status",
+    "name kind starts ends days reason status review_stage policy_date",
     "Workspace",
   ],
   jobs: [
@@ -181,6 +182,9 @@ const labels: Record<string, string> = {
   work_day: "Date",
   arrival: "Check in",
   departure: "Check out",
+  review_stage: "Review stage",
+  policy_date: "Policy effective",
+  until: "Delegate through",
   title: "Job title",
   interview: "Interview time (IST)",
   panel: "Interview panel",
@@ -535,6 +539,17 @@ function App() {
           return;
         }
         const payload: Row = { ...modal.item, ...values };
+        if (modal.path === "leaves")
+          payload.hours = payload.hours ? Number(payload.hours) : null;
+        if (modal.path === "leaves/policies") {
+          for (const field of [
+            "monthly",
+            "probationAllowed",
+            "sandwich",
+            "twoStep",
+          ])
+            payload[field] = payload[field] === "true";
+        }
         if (modal.path === "organization/settings")
           payload.working_days = new FormData(e.currentTarget)
             .getAll("working_days")
@@ -818,12 +833,7 @@ function App() {
     leaves: {
       title: "Request leave",
       path: "leaves",
-      fields: [
-        ["kind", ["Casual", "Earned", "Sick"]],
-        ["starts", "date"],
-        ["ends", "date"],
-        "reason",
-      ],
+      body: <LeaveFields api={api} />,
       submit: "Submit request",
     },
     ...(admin
@@ -966,19 +976,53 @@ function App() {
       </button>
     );
     const path = p + "/" + r.id;
-    if (p === "leaves" && r.status === "Pending")
-      return r.employee === me.id
-        ? button("Cancel request", { path: path + "/cancel", patch: true })
-        : lead && (
-            <>
-              {button(
-                "Approve",
-                { path: path + "/approve", patch: true },
-                <Check />,
-              )}
-              {button("Reject", { path: path + "/reject", patch: true }, <X />)}
-            </>
-          );
+    if (p === "leaves") {
+      const day = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: d!.settings.zone,
+      }).format(new Date());
+      if (
+        r.employee === me.id &&
+        (r.status === "Pending" || (r.status === "Approved" && r.starts > day))
+      )
+        return button("Cancel request", {
+          path: path + "/cancel",
+          patch: true,
+        });
+      const eligible = (e: Row) =>
+        e.id !== r.employee &&
+        e.id !== r.first_reviewer &&
+        ((["ADMIN", "HR"].includes(e.access_role) &&
+          r.review_stage !== "Manager") ||
+          (e.access_role === "MANAGER" &&
+            r.review_stage !== "HR" &&
+            e.department === byId.get(r.employee)?.department));
+      if (
+        r.status !== "Pending" ||
+        !eligible(me) ||
+        (r.delegate_id && r.delegate_id !== me.id && r.delegated_until >= day)
+      )
+        return null;
+      const peers = active.filter((e) => e.id !== me.id && eligible(e));
+      return (
+        <>
+          {button(
+            "Approve",
+            { path: path + "/approve", patch: true },
+            <Check />,
+          )}
+          {button("Reject", { path: path + "/reject", patch: true }, <X />)}
+          {!r.delegate_id &&
+            peers.length > 0 &&
+            button("Delegate", {
+              path: path + "/delegate",
+              fields: [
+                ["employee", peers],
+                ["until", "date"],
+              ],
+            })}
+        </>
+      );
+    }
     if (p === "departments" && admin)
       return button("Set parent", {
         path: "departments",
@@ -1131,6 +1175,10 @@ function App() {
     }
   }
   function cell(k: string, v: any, r: Row) {
+    if (k === "policy_date") return v || "Default";
+    if (k === "days" && v != null) return Number(v);
+    if (k === "review_stage" && r.delegate_id)
+      return "Delegated until " + r.delegated_until;
     if (v == null) return "—";
     if (k === "department" && page === "employees")
       return (
@@ -2008,26 +2056,13 @@ function App() {
                 </p>
               )}
               {page === "leaves" && (
-                <p>
-                  My remaining days this year, including pending requests ·{" "}
-                  {["Casual", "Sick", "Earned"]
-                    .map(
-                      (k) =>
-                        k +
-                        " " +
-                        ((k === "Earned" ? 18 : 10) -
-                          leaves
-                            .filter(
-                              (r) =>
-                                r.employee === me.id &&
-                                r.kind === k &&
-                                r.starts.slice(0, 4) === today.slice(0, 4) &&
-                                ["Pending", "Approved"].includes(r.status),
-                            )
-                            .reduce((s, r) => s + r.days, 0)),
-                    )
-                    .join(" · ")}
-                </p>
+                <LeavePanel
+                  key={String(d.company) + me.id}
+                  d={d}
+                  api={api}
+                  open={open}
+                  staff={hr}
+                />
               )}
               <section className={"list " + page}>
                 <div className="tools">

@@ -105,7 +105,7 @@ class Workspace {
     out.put(
       "leaves",
       db.queryForList(
-        "select l.*,e.name from leaves l join employees e on e.id=l.employee where " +
+        "select l.id,l.employee,l.kind,l.starts,l.ends,l.reason,l.status,l.review_stage,l.first_reviewer,l.delegate_id,l.delegated_until,coalesce(l.duration_minutes,l.days*480)/480.0 as days,e.name,p.effective as policy_date from leaves l join employees e on e.id=l.employee left join leave_policies p on p.id=l.policy_id where " +
           scope +
           " order by l.id desc"
       )

@@ -252,35 +252,35 @@ P07 · Requires M04, M11. Reject overlapping shifts and preserve published revis
 
 ## M10 · Leave management
 
-P08 · Requires M08, M11, M25. A racing decision posts at most one balance movement.
+P08 · Requires M08, M11, M25. A racing decision posts at most one balance movement. [Phase 8 evidence and limitations](docs/LEAVE.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F10-01|Configurable leave types.|Planned|Verify configurable leave types against the approved business fixture and reject out-of-scope access|T10-01|
-|F10-02|Casual leave.|Planned|Verify casual leave against the approved business fixture and reject out-of-scope access|T10-02|
-|F10-03|Sick leave.|Planned|Verify sick leave against the approved business fixture and reject out-of-scope access|T10-03|
-|F10-04|Earned leave.|Planned|Verify earned leave against the approved business fixture and reject out-of-scope access|T10-04|
+|F10-01|Configurable leave types.|Partial|Verify configurable leave types against the approved business fixture and reject out-of-scope access|T10-01|
+|F10-02|Casual leave.|Partial|Verify casual leave against the approved business fixture and reject out-of-scope access|T10-02|
+|F10-03|Sick leave.|Partial|Verify sick leave against the approved business fixture and reject out-of-scope access|T10-03|
+|F10-04|Earned leave.|Partial|Verify earned leave against the approved business fixture and reject out-of-scope access|T10-04|
 |F10-05|Maternity and paternity leave.|Planned|Verify maternity and paternity leave against the approved business fixture and reject out-of-scope access|T10-05|
-|F10-06|Compensatory leave.|Planned|Verify compensatory leave against the approved business fixture and reject out-of-scope access|T10-06|
+|F10-06|Compensatory leave.|Partial|Verify compensatory leave against the approved business fixture and reject out-of-scope access|T10-06|
 |F10-07|Unpaid leave.|Planned|Verify unpaid leave against the approved business fixture and reject out-of-scope access|T10-07|
-|F10-08|Half-day leave.|Planned|Verify half-day leave against the approved business fixture and reject out-of-scope access|T10-08|
-|F10-09|Hourly leave.|Planned|Verify hourly leave against the approved business fixture and reject out-of-scope access|T10-09|
-|F10-10|Leave accrual.|Planned|Match approved boundary examples and reject invalid inputs|T10-10|
-|F10-11|Leave allocation.|Pilot|One valid request persists once and duplicate input cannot double-post|T10-11|
-|F10-12|Carry-forward policies.|Planned|Saved changes affect only the intended scope and version|T10-12|
+|F10-08|Half-day leave.|Partial|Verify half-day leave against the approved business fixture and reject out-of-scope access|T10-08|
+|F10-09|Hourly leave.|Partial|Verify hourly leave against the approved business fixture and reject out-of-scope access|T10-09|
+|F10-10|Leave accrual.|Partial|Match approved boundary examples and reject invalid inputs|T10-10|
+|F10-11|Leave allocation.|Partial|One valid request persists once and duplicate input cannot double-post|T10-11|
+|F10-12|Carry-forward policies.|Partial|Saved changes affect only the intended scope and version|T10-12|
 |F10-13|Leave encashment.|Planned|Verify leave encashment against the approved business fixture and reject out-of-scope access|T10-13|
-|F10-14|Leave expiration.|Planned|Verify leave expiration against the approved business fixture and reject out-of-scope access|T10-14|
-|F10-15|Probation-specific leave rules.|Planned|Saved changes affect only the intended scope and version|T10-15|
-|F10-16|Holiday and weekend handling.|Pilot|Verify holiday and weekend handling against the approved business fixture and reject out-of-scope access|T10-16|
-|F10-17|Sandwich leave policies.|Planned|Saved changes affect only the intended scope and version|T10-17|
-|F10-18|Leave application and cancellation.|Pilot|Verify leave application and cancellation against the approved business fixture and reject out-of-scope access|T10-18|
-|F10-19|Multi-level approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T10-19|
-|F10-20|Approval delegation.|Planned|Only eligible actors advance the task once with a recorded decision|T10-20|
-|F10-21|Team leave calendar.|Planned|Verify team leave calendar against the approved business fixture and reject out-of-scope access|T10-21|
-|F10-22|Leave balance ledger.|Planned|Match approved boundary examples and reject invalid inputs|T10-22|
-|F10-23|Leave history.|Pilot|Counts and visible fields match the authorized fixture across pages|T10-23|
-|F10-24|Concurrent approval protection.|Pilot|Only eligible actors advance the task once with a recorded decision|T10-24|
-|F10-25|Negative balance restrictions.|Pilot|Match approved boundary examples and reject invalid inputs|T10-25|
+|F10-14|Leave expiration.|Partial|Verify leave expiration against the approved business fixture and reject out-of-scope access|T10-14|
+|F10-15|Probation-specific leave rules.|Partial|Saved changes affect only the intended scope and version|T10-15|
+|F10-16|Holiday and weekend handling.|Partial|Verify holiday and weekend handling against the approved business fixture and reject out-of-scope access|T10-16|
+|F10-17|Sandwich leave policies.|Partial|Saved changes affect only the intended scope and version|T10-17|
+|F10-18|Leave application and cancellation.|Partial|Verify leave application and cancellation against the approved business fixture and reject out-of-scope access|T10-18|
+|F10-19|Multi-level approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T10-19|
+|F10-20|Approval delegation.|Partial|Only eligible actors advance the task once with a recorded decision|T10-20|
+|F10-21|Team leave calendar.|Partial|Verify team leave calendar against the approved business fixture and reject out-of-scope access|T10-21|
+|F10-22|Leave balance ledger.|Partial|Match approved boundary examples and reject invalid inputs|T10-22|
+|F10-23|Leave history.|Partial|Counts and visible fields match the authorized fixture across pages|T10-23|
+|F10-24|Concurrent approval protection.|Partial|Only eligible actors advance the task once with a recorded decision|T10-24|
+|F10-25|Negative balance restrictions.|Partial|Match approved boundary examples and reject invalid inputs|T10-25|
 
 ## M11 · Holiday and calendar management
 

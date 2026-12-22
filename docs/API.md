@@ -139,3 +139,16 @@ Authenticated endpoints under /api/v1/attendance use the current membership. Wri
 |POST|/requests|Own category Manual, Checkout or Shift, day, local date-times start and end, reason. Checkout uses the stored start.|
 |POST|/requests/{id}/approve or /requests/{id}/reject|Independent authorized reviewer. Stale or out-of-scope requests fail.|
 |POST|/close|Admin only. Send through as inclusive ISO date.|
+
+## Phase 8 leave
+
+Use the authenticated company context and CSRF for writes. See [leave rules](LEAVE.md). Dates are ISO local dates. The workspace returns scope-filtered history with fractional days, policy_date, review_stage and delegation fields.
+
+|Method|Path under /api/v1|Contract|
+|---|---|---|
+|GET|/leaves|Company day, policy versions, own current balances in minutes, ledger and outstanding legacy reserves|
+|POST|/leaves|kind, starts, ends, reason, optional integer hours from 1 through 8 on a single day|
+|POST|/leaves/policies|HR or admin publishes kind, effective, allowance, carry, monthly, probationAllowed, sandwich and twoStep|
+|POST|/leaves/credits|HR or admin sends a unique id UUID, employee, kind and positive integer days for another employee. Exact retries are safe.|
+|POST|/leaves/{id}/delegate|Eligible reviewer sends employee and inclusive until date|
+|PATCH|/leaves/{id}/approve or /reject or /cancel|Current reviewer decides or owner cancels. Duplicate or ineligible transitions fail.|

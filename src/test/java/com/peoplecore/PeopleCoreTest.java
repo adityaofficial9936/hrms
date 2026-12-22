@@ -171,6 +171,22 @@ class PeopleCoreTest {
         java.util.Set.of(a.get(), b.get())
       );
     }
+    assertEquals(
+      -2400,
+      db.queryForObject(
+        "select sum(delta_minutes) from leave_ledger where request_id=?",
+        Integer.class,
+        id
+      )
+    );
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from leave_ledger where request_id=? and movement='Approved'",
+        Integer.class,
+        id
+      )
+    );
   }
 
   @Test
@@ -1745,5 +1761,357 @@ class PeopleCoreTest {
     );
     assertEquals(200, flow("admin", "attendance/close", close));
     assertEquals(409, flow("alice", "attendance/requests", manual));
+  }
+
+  private int leaveDecision(
+    String actor,
+    String role,
+    long id,
+    String action
+  ) throws Exception {
+    return mvc
+      .perform(
+        patch(api + "leaves/" + id + "/" + action)
+          .with(user(actor + "@example.test").roles(role))
+          .with(csrf())
+      )
+      .andReturn()
+      .getResponse()
+      .getStatus();
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void leaveReviewAndLedger() throws Exception {
+    var day = LocalDate.now()
+      .plusDays(1)
+      .with(java.time.temporal.TemporalAdjusters.nextOrSame(DayOfWeek.TUESDAY));
+    for (String name : List.of("leadone", "leadtwo"))
+      db.update(
+        "insert into employees(name,email,department,title,joined,access_role,password_hash) values(?,?,'People','Lead',current_date,'MANAGER','!')",
+        name,
+        name + "@example.test"
+      );
+    var policy = new HashMap<String, Object>(
+      Map.of(
+        "kind",
+        "Flex",
+        "allowance",
+        1,
+        "effective",
+        LocalDate.now().toString(),
+        "twoStep",
+        true,
+        "probationAllowed",
+        true
+      )
+    );
+    assertEquals(403, flow("alice", "leaves/policies", policy));
+    assertEquals(200, flow("admin", "leaves/policies", policy));
+    var body = Map.of(
+      "kind",
+      "Flex",
+      "starts",
+      day.toString(),
+      "ends",
+      day.toString(),
+      "hours",
+      4,
+      "reason",
+      "Test"
+    );
+    assertEquals(200, flow("alice", "leaves", body));
+    long id = db.queryForObject(
+      "select id from leaves where kind='Flex'",
+      Long.class
+    );
+    policy.put("effective", day.toString());
+    policy.put("twoStep", false);
+    assertEquals(200, flow("admin", "leaves/policies", policy));
+    assertEquals(409, leaveDecision("admin", "ADMIN", id, "approve"));
+    long delegate = db.queryForObject(
+      "select id from employees where email='leadtwo@example.test'",
+      Long.class
+    );
+    mvc
+      .perform(
+        post(api + "leaves/" + id + "/delegate")
+          .with(user("leadone@example.test").roles("MANAGER"))
+          .with(csrf())
+          .contentType("application/json")
+          .content(
+            "{\"employee\":" +
+              delegate +
+              ",\"until\":\"" +
+              LocalDate.now() +
+              "\"}"
+          )
+      )
+      .andExpect(status().isOk());
+    assertEquals(409, leaveDecision("leadone", "MANAGER", id, "approve"));
+    assertEquals(200, leaveDecision("leadtwo", "MANAGER", id, "approve"));
+    assertEquals(
+      "Pending",
+      db.queryForObject(
+        "select status from leaves where id=?",
+        String.class,
+        id
+      )
+    );
+    assertEquals(200, leaveDecision("admin", "ADMIN", id, "approve"));
+    assertEquals(
+      -240,
+      db.queryForObject(
+        "select sum(delta_minutes) from leave_ledger where request_id=?",
+        Integer.class,
+        id
+      )
+    );
+    assertEquals(200, leaveDecision("alice", "EMPLOYEE", id, "cancel"));
+    assertEquals(409, leaveDecision("alice", "EMPLOYEE", id, "cancel"));
+    assertEquals(
+      0,
+      db.queryForObject(
+        "select sum(delta_minutes) from leave_ledger where request_id=?",
+        Integer.class,
+        id
+      )
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void leaveCreditAndHoliday() throws Exception {
+    var today = LocalDate.now();
+    long emp = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    var p = Map.of(
+      "kind",
+      "Comp",
+      "effective",
+      today.toString(),
+      "allowance",
+      0,
+      "probationAllowed",
+      true
+    );
+    assertEquals(200, flow("admin", "leaves/policies", p));
+    var day = today.with(
+      java.time.temporal.TemporalAdjusters.nextOrSame(DayOfWeek.THURSDAY)
+    );
+    var leave = Map.of(
+      "kind",
+      "Comp",
+      "starts",
+      day.toString(),
+      "ends",
+      day.toString(),
+      "reason",
+      "Test"
+    );
+    assertEquals(409, flow("alice", "leaves", leave));
+    var credit = Map.of(
+      "employee",
+      emp,
+      "kind",
+      "Comp",
+      "days",
+      1,
+      "id",
+      UUID.randomUUID().toString()
+    );
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("admin", "leaves/credits", credit)
+    );
+    assertEquals(
+      480,
+      db.queryForObject(
+        "select sum(delta_minutes) from leave_ledger where kind='Comp'",
+        Integer.class
+      )
+    );
+    mvc
+      .perform(
+        get(api + "leaves").with(user("alice@example.test").roles("EMPLOYEE"))
+      )
+      .andExpect(status().isOk())
+      .andExpect(
+        jsonPath("$.balances[?(@.kind=='Comp')].available").value(
+          org.hamcrest.Matchers.contains(480)
+        )
+      );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "attendance/events",
+        Map.of(
+          "category",
+          "Holiday",
+          "day",
+          day.toString(),
+          "office",
+          "",
+          "title",
+          "Celebration"
+        )
+      )
+    );
+    assertEquals(409, flow("alice", "leaves", leave));
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void leaveCarryAndOpeningReserve() throws Exception {
+    var now = LocalDate.now();
+    var year = now.getYear();
+    long emp = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    db.update(
+      "update employees set joined=? where id=?",
+      now.minusYears(2),
+      emp
+    );
+    db.update(
+      "insert into leaves(employee,kind,starts,ends,days,reason,status) values(?,'Earned',?,?,15,'Previous year','Approved')",
+      emp,
+      LocalDate.of(year - 1, 1, 1),
+      LocalDate.of(year - 1, 1, 20)
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "leaves/policies",
+        Map.of(
+          "kind",
+          "Earned",
+          "effective",
+          now.toString(),
+          "carry",
+          2,
+          "allowance",
+          18
+        )
+      )
+    );
+    db.update(
+      "insert into leaves(employee,kind,starts,ends,days,reason) values(?,'Earned',?,?,1,'Opening balance')",
+      emp,
+      now,
+      now
+    );
+    long id = db.queryForObject(
+      "select id from leaves where employee=? and reason='Opening balance'",
+      Long.class,
+      emp
+    );
+    mvc
+      .perform(
+        get(api + "leaves").with(user("alice@example.test").roles("EMPLOYEE"))
+      )
+      .andExpect(status().isOk())
+      .andExpect(
+        jsonPath("$.balances[?(@.kind=='Earned')].available").value(
+          org.hamcrest.Matchers.contains(19 * 480)
+        )
+      );
+    assertEquals(200, leaveDecision("admin", "ADMIN", id, "reject"));
+    mvc
+      .perform(
+        get(api + "leaves").with(user("alice@example.test").roles("EMPLOYEE"))
+      )
+      .andExpect(status().isOk())
+      .andExpect(
+        jsonPath("$.balances[?(@.kind=='Earned')].available").value(
+          org.hamcrest.Matchers.contains(20 * 480)
+        )
+      );
+    assertEquals(
+      0,
+      db.queryForObject(
+        "select sum(delta_minutes) from leave_ledger where request_id=?",
+        Integer.class,
+        id
+      )
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void leaveProbationAndWeekend() throws Exception {
+    var now = LocalDate.now();
+    var friday = LocalDate.of(now.getYear() + 1, 4, 1).with(
+      java.time.temporal.TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)
+    );
+    var monday = friday.plusDays(3);
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "leaves/policies",
+        Map.of(
+          "kind",
+          "Family",
+          "effective",
+          now.toString(),
+          "allowance",
+          4,
+          "sandwich",
+          true,
+          "probationAllowed",
+          false
+        )
+      )
+    );
+    db.update(
+      "update employees set probation_end=? where email='alice@example.test'",
+      friday
+    );
+    var request = Map.of(
+      "kind",
+      "Family",
+      "starts",
+      friday.toString(),
+      "ends",
+      monday.toString(),
+      "reason",
+      "Family visit"
+    );
+    assertEquals(409, flow("alice", "leaves", request));
+    db.update(
+      "update employees set probation_end=? where email='alice@example.test'",
+      friday.minusDays(1)
+    );
+    assertEquals(200, flow("alice", "leaves", request));
+    assertEquals(
+      -4 * 480,
+      db.queryForObject(
+        "select sum(delta_minutes) from leave_ledger where kind='Family'",
+        Integer.class
+      )
+    );
+    assertEquals(
+      409,
+      flow(
+        "alice",
+        "leaves",
+        Map.of(
+          "kind",
+          "Family",
+          "starts",
+          monday.plusDays(1).toString(),
+          "ends",
+          monday.plusDays(1).toString(),
+          "reason",
+          "Extra day"
+        )
+      )
+    );
   }
 }
