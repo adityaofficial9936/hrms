@@ -2700,4 +2700,364 @@ class PeopleCoreTest {
       )
     );
   }
+
+  private void operationsReviewer() {
+    db.update(
+      "insert into employees(name,email,department,title,joined,access_role,password_hash) values('Reviewer','ops@example.test','People','Staff',current_date,'HR','!')"
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void partialExpense() throws Exception {
+    operationsReviewer();
+    var type = Map.of("name", "Travel", "limitAmount", 100, "perKm", 2);
+    assertEquals(403, flow("alice", "expenses/categories", type));
+    assertEquals(200, flow("admin", "expenses/categories", type));
+    var cat = db.queryForObject(
+      "select id from expense_types where name='Travel'",
+      UUID.class
+    );
+    UUID id = UUID.randomUUID();
+    var claim = new HashMap<String, Object>(
+      Map.of(
+        "id",
+        id,
+        "category",
+        cat,
+        "incurred",
+        "2025-01-01",
+        "purpose",
+        "Visit",
+        "distance",
+        51,
+        "center",
+        "Sales"
+      )
+    );
+    assertEquals(409, flow("alice", "expenses/claims", claim));
+    claim.put("distance", 50);
+    claim.put("receipt", UUID.randomUUID());
+    assertEquals(403, flow("alice", "expenses/claims", claim));
+    claim.remove("receipt");
+    claim.put("distance", 50);
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("alice", "expenses/claims", claim)
+    );
+    String base = "expenses/" + id + "/";
+    var review = Map.of("amount", 80, "stage", "Submitted");
+    assertEquals(403, flow("alice", base + "review", review));
+    assertEquals(200, flow("ops", base + "review", review));
+    assertEquals(
+      409,
+      flow("admin", base + "review", Map.of("stage", "Reviewed", "amount", 81))
+    );
+    assertEquals(
+      200,
+      flow("admin", base + "review", Map.of("stage", "Reviewed", "amount", 75))
+    );
+    var pay = Map.of(
+      "amount",
+      40,
+      "id",
+      UUID.randomUUID(),
+      "reference",
+      "one",
+      "previewMonth",
+      "2035-05"
+    );
+    assertEquals(403, flow("ops", base + "payments", pay));
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("admin", base + "payments", pay)
+    );
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from reimbursements r join pay_changes p on p.id=r.preview_change where r.claim_id=? and p.employee=? and p.category='Reimbursement' and p.amount=40 and p.period_start=date '2035-05-01'",
+        Integer.class,
+        id,
+        person("alice")
+      )
+    );
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        base + "payments",
+        Map.of("amount", 36, "id", UUID.randomUUID(), "reference", "two")
+      )
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        base + "payments",
+        Map.of("amount", 35, "id", UUID.randomUUID(), "reference", "two")
+      )
+    );
+    assertEquals(
+      "Paid",
+      db.queryForObject("select state from claims where id=?", String.class, id)
+    );
+    assertEquals(
+      2,
+      db.queryForObject(
+        "select count(*) from reimbursements where claim_id=?",
+        Integer.class,
+        id
+      )
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void projectLock() throws Exception {
+    operationsReviewer();
+    assertEquals(
+      200,
+      flow("admin", "projects/clients", Map.of("name", "Client A"))
+    );
+    UUID client = db.queryForObject(
+      "select id from clients where name='Client A'",
+      UUID.class
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "projects/create",
+        Map.of("name", "Red", "client", client, "hourly", 60)
+      )
+    );
+    UUID project = db.queryForObject(
+      "select id from projects where client=?",
+      UUID.class,
+      client
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "projects/tasks",
+        Map.of("project", project, "name", "Test")
+      )
+    );
+    UUID task = db.queryForObject(
+      "select id from project_tasks where project=?",
+      UUID.class,
+      project
+    );
+    var work = Map.of(
+      "task",
+      task,
+      "worked",
+      "2025-01-01",
+      "minutes",
+      31,
+      "description",
+      "Work"
+    );
+    assertEquals(403, flow("alice", "projects/entries", work));
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "projects/members",
+        Map.of("project", project, "employee", person("alice"))
+      )
+    );
+    assertEquals(200, flow("alice", "projects/entries", work));
+    assertEquals(
+      409,
+      flow(
+        "alice",
+        "projects/entries",
+        Map.of(
+          "task",
+          task,
+          "worked",
+          "2025-01-01",
+          "minutes",
+          1440,
+          "description",
+          "Extra",
+          "billable",
+          true
+        )
+      )
+    );
+    String path =
+      "projects/entries/" +
+      db.queryForObject(
+        "select id from work_entries where task=?",
+        UUID.class,
+        task
+      );
+    assertEquals(
+      200,
+      flow("alice", path, Map.of("action", "Submit", "revision", 1))
+    );
+    assertEquals(
+      403,
+      flow("alice", path, Map.of("action", "Approve", "revision", 2))
+    );
+    assertEquals(
+      200,
+      flow(
+        "ops",
+        path,
+        Map.of("action", "Return", "revision", 2, "note", "Check")
+      )
+    );
+    assertEquals(
+      200,
+      flow(
+        "alice",
+        path,
+        Map.of(
+          "action",
+          "Correct",
+          "revision",
+          3,
+          "minutes",
+          30,
+          "note",
+          "Done"
+        )
+      )
+    );
+    assertEquals(
+      200,
+      flow("alice", path, Map.of("action", "Submit", "revision", 4))
+    );
+    assertEquals(
+      200,
+      flow("ops", path, Map.of("action", "Approve", "revision", 5))
+    );
+    assertEquals(
+      409,
+      flow(
+        "alice",
+        path,
+        Map.of(
+          "action",
+          "Correct",
+          "revision",
+          6,
+          "minutes",
+          60,
+          "note",
+          "Changed"
+        )
+      )
+    );
+  }
+
+  @Test
+  void exclusiveCustody() throws Exception {
+    String tag = UUID.randomUUID().toString().toUpperCase(Locale.ROOT);
+    var item = Map.of(
+      "name",
+      "Notebook",
+      "tag",
+      tag,
+      "condition",
+      "Good",
+      "category",
+      "Laptop"
+    );
+    assertEquals(403, flow("alice", "assets/register", item));
+    assertEquals(200, flow("admin", "assets/register", item));
+    UUID asset = db.queryForObject(
+      "select id from assets where tag=?",
+      UUID.class,
+      tag
+    );
+    String path = "assets/" + asset;
+    var gate = new CyclicBarrier(2);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      var futures = new ArrayList<Future<Integer>>();
+      for (long employee : List.of(person("alice"), person("admin")))
+        futures.add(
+          pool.submit(() -> {
+            gate.await(10, TimeUnit.SECONDS);
+            return flow(
+              "admin",
+              path,
+              Map.of(
+                "action",
+                "Assign",
+                "employee",
+                employee,
+                "condition",
+                "Good",
+                "revision",
+                1
+              )
+            );
+          })
+        );
+      assertEquals(
+        Set.of(200, 409),
+        Set.of(futures.get(0).get(), futures.get(1).get())
+      );
+    }
+    String owner =
+      db.queryForObject(
+        "select holder from assets where id=?",
+        Long.class,
+        asset
+      ) == person("alice")
+        ? "alice"
+        : "admin";
+    var ack = Map.of("action", "Acknowledge", "revision", 2);
+    assertEquals(
+      403,
+      flow(owner.equals("alice") ? "admin" : "alice", path, ack)
+    );
+    assertEquals(200, flow(owner, path, ack));
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        path,
+        Map.of(
+          "action",
+          "Transfer",
+          "revision",
+          3,
+          "condition",
+          "Good",
+          "employee",
+          person(owner.equals("alice") ? "admin" : "alice")
+        )
+      )
+    );
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        path,
+        Map.of("action", "Return", "revision", 3, "condition", "Stale")
+      )
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        path,
+        Map.of("action", "Return", "revision", 4, "condition", "Good")
+      )
+    );
+    assertEquals(
+      5,
+      db.queryForObject(
+        "select count(*) from asset_events where asset=?",
+        Integer.class,
+        asset
+      )
+    );
+  }
 }

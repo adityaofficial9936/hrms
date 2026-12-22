@@ -450,64 +450,64 @@ P12 · Requires M04, M25. Removing a reporting relationship removes team access 
 
 ## M18 · Expense and reimbursement management
 
-P11 · Requires M04, M21, M25. Approved amount never exceeds the claim and reimbursement posts once.
+P11 · Requires M04, M21, M25. Approved amount never exceeds the claim and reimbursement posts once. [Implementation and limits](docs/OPERATIONS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F18-01|Expense categories.|Planned|Verify expense categories against the approved business fixture and reject out-of-scope access|T18-01|
-|F18-02|Employee expense claims.|Planned|Verify employee expense claims against the approved business fixture and reject out-of-scope access|T18-02|
-|F18-03|Receipt and invoice uploads.|Planned|Reject unapproved content and unauthorized retrieval|T18-03|
-|F18-04|Travel expenses.|Planned|Verify travel expenses against the approved business fixture and reject out-of-scope access|T18-04|
-|F18-05|Mileage claims.|Planned|Verify mileage claims against the approved business fixture and reject out-of-scope access|T18-05|
-|F18-06|Expense limits.|Planned|Verify expense limits against the approved business fixture and reject out-of-scope access|T18-06|
-|F18-07|Project and cost center allocation.|Planned|One valid request persists once and duplicate input cannot double-post|T18-07|
-|F18-08|Duplicate claim detection.|Planned|Verify duplicate claim detection against the approved business fixture and reject out-of-scope access|T18-08|
-|F18-09|Manager approval.|Planned|Only eligible actors advance the task once with a recorded decision|T18-09|
-|F18-10|Finance approval.|Planned|Only eligible actors advance the task once with a recorded decision|T18-10|
-|F18-11|Partial approval.|Planned|Only eligible actors advance the task once with a recorded decision|T18-11|
-|F18-12|Reimbursement tracking.|Planned|Current state and event order match the seeded timeline|T18-12|
-|F18-13|Payroll-linked reimbursements.|Planned|Verify payroll-linked reimbursements against the approved business fixture and reject out-of-scope access|T18-13|
-|F18-14|Expense analytics.|Planned|Counts and visible fields match the authorized fixture across pages|T18-14|
+|F18-01|Expense categories.|Partial|Verify expense categories against the approved business fixture and reject out-of-scope access|T18-01|
+|F18-02|Employee expense claims.|Partial|Verify employee expense claims against the approved business fixture and reject out-of-scope access|T18-02|
+|F18-03|Receipt and invoice uploads.|Partial|Reject unapproved content and unauthorized retrieval|T18-03|
+|F18-04|Travel expenses.|Partial|Verify travel expenses against the approved business fixture and reject out-of-scope access|T18-04|
+|F18-05|Mileage claims.|Partial|Verify mileage claims against the approved business fixture and reject out-of-scope access|T18-05|
+|F18-06|Expense limits.|Partial|Verify expense limits against the approved business fixture and reject out-of-scope access|T18-06|
+|F18-07|Project and cost center allocation.|Partial|One valid request persists once and duplicate input cannot double-post|T18-07|
+|F18-08|Duplicate claim detection.|Partial|Verify duplicate claim detection against the approved business fixture and reject out-of-scope access|T18-08|
+|F18-09|Manager approval.|Partial|Only eligible actors advance the task once with a recorded decision|T18-09|
+|F18-10|Finance approval.|Partial|Only eligible actors advance the task once with a recorded decision|T18-10|
+|F18-11|Partial approval.|Partial|Only eligible actors advance the task once with a recorded decision|T18-11|
+|F18-12|Reimbursement tracking.|Partial|Current state and event order match the seeded timeline|T18-12|
+|F18-13|Payroll-linked reimbursements.|Partial|Verify payroll-linked reimbursements against the approved business fixture and reject out-of-scope access|T18-13|
+|F18-14|Expense analytics.|Partial|Counts and visible fields match the authorized fixture across pages|T18-14|
 
 ## M19 · Timesheet and project management
 
-P11 · Requires M04, M25. Locked entries cannot be changed after approval.
+P11 · Requires M04, M25. Locked entries cannot be changed after approval. [Implementation and limits](docs/OPERATIONS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F19-01|Project creation.|Planned|One valid request persists once and duplicate input cannot double-post|T19-01|
-|F19-02|Client management.|Planned|Verify client management against the approved business fixture and reject out-of-scope access|T19-02|
-|F19-03|Project member assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T19-03|
-|F19-04|Task creation.|Planned|One valid request persists once and duplicate input cannot double-post|T19-04|
-|F19-05|Daily and weekly timesheets.|Planned|Verify daily and weekly timesheets against the approved business fixture and reject out-of-scope access|T19-05|
-|F19-06|Billable and non-billable hours.|Planned|Verify billable and non-billable hours against the approved business fixture and reject out-of-scope access|T19-06|
-|F19-07|Timesheet submission.|Planned|One valid request persists once and duplicate input cannot double-post|T19-07|
-|F19-08|Manager approval.|Planned|Only eligible actors advance the task once with a recorded decision|T19-08|
-|F19-09|Timesheet correction.|Planned|Verify timesheet correction against the approved business fixture and reject out-of-scope access|T19-09|
-|F19-10|Project utilization reports.|Planned|Counts and visible fields match the authorized fixture across pages|T19-10|
-|F19-11|Employee productivity reports based on declared work records.|Planned|Counts and visible fields match the authorized fixture across pages|T19-11|
-|F19-12|Project cost calculation.|Planned|Match approved boundary examples and reject invalid inputs|T19-12|
+|F19-01|Project creation.|Partial|One valid request persists once and duplicate input cannot double-post|T19-01|
+|F19-02|Client management.|Partial|Verify client management against the approved business fixture and reject out-of-scope access|T19-02|
+|F19-03|Project member assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T19-03|
+|F19-04|Task creation.|Partial|One valid request persists once and duplicate input cannot double-post|T19-04|
+|F19-05|Daily and weekly timesheets.|Partial|Verify daily and weekly timesheets against the approved business fixture and reject out-of-scope access|T19-05|
+|F19-06|Billable and non-billable hours.|Partial|Verify billable and non-billable hours against the approved business fixture and reject out-of-scope access|T19-06|
+|F19-07|Timesheet submission.|Partial|One valid request persists once and duplicate input cannot double-post|T19-07|
+|F19-08|Manager approval.|Partial|Only eligible actors advance the task once with a recorded decision|T19-08|
+|F19-09|Timesheet correction.|Partial|Verify timesheet correction against the approved business fixture and reject out-of-scope access|T19-09|
+|F19-10|Project utilization reports.|Partial|Counts and visible fields match the authorized fixture across pages|T19-10|
+|F19-11|Employee productivity reports based on declared work records.|Partial|Counts and visible fields match the authorized fixture across pages|T19-11|
+|F19-12|Project cost calculation.|Partial|Match approved boundary examples and reject invalid inputs|T19-12|
 |F19-13|Payroll and billing integration.|Planned|Provider fixture reconciles after timeout and replay|T19-13|
 
 ## M20 · Asset management
 
-P11 · Requires M04. One asset has at most one active custodian.
+P11 · Requires M04. One asset has at most one active custodian. [Implementation and limits](docs/OPERATIONS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F20-01|Laptop and desktop inventory.|Planned|Verify laptop and desktop inventory against the approved business fixture and reject out-of-scope access|T20-01|
-|F20-02|Mobile devices.|Planned|Verify mobile devices against the approved business fixture and reject out-of-scope access|T20-02|
-|F20-03|Office equipment.|Planned|Verify office equipment against the approved business fixture and reject out-of-scope access|T20-03|
-|F20-04|Asset categories.|Planned|Verify asset categories against the approved business fixture and reject out-of-scope access|T20-04|
-|F20-05|Unique asset identification.|Planned|Verify unique asset identification against the approved business fixture and reject out-of-scope access|T20-05|
-|F20-06|Asset assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T20-06|
-|F20-07|Asset return.|Planned|Verify asset return against the approved business fixture and reject out-of-scope access|T20-07|
-|F20-08|Asset transfer.|Planned|Verify asset transfer against the approved business fixture and reject out-of-scope access|T20-08|
-|F20-09|Asset condition tracking.|Planned|Current state and event order match the seeded timeline|T20-09|
-|F20-10|Warranty tracking.|Planned|Current state and event order match the seeded timeline|T20-10|
-|F20-11|Maintenance history.|Planned|Counts and visible fields match the authorized fixture across pages|T20-11|
-|F20-12|Lost or damaged asset reporting.|Planned|Counts and visible fields match the authorized fixture across pages|T20-12|
-|F20-13|Asset acknowledgement.|Planned|Verify asset acknowledgement against the approved business fixture and reject out-of-scope access|T20-13|
+|F20-01|Laptop and desktop inventory.|Partial|Verify laptop and desktop inventory against the approved business fixture and reject out-of-scope access|T20-01|
+|F20-02|Mobile devices.|Partial|Verify mobile devices against the approved business fixture and reject out-of-scope access|T20-02|
+|F20-03|Office equipment.|Partial|Verify office equipment against the approved business fixture and reject out-of-scope access|T20-03|
+|F20-04|Asset categories.|Partial|Verify asset categories against the approved business fixture and reject out-of-scope access|T20-04|
+|F20-05|Unique asset identification.|Partial|Verify unique asset identification against the approved business fixture and reject out-of-scope access|T20-05|
+|F20-06|Asset assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T20-06|
+|F20-07|Asset return.|Partial|Verify asset return against the approved business fixture and reject out-of-scope access|T20-07|
+|F20-08|Asset transfer.|Partial|Verify asset transfer against the approved business fixture and reject out-of-scope access|T20-08|
+|F20-09|Asset condition tracking.|Partial|Current state and event order match the seeded timeline|T20-09|
+|F20-10|Warranty tracking.|Partial|Current state and event order match the seeded timeline|T20-10|
+|F20-11|Maintenance history.|Partial|Counts and visible fields match the authorized fixture across pages|T20-11|
+|F20-12|Lost or damaged asset reporting.|Partial|Counts and visible fields match the authorized fixture across pages|T20-12|
+|F20-13|Asset acknowledgement.|Partial|Verify asset acknowledgement against the approved business fixture and reject out-of-scope access|T20-13|
 |F20-14|Offboarding clearance integration.|Planned|Provider fixture reconciles after timeout and replay|T20-14|
 
 ## M21 · Document management

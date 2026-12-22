@@ -1,6 +1,16 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 10 performance and learning verified locally. P11 requires separate approval. No production deployment.**
+**Phase 11 local evaluation. P12 requires separate approval. No production deployment.**
+
+## Phase 11 evidence
+
+[Operations guide](docs/OPERATIONS.md) · [API](docs/API.md)
+
+- Added the operations Java package, payroll preview link, React Operations page, navigation, browser checks and CI step. V23 and V24 add ten business tables, forced tenant policies, scoped references and restricted grants. V25 and V26 link payments to simulated adjustments. Shared startup now checks 59 protected tables.
+- Clean Java verification with H2 and standalone PostgreSQL 19 each passed 39 active tests. Covered claim limits, receipt denial, partial approvals and payments, retry-safe preview adjustments, unauthorized writes, correction, daily limits, locked entries, concurrent assignment, acknowledgement, transfer, stale updates and return.
+- TypeScript, formatting, two frontend tests and production bundle passed. Chrome checked a manager, administrator and mobile employee through partial reimbursement with a payroll preview, summary, project setup, time approval, declared costs, custody, acknowledgement, damage, maintenance and release. Desktop, mobile, directory and offline checks passed. A first run exposed an ambiguous Reports selector. A later H2 run caught incompatible migration syntax. Both were fixed and rerun.
+- All 18 restricted shared PostgreSQL tests passed separately on a fresh database, including cross-company reads, denied asset mutation and reuse of tenant-local names and tags. Verified backup copies of the prior demo database and JAR before upgrading from V21 to V25. Readiness returned UP. Expenses, Project time, Assets, Learning and desktop, mobile, directory and offline smoke checks passed on port 8080.
+- Synthetic evaluation only. Manager or HR first review and administrator finance review require production access review. No payment transmission, automatic project payroll or billing, exit clearance, live receipt scanning, hosted CI or Docker evidence. The 32 container tests remain unexecuted. See the guide for limits on reporting, corrections and generic workflow integration.
 
 ## Phase 10 evidence
 

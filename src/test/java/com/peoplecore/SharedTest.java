@@ -1604,4 +1604,80 @@ class SharedTest {
       )
       .andExpect(status().isConflict());
   }
+
+  @Test
+  void operationsIsolation() throws Exception {
+    var first = login("activate");
+    var fixtures = Map.of(
+      "assets/register",
+      Map.of(
+        "tag",
+        "A-10",
+        "name",
+        "Notebook",
+        "category",
+        "Laptop",
+        "condition",
+        "New"
+      ),
+      "projects/clients",
+      Map.of("name", "Client"),
+      "expenses/categories",
+      Map.of("name", "Rail", "limitAmount", 100)
+    );
+    for (var pair : fixtures.entrySet())
+      mvc
+        .perform(
+          post(api + pair.getKey())
+            .with(csrf())
+            .header("Authorization", "Bearer " + first.token)
+            .contentType("application/json")
+            .content(mapper.writeValueAsBytes(pair.getValue()))
+        )
+        .andExpect(status().isOk());
+    var asset = transaction.execute(s -> {
+      bind(a);
+      return db.queryForObject("select id from assets", UUID.class);
+    });
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    String bearer = "Bearer " + other.token;
+    for (var pair : Map.of(
+      "assets",
+      "items",
+      "projects",
+      "clients",
+      "expenses",
+      "categories"
+    ).entrySet())
+      mvc
+        .perform(get(api + pair.getKey()).header("Authorization", bearer))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$." + pair.getValue() + ".length()").value(0));
+    mvc
+      .perform(
+        post(api + "assets/" + asset)
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            "{\"action\":\"Maintain\",\"revision\":1,\"condition\":\"Check\"}"
+          )
+      )
+      .andExpect(status().isForbidden());
+    for (var pair : fixtures.entrySet())
+      mvc
+        .perform(
+          post(api + pair.getKey())
+            .with(csrf())
+            .header("Authorization", bearer)
+            .contentType("application/json")
+            .content(mapper.writeValueAsBytes(pair.getValue()))
+        )
+        .andExpect(status().isOk());
+  }
 }

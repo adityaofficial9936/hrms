@@ -108,6 +108,15 @@ jobs:
           curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:18092/actuator/health/readiness
           cd web
           DEVELOPMENT_TEST_URL=http://127.0.0.1:18092/ node development-check.mjs
+      - name: Verify operations on an isolated demo
+        run: |
+          base=$(mktemp -d)
+          (cd "$base" && exec java -jar "$GITHUB_WORKSPACE/target/peoplecore-1.0.0.jar" --spring.profiles.active=demo --server.port=18093) &
+          app=$!
+          trap 'kill "$app"' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:18093/actuator/health/readiness
+          cd web
+          OPERATIONS_TEST_URL=http://127.0.0.1:18093/ node operations-check.mjs
       - run: docker build -t peoplecore:ci .
       - name: Scan source and image
         run: |

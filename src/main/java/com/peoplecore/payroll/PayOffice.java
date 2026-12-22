@@ -19,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional
-class PayOffice {
+public class PayOffice {
 
   private final Access access;
   private final JdbcTemplate db;
@@ -349,6 +349,23 @@ class PayOffice {
         stage +
         (r.accepted ? " checked" : " rejected")
     );
+  }
+
+  public UUID previewReimbursement(
+    long employee,
+    YearMonth period,
+    BigDecimal amount,
+    String unit
+  ) {
+    staff(true);
+    require(currency().equals(unit), "Claim and payroll currencies differ");
+    require(
+      amount.signum() > 0 && amount.precision() - amount.scale() <= 11,
+      "Outside payroll amount range"
+    );
+    UUID id = UUID.randomUUID();
+    change(new Change(id, employee, period, Category.Reimbursement, amount));
+    return id;
   }
 
   void change(Change c) {

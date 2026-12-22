@@ -1,5 +1,6 @@
 import { Learning, Performance } from "./Development";
-import { GraduationCap } from "lucide-react";
+import { Operations } from "./Operations";
+import { ReceiptText, Monitor, Timer, GraduationCap } from "lucide-react";
 import { Payroll } from "./Payroll";
 import { LeavePanel, LeaveFields } from "./Leave";
 import { Attendance } from "./Attendance";
@@ -168,6 +169,9 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
     "Management",
   ],
   learning: ["Learning", GraduationCap, "", "Management"],
+  expenses: ["Expenses", ReceiptText, "", "Operations"],
+  projects: ["Project time", Timer, "", "Operations"],
+  assets: ["Assets", Monitor, "", "Operations"],
   reports: ["Reports", BarChart3, "", "Management"],
   audit: ["Audit log", ShieldCheck, "actor event created", "Management"],
 };
@@ -1945,6 +1949,13 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : ["expenses", "projects", "assets"].includes(page) ? (
+            <Operations
+              key={String(d.company) + me.id + page}
+              base={page}
+              d={d}
+              api={api}
+            />
           ) : page === "learning" ? (
             <Learning
               d={d}

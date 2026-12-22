@@ -191,3 +191,25 @@ All routes below are under /api/v1 and require an active company session. Writes
 |POST|/learning/{id}/start|Begin own enrollment|
 |POST|/learning/{id}/complete|Send answer. Returns passed and certificate ID on success.|
 |POST|/learning/{id}/feedback|Send stars from 1 to 5 and feedback after completion|
+
+## Phase 11 operations
+
+Authenticated routes under /api/v1. Use the existing CSRF header on POST. See [Operations](OPERATIONS.md) for visibility and transitions. UUIDs identify operation records. Employee IDs are numeric.
+
+|Method|Route|Input or result|
+|---|---|---|
+|GET|/expenses|Visible claims, payments, categories, receipt choices and assigned projects|
+|POST|/expenses/categories|name, limitAmount, optional perKm|
+|POST|/expenses/claims|id for retries, category, incurred, purpose, center, optional project and receipt, amount or distance|
+|POST|/expenses/{id}/review|stage Submitted or Reviewed, amount including zero for rejection|
+|POST|/expenses/{id}/payments|id for retries, reference, amount, optional previewMonth YYYY-MM|
+|GET|/projects|Scoped projects, members, tasks and time records with staff-only costs|
+|POST|/projects/clients|name|
+|POST|/projects/create|client, name, hourly|
+|POST|/projects/members|project, employee|
+|POST|/projects/tasks|project, name|
+|POST|/projects/entries|task, worked date, minutes, billable, description|
+|POST|/projects/entries/{id}|revision and action Submit, Correct, Return or Approve. Correct requires minutes and note. Return requires note.|
+|GET|/assets|Visible inventory and staff-only event history|
+|POST|/assets/register|tag, category, name, condition, optional warranty date|
+|POST|/assets/{id}|revision and action Assign, Transfer, Return, Acknowledge, Maintain, Restore, Lost or Damaged. Supply employee for assignment or transfer and condition for every action except acknowledgement.|
