@@ -1,6 +1,6 @@
 # Delivery plan
 
-P00 through P13 have been authorized. P14 requires a separate instruction. Shared traffic remains blocked pending release evidence. Each row is a separate execution prompt. Read AGENTS.md, inspect the baseline and select matrix IDs for the requested phase. Start from the previous verified milestone. Document changes to data, APIs, permissions and screens. Add negative, concurrent and tenant tests alongside each feature. Run the build, record evidence, reconcile scope, review and commit locally. Report blockers before moving on. A missing provider keeps the affected capability unverified.
+P00 through P14 have been authorized. P15 requires a separate instruction. Shared traffic remains blocked pending release evidence. Each row is a separate execution prompt. Read AGENTS.md, inspect the baseline and select matrix IDs for the requested phase. Start from the previous verified milestone. Document changes to data, APIs, permissions and screens. Add negative, concurrent and tenant tests alongside each feature. Run the build, record evidence, reconcile scope, review and commit locally. Report blockers before moving on. A missing provider keeps the affected capability unverified.
 
 |Phase|Instruction and scope|Exit evidence|
 |---|---|---|

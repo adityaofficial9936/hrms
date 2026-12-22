@@ -1860,4 +1860,55 @@ class SharedTest {
       )
       .andExpect(status().isConflict());
   }
+
+  @Test
+  void analyticsIsolation() throws Exception {
+    var first = login("activate");
+    var day = java.time.LocalDate.now().minusDays(1).toString();
+    String bearer = "Bearer " + first.token;
+    var result = mvc
+      .perform(
+        post(api + "analytics")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(Map.of("start", day, "end", day)))
+      )
+      .andExpect(status().isOk())
+      .andReturn();
+    var id = mapper
+      .readTree(result.getResponse().getContentAsString())
+      .path("id")
+      .asText();
+    String download = api + "analytics/" + id + "/download";
+    mvc
+      .perform(
+        post(download)
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content("{\"format\":\"CSV\"}")
+      )
+      .andExpect(status().isOk());
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    String second = "Bearer " + other.token;
+    mvc
+      .perform(get(api + "analytics").header("Authorization", second))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.history.length()").value(0));
+    mvc
+      .perform(
+        post(download)
+          .with(csrf())
+          .header("Authorization", second)
+          .contentType("application/json")
+          .content("{\"format\":\"CSV\"}")
+      )
+      .andExpect(status().isForbidden());
+  }
 }

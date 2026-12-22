@@ -1,3 +1,4 @@
+import { Analytics } from "./Analytics";
 import { Lifecycle } from "./Lifecycle";
 import { DoorOpen, HeartPulse, ChartNoAxesCombined } from "lucide-react";
 import { Portal } from "./Portal";
@@ -2054,20 +2055,31 @@ function App() {
               profile={profile}
             />
           ) : page === "reports" ? (
-            <section>
-              <h2>Download reports</h2>
-              {links
-                .filter((k) => data[k])
-                .map((k) => (
-                  <div key={k} className="row line">
-                    {pages[k][0]}
-                    <button onClick={() => download(k, data[k])}>
-                      <Download />
-                      Export CSV
-                    </button>
-                  </div>
-                ))}
-            </section>
+            <>
+              <h1>Reports</h1>
+              {hr && (
+                <Analytics
+                  key={String(d.company) + me.id + me.access_role}
+                  api={api}
+                  open={open}
+                  departments={departments}
+                />
+              )}
+              <section>
+                <h2>Workspace downloads</h2>
+                {links
+                  .filter((k) => data[k])
+                  .map((k) => (
+                    <div key={k} className="row line">
+                      {pages[k][0]}
+                      <button onClick={() => download(k, data[k])}>
+                        <Download />
+                        Export CSV
+                      </button>
+                    </div>
+                  ))}
+              </section>
+            </>
           ) : (
             <>
               <div className="row heading">

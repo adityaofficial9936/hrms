@@ -1,6 +1,16 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 13 local evaluation. P14 requires separate approval. No production deployment.**
+**Phase 14 local evaluation. P15 requires separate approval. No production deployment.**
+
+## Phase 14 evidence
+
+[Analytics guide](docs/ANALYTICS.md) · [API](docs/API.md)
+
+- Added the analytics package, React Reports integration, charts, filters, saved snapshots, CSV, XLSX, print preview and daily in-app delivery. V31 adds two tables. Shared V32 adds forced tenant policies, scoped references and grants. Startup checks 71 protected tables.
+- HR and administrators can view their own generated analytics. Only administrators can view payroll totals, export analytics or enable daily delivery. The server rechecks current permissions, owner, company, expiry and payroll visibility. Existing operational downloads and legacy payroll permissions remain separate.
+- Clean H2 and standalone PostgreSQL 19 each passed 52 active tests. All 21 restricted shared tests passed separately. Covered snapshot stability, dated headcount, repeated roster revisions, 50% attendance, overtime, formula-safe CSV, expiry, concurrent daily delivery, foreign-owner denial, role loss and cross-company denial.
+- Formatting, TypeScript, two frontend tests and bundle passed. Chrome matched 20 report rows across the screen, CSV, XLSX worksheet and print preview, generated a PDF, checked history and scheduling and verified HR mobile restrictions. Verified backup copies of the prior JAR and database before upgrading the demo from V29 to V31. Readiness, report navigation, desktop, mobile, directory and offline checks passed.
+- Docker unavailable. The 45 container tests, hosted CI, independent privacy review, large-tenant performance and native spreadsheet compatibility remain unverified. Current assignments limit historical accuracy. Payroll totals use simulated INR payslips. Office filters exclude hiring. No external delivery.
 
 ## Phase 13 evidence
 

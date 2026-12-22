@@ -246,3 +246,15 @@ Authenticated routes under /api/v1. Existing CSRF rules apply to writes. See [Li
 |GET|/planning|Staffing forecasts, training skills and author-only nominations|
 |POST|/planning|department, title, horizon, seats, budget and critical|
 |POST|/planning/{id}/succession|candidate employee ID and readiness|
+
+## Phase 14 analytics
+
+Authenticated /api/v1 routes with existing CSRF protection for POST. See [Analytics](ANALYTICS.md) for role restrictions, calculation definitions and expiry.
+
+|Method|Route|Contract|
+|---|---|---|
+|GET|/analytics|Available offices, local date, zone, capabilities, schedule and own recent snapshot metadata|
+|POST|/analytics|Inclusive start and end dates, optional department and office. Returns frozen metric rows with a snapshot UUID and expiry.|
+|GET|/analytics/{id}|Reopen an authorized unexpired snapshot|
+|POST|/analytics/{id}/download|Administrator format CSV, XLSX or PRINT. PRINT returns the authorized snapshot for browser printing.|
+|POST|/analytics/schedule|Administrator enabled boolean for daily in-app reports|

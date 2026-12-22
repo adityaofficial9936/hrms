@@ -641,32 +641,32 @@ P04 · Requires M02. A provider retry cannot repeat the source transaction.
 
 ## M27 · Analytics and business intelligence
 
-P14 · Requires M04, M31. Export counts match scoped results for the same snapshot.
+P14 · Requires M04, M31. Export counts match scoped results for the same snapshot. [Implementation and limits](docs/ANALYTICS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F27-01|Employee headcount.|Planned|Verify employee headcount against the approved business fixture and reject out-of-scope access|T27-01|
-|F27-02|Department distribution.|Planned|Verify department distribution against the approved business fixture and reject out-of-scope access|T27-02|
-|F27-03|Employee turnover.|Planned|Verify employee turnover against the approved business fixture and reject out-of-scope access|T27-03|
-|F27-04|Employee retention.|Planned|Verify employee retention against the approved business fixture and reject out-of-scope access|T27-04|
-|F27-05|Attrition trends.|Planned|Verify attrition trends against the approved business fixture and reject out-of-scope access|T27-05|
-|F27-06|Attendance percentage.|Planned|Verify attendance percentage against the approved business fixture and reject out-of-scope access|T27-06|
-|F27-07|Absenteeism reports.|Planned|Counts and visible fields match the authorized fixture across pages|T27-07|
-|F27-08|Overtime reports.|Planned|Counts and visible fields match the authorized fixture across pages|T27-08|
-|F27-09|Leave utilization.|Planned|Verify leave utilization against the approved business fixture and reject out-of-scope access|T27-09|
-|F27-10|Payroll expenses.|Planned|Verify payroll expenses against the approved business fixture and reject out-of-scope access|T27-10|
-|F27-11|Recruitment funnel.|Planned|Verify recruitment funnel against the approved business fixture and reject out-of-scope access|T27-11|
-|F27-12|Time to hire.|Planned|Verify time to hire against the approved business fixture and reject out-of-scope access|T27-12|
-|F27-13|Offer acceptance rate.|Planned|Verify offer acceptance rate against the approved business fixture and reject out-of-scope access|T27-13|
-|F27-14|Employee performance distribution.|Planned|Verify employee performance distribution against the approved business fixture and reject out-of-scope access|T27-14|
-|F27-15|Training completion.|Planned|Verify training completion against the approved business fixture and reject out-of-scope access|T27-15|
-|F27-16|Expense reports.|Planned|Counts and visible fields match the authorized fixture across pages|T27-16|
-|F27-17|Workforce utilization.|Planned|Verify workforce utilization against the approved business fixture and reject out-of-scope access|T27-17|
-|F27-18|Custom date filters.|Planned|Counts and visible fields match the authorized fixture across pages|T27-18|
-|F27-19|Department and branch filters.|Planned|Counts and visible fields match the authorized fixture across pages|T27-19|
-|F27-20|CSV, Excel and PDF exports.|Planned|Counts and visible fields match the authorized fixture across pages|T27-20|
-|F27-21|Scheduled report delivery.|Planned|Counts and visible fields match the authorized fixture across pages|T27-21|
-|F27-22|Role-restricted analytics.|Planned|Counts and visible fields match the authorized fixture across pages|T27-22|
+|F27-01|Employee headcount.|Partial|Verify employee headcount against the approved business fixture and reject out-of-scope access|T27-01|
+|F27-02|Department distribution.|Partial|Verify department distribution against the approved business fixture and reject out-of-scope access|T27-02|
+|F27-03|Employee turnover.|Partial|Verify employee turnover against the approved business fixture and reject out-of-scope access|T27-03|
+|F27-04|Employee retention.|Partial|Verify employee retention against the approved business fixture and reject out-of-scope access|T27-04|
+|F27-05|Attrition trends.|Partial|Verify attrition trends against the approved business fixture and reject out-of-scope access|T27-05|
+|F27-06|Attendance percentage.|Partial|Verify attendance percentage against the approved business fixture and reject out-of-scope access|T27-06|
+|F27-07|Absenteeism reports.|Partial|Counts and visible fields match the authorized fixture across pages|T27-07|
+|F27-08|Overtime reports.|Partial|Counts and visible fields match the authorized fixture across pages|T27-08|
+|F27-09|Leave utilization.|Partial|Verify leave utilization against the approved business fixture and reject out-of-scope access|T27-09|
+|F27-10|Payroll expenses.|Partial|Verify payroll expenses against the approved business fixture and reject out-of-scope access|T27-10|
+|F27-11|Recruitment funnel.|Partial|Verify recruitment funnel against the approved business fixture and reject out-of-scope access|T27-11|
+|F27-12|Time to hire.|Partial|Verify time to hire against the approved business fixture and reject out-of-scope access|T27-12|
+|F27-13|Offer acceptance rate.|Partial|Verify offer acceptance rate against the approved business fixture and reject out-of-scope access|T27-13|
+|F27-14|Employee performance distribution.|Partial|Verify employee performance distribution against the approved business fixture and reject out-of-scope access|T27-14|
+|F27-15|Training completion.|Partial|Verify training completion against the approved business fixture and reject out-of-scope access|T27-15|
+|F27-16|Expense reports.|Partial|Counts and visible fields match the authorized fixture across pages|T27-16|
+|F27-17|Workforce utilization.|Partial|Verify workforce utilization against the approved business fixture and reject out-of-scope access|T27-17|
+|F27-18|Custom date filters.|Partial|Counts and visible fields match the authorized fixture across pages|T27-18|
+|F27-19|Department and branch filters.|Partial|Counts and visible fields match the authorized fixture across pages|T27-19|
+|F27-20|CSV, Excel and PDF exports.|Partial|Counts and visible fields match the authorized fixture across pages|T27-20|
+|F27-21|Scheduled report delivery.|Partial|Counts and visible fields match the authorized fixture across pages|T27-21|
+|F27-22|Role-restricted analytics.|Partial|Counts and visible fields match the authorized fixture across pages|T27-22|
 
 ## M28 · Benefits management
 

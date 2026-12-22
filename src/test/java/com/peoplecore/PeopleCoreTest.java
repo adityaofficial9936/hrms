@@ -3679,4 +3679,226 @@ class PeopleCoreTest {
     assertEquals(200, flow("admin", path, note));
     assertEquals(409, flow("admin", path, note));
   }
+
+  private Map<String, String> reportPeriod() {
+    return Map.of(
+      "start",
+      LocalDate.now().minusDays(14).toString(),
+      "end",
+      LocalDate.now().minusDays(1).toString()
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void analyticsScope() throws Exception {
+    portalUser("analyst", "HR");
+    portalUser("second", "ADMIN");
+    assertEquals(403, flow("alice", "analytics", reportPeriod()));
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        "analytics",
+        Map.of("start", "2020-01-01", "end", "2025-01-01")
+      )
+    );
+    assertEquals(200, flow("analyst", "analytics", reportPeriod()));
+    UUID hr = db.queryForObject(
+      "select id from report_snapshots where owner_id=?",
+      UUID.class,
+      person("analyst")
+    );
+    assertFalse(portal("analyst", "HR", "analytics/" + hr).contains("Payroll"));
+    assertEquals(
+      403,
+      flow("analyst", "analytics/" + hr + "/download", Map.of("format", "CSV"))
+    );
+    var query = new HashMap<>(reportPeriod());
+    query.put("department", "People");
+    assertEquals(200, flow("admin", "analytics", query));
+    UUID id = db.queryForObject(
+      "select id from report_snapshots where owner_id=? and department='People' order by created desc limit 1",
+      UUID.class,
+      person("admin")
+    );
+    String path = "analytics/" + id;
+    String json = portal("admin", "ADMIN", path);
+    assertTrue(json.contains("Payroll"));
+    var report = new com.fasterxml.jackson.databind.ObjectMapper().readTree(
+      json
+    );
+    int expected = db.queryForObject(
+      "select count(*) from employees where active and department='People' and joined<=?",
+      Integer.class,
+      LocalDate.parse(query.get("end"))
+    );
+    assertEquals(expected, report.path("lines").get(0).path("value").asInt());
+    db.update(
+      "update employees set joined=? where id=?",
+      LocalDate.now().minusYears(2),
+      person("analyst")
+    );
+    assertEquals(json, portal("admin", "ADMIN", path));
+    mvc
+      .perform(get(api + path).with(user("second@example.test").roles("ADMIN")))
+      .andExpect(status().isForbidden());
+    byte[] bytes = mvc
+      .perform(
+        post(api + path + "/download")
+          .with(csrf())
+          .with(user("admin@example.test").roles("ADMIN"))
+          .contentType("application/json")
+          .content("{\"format\":\"CSV\"}")
+      )
+      .andExpect(status().isOk())
+      .andReturn()
+      .getResponse()
+      .getContentAsByteArray();
+    String csv = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+    assertEquals(report.path("lines").size() + 1, csv.lines().count());
+    assertTrue(csv.contains("\"Closing headcount\",\"\",\"" + expected + "\""));
+    db.update(
+      "update employees set access_role='HR' where id=?",
+      person("admin")
+    );
+    mvc
+      .perform(
+        post(api + path + "/download")
+          .with(csrf())
+          .with(user("admin@example.test").roles("HR"))
+          .contentType("application/json")
+          .content("{\"format\":\"CSV\"}")
+      )
+      .andExpect(status().isForbidden());
+  }
+
+  @Autowired
+  com.peoplecore.analytics.ReportWorker reportWorker;
+
+  @Test
+  void reportDelivery() throws Exception {
+    portalUser("subscriber", "ADMIN");
+    long owner = person("subscriber");
+    db.update(
+      "insert into report_subscriptions(id,owner_id,due,enabled) values(?,?,?,true)",
+      UUID.randomUUID(),
+      owner,
+      LocalDate.now().minusDays(2)
+    );
+    var gate = new CyclicBarrier(2);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      Callable<Boolean> task = () -> {
+        gate.await(10, TimeUnit.SECONDS);
+        reportWorker.tick();
+        return true;
+      };
+      var one = pool.submit(task);
+      var two = pool.submit(task);
+      one.get();
+      two.get();
+    }
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from report_snapshots where owner_id=? and delivery_day is not null",
+        Integer.class,
+        owner
+      )
+    );
+    db.update(
+      "update report_snapshots set created=current_timestamp-interval '10' day, expires=current_timestamp-interval '1' day where owner_id=?",
+      owner
+    );
+    reportWorker.tick();
+    assertEquals(
+      0,
+      db.queryForObject(
+        "select count(*) from report_snapshots where owner_id=?",
+        Integer.class,
+        owner
+      )
+    );
+    db.update("update employees set active=false where id=?", owner);
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void datedAnalytics() throws Exception {
+    portalUser("rostered", "EMPLOYEE");
+    long employee = person("rostered");
+    var day = LocalDate.now().minusDays(7);
+    db.update(
+      "update employees set office='=1+2',joined=? where id=?",
+      day.minusDays(2),
+      employee
+    );
+    for (int i = 0; i < 3; i++) {
+      var work = day.plusDays(i == 2 ? 1 : 0);
+      var start = work.atTime(9, 0).atOffset(ZoneOffset.UTC);
+      db.update(
+        "insert into roster(id,employee,work_day,revision,zone,starts,ends,grace,break_min,flexible) values(?,?,?,?,'UTC',?,?,0,0,false)",
+        UUID.randomUUID(),
+        employee,
+        work,
+        i + 1,
+        start,
+        start.plusHours(8)
+      );
+    }
+    db.update(
+      "insert into attendance(employee,work_day,arrival,departure,extra_min) values(?,?,?,?,?)",
+      employee,
+      day,
+      day.atTime(9, 0),
+      day.atTime(18, 0),
+      60
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "analytics",
+        Map.of(
+          "office",
+          "=1+2",
+          "start",
+          day.toString(),
+          "end",
+          day.plusDays(1).toString()
+        )
+      )
+    );
+    UUID id = db.queryForObject(
+      "select id from report_snapshots where office='=1+2'",
+      UUID.class
+    );
+    var json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(
+      portal("admin", "ADMIN", "analytics/" + id)
+    );
+    var metrics = new HashMap<String, Integer>();
+    json
+      .path("lines")
+      .forEach(line ->
+        metrics.put(line.path("metric").asText(), line.path("value").asInt())
+      );
+    assertEquals(1, metrics.get("Closing headcount"));
+    assertEquals(2, metrics.get("Rostered days"));
+    assertEquals(50, metrics.get("Attendance"));
+    assertEquals(1, metrics.get("Missing attendance"));
+    assertEquals(60, metrics.get("Overtime"));
+    assertFalse(metrics.containsKey("Offer acceptance"));
+    var response = mvc
+      .perform(
+        post(api + "analytics/" + id + "/download")
+          .with(csrf())
+          .with(user("admin@example.test").roles("ADMIN"))
+          .contentType("application/json")
+          .content("{\"format\":\"CSV\"}")
+      )
+      .andExpect(status().isOk())
+      .andReturn()
+      .getResponse();
+    assertTrue(response.getContentAsString().contains("\"'=1+2\""));
+  }
 }
