@@ -704,16 +704,16 @@ P13 · Requires M04, M14. Unpublished succession plans remain invisible to subje
 
 ## M30 · Integrations and developer platform
 
-P16 · Requires M02, M26, M31. Duplicate delivery produces one external effect or enters reconciliation.
+P16 · Requires M02, M26, M31. Duplicate delivery produces one external effect or enters reconciliation. [Local evaluation](docs/INTEGRATIONS.md). External AI disabled.
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F30-01|Versioned REST APIs.|Planned|Verify versioned rest apis against the approved business fixture and reject out-of-scope access|T30-01|
-|F30-02|API documentation.|Planned|Verify api documentation against the approved business fixture and reject out-of-scope access|T30-02|
-|F30-03|Scoped API keys.|Planned|Verify scoped api keys against the approved business fixture and reject out-of-scope access|T30-03|
-|F30-04|Outbound webhooks.|Planned|Provider fixture reconciles after timeout and replay|T30-04|
-|F30-05|Webhook signature verification.|Planned|Provider fixture reconciles after timeout and replay|T30-05|
-|F30-06|Webhook retries.|Planned|Provider fixture reconciles after timeout and replay|T30-06|
+|F30-01|Versioned REST APIs.|Partial|Verify versioned rest apis against the approved business fixture and reject out-of-scope access|T30-01|
+|F30-02|API documentation.|Partial|Verify api documentation against the approved business fixture and reject out-of-scope access|T30-02|
+|F30-03|Scoped API keys.|Partial|Verify scoped api keys against the approved business fixture and reject out-of-scope access|T30-03|
+|F30-04|Outbound webhooks.|Partial|Provider fixture reconciles after timeout and replay|T30-04|
+|F30-05|Webhook signature verification.|Partial|Provider fixture reconciles after timeout and replay|T30-05|
+|F30-06|Webhook retries.|Partial|Provider fixture reconciles after timeout and replay|T30-06|
 |F30-07|Google Workspace integration.|External|Provider fixture reconciles after timeout and replay|T30-07|
 |F30-08|Microsoft 365 integration.|External|Provider fixture reconciles after timeout and replay|T30-08|
 |F30-09|Slack and Teams integration.|External|Provider fixture reconciles after timeout and replay|T30-09|
@@ -721,9 +721,9 @@ P16 · Requires M02, M26, M31. Duplicate delivery produces one external effect o
 |F30-11|Accounting software adapters.|Planned|Verify accounting software adapters against the approved business fixture and reject out-of-scope access|T30-11|
 |F30-12|Payment gateway adapters.|External|Match approved boundary examples and reject invalid inputs|T30-12|
 |F30-13|Calendar integration.|External|Provider fixture reconciles after timeout and replay|T30-13|
-|F30-14|Integration health monitoring.|Planned|Provider fixture reconciles after timeout and replay|T30-14|
+|F30-14|Integration health monitoring.|Partial|Provider fixture reconciles after timeout and replay|T30-14|
 |F30-15|Data import and export.|Planned|Counts and visible fields match the authorized fixture across pages|T30-15|
-|F30-16|Integration configuration management.|Planned|Saved changes affect only the intended scope and version|T30-16|
+|F30-16|Integration configuration management.|Partial|Saved changes affect only the intended scope and version|T30-16|
 
 ## M31 · Security, privacy and audit management
 
@@ -756,7 +756,7 @@ P02 · Requires foundation. Denied access is traceable without storing sensitive
 
 ## M32 · AI-assisted HR features (optional)
 
-P16 · Requires M30, M31. Generated suggestions never directly change employment or compensation.
+P16 · Requires M30, M31. Generated suggestions never directly change employment or compensation. [Local evaluation](docs/INTEGRATIONS.md). External AI disabled.
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|

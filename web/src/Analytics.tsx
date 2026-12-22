@@ -257,6 +257,30 @@ export function Analytics({ api, departments, open }: Props) {
                   </div>
                 )}
               </section>
+              <section>
+                <details>
+                  <summary>Report summary</summary>
+                  <p>
+                    For {period(report.filter)}, closing headcount was{" "}
+                    {value(lines.find((r) => r.metric === "Closing headcount"))}{" "}
+                    with {value(lines.find((r) => r.metric === "Departures"))}{" "}
+                    recorded departures. Rostered days without an attendance
+                    record totaled{" "}
+                    {value(
+                      lines.find((r) => r.metric === "Missing attendance"),
+                    )}
+                    . Approved project time totaled{" "}
+                    {value(
+                      lines.find((r) => r.metric === "Approved project time"),
+                    )}
+                    .
+                  </p>
+                  <p>
+                    This summary uses the displayed snapshot. Check missing
+                    attendance against leave records before drawing conclusions.
+                  </p>
+                </details>
+              </section>
               <div className="leaveCards">
                 {[
                   "Closing headcount",

@@ -275,3 +275,17 @@ Routes use /api/v1/subscription. POST requires CSRF protection. Billing mutation
 |POST|/support/{id}/usage|Recipient reads aggregate counts with audit|
 |POST|/support/{id}/revoke|Granting administrator ends access|
 |POST|/support/{id}/resolve|Recipient submits note and ends access|
+
+## Integration evaluation under /api/v1/integrations
+
+See [local protocol and signing](INTEGRATIONS.md). Management calls require a company administrator and normal session protections.
+
+|Method|Relative path|Contract|
+|---|---|---|
+|GET|/|Management board at the base path without trailing slash|
+|POST|/keys|label and days, returns id and one-time secret|
+|POST|/keys/{id}/revoke|Revoke in current company|
+|GET|/status|X-Company and X-Status-Key, returns configured and lastCheck only|
+|POST|/probes|Client UUID id for retry-safe synthetic test|
+|POST|/probes/{id}/review|outcome of Cancelled, Confirmed or NotReceived according to state|
+|POST|/receipt|Signed receiver headers, no session required|

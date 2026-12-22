@@ -77,6 +77,7 @@ public class PeopleCore {
     JdbcTemplate db
   ) throws Exception {
     return http
+      .csrf(c -> c.ignoringRequestMatchers("/api/v1/integrations/receipt"))
       .authorizeHttpRequests(a ->
         a
           .requestMatchers(
@@ -90,6 +91,8 @@ public class PeopleCore {
             "/actuator/health/readiness",
             "/assets/**",
             "/api/v1/session",
+            "/api/v1/integrations/receipt",
+            "/api/v1/integrations/status",
             "/api/v1/careers",
             "/api/v1/careers/portal",
             "/api/v1/careers/documents",

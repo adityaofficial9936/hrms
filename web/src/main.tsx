@@ -1,3 +1,5 @@
+import { Integrations, Drafts } from "./Integrations";
+import { Cable, NotebookPen } from "lucide-react";
 import { Subscription } from "./Subscription";
 import { CreditCard } from "lucide-react";
 import { Analytics } from "./Analytics";
@@ -169,6 +171,7 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   ],
   tests: ["Assessments", FileQuestion, "", "Recruitment"],
   hiringReport: ["Hiring analytics", ChartColumn, "", "Recruitment"],
+  drafts: ["Drafts", NotebookPen, "", "Recruitment"],
   opportunities: ["Internal roles", Briefcase, "", "Recruitment"],
   joining: ["Onboarding", UserPlus, "", "People"],
   documents: ["Documents", FolderLock, "", "People"],
@@ -191,6 +194,7 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   exits: ["Offboarding", DoorOpen, "", "Operations"],
   planning: ["Workforce planning", ChartNoAxesCombined, "", "Operations"],
   assets: ["Assets", Monitor, "", "Operations"],
+  integrations: ["Integrations", Cable, "", "Management"],
   subscription: ["Subscription", CreditCard, "", "Management"],
   reports: ["Reports", BarChart3, "", "Management"],
   audit: ["Audit log", ShieldCheck, "actor event created", "Management"],
@@ -847,9 +851,10 @@ function App() {
           "interviews",
           "tests",
           "hiringReport",
+          "drafts",
         ].includes(k) && !hiring
       ) &&
-      !(k === "audit" && !admin) &&
+      !(["audit", "integrations"].includes(k) && !admin) &&
       !(k === "planning" && !hr) &&
       !(k === "team" && me.access_role !== "MANAGER"),
   );
@@ -2057,6 +2062,10 @@ function App() {
               admin={admin}
               profile={profile}
             />
+          ) : page === "integrations" && admin ? (
+            <Integrations key={String(d.company) + me.id} api={api} />
+          ) : page === "drafts" && hiring ? (
+            <Drafts key={String(d.company) + me.id} />
           ) : page === "subscription" ? (
             <Subscription
               key={String(d.company) + me.id + me.access_role}

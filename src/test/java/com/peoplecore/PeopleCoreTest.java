@@ -4069,4 +4069,82 @@ class PeopleCoreTest {
       );
     }
   }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void scopedStatus() throws Exception {
+    var base = "integrations";
+    var body = Map.of("label", "Local monitor", "days", 2);
+    assertEquals(403, flow("alice", base + "/keys", body));
+    assertEquals(
+      409,
+      flow("admin", base + "/probes", Map.of("id", UUID.randomUUID()))
+    );
+    for (String action : List.of("revoke", "expire", "demote")) {
+      var result = mvc
+        .perform(
+          post(api + base + "/keys")
+            .with(user("admin@example.test").roles("ADMIN"))
+            .with(csrf())
+            .contentType("application/json")
+            .content(
+              new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(
+                body
+              )
+            )
+        )
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andReturn();
+      var parsed = new com.fasterxml.jackson.databind.ObjectMapper().readTree(
+        result.getResponse().getContentAsString()
+      );
+      var id = UUID.fromString(parsed.path("id").asText());
+      var key = parsed.path("secret").asText();
+      assertFalse(portal("admin", "ADMIN", base).contains(key));
+      assertNotEquals(
+        key,
+        db.queryForObject(
+          "select digest from status_keys where id=?",
+          String.class,
+          id
+        )
+      );
+      mvc
+        .perform(
+          get(api + base + "/status")
+            .header("X-Company", "local")
+            .header("X-Status-Key", key)
+        )
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.configured").value(false))
+        .andExpect(jsonPath("$.keys").doesNotExist());
+      mvc
+        .perform(
+          get(api + "workspace")
+            .header("X-Company", "local")
+            .header("X-Status-Key", key)
+        )
+        .andExpect(status().isUnauthorized());
+      if (action.equals("revoke")) assertEquals(
+        200,
+        flow("admin", base + "/keys/" + id + "/revoke", Map.of())
+      );
+      else if (action.equals("expire")) db.update(
+        "update status_keys set expires=current_timestamp where id=?",
+        id
+      );
+      else db.update(
+        "update employees set access_role='HR' where id=?",
+        person("admin")
+      );
+      mvc
+        .perform(
+          get(api + base + "/status")
+            .header("X-Company", "local")
+            .header("X-Status-Key", key)
+        )
+        .andExpect(status().isUnauthorized());
+    }
+  }
 }

@@ -1,6 +1,16 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 15 local sandbox evaluation. P16 requires separate approval. No production deployment or live payments.**
+**Phase 16 local evaluation. P17 requires separate approval. No production deployment.**
+
+## Phase 16 evidence
+
+[Integration guide](docs/INTEGRATIONS.md) · [API](docs/API.md)
+
+- Added the integration package, security routing and startup checks, Integrations and Drafts screens, Reports summary, navigation, tests and CI checks. V35 adds status keys, probes and receipts. Shared V36 applies tenant isolation and administrator grants.
+- Administrator-managed keys only read integration status. Synthetic signed events contain no employee data. Delivery remains disabled on the local demo. Drafts and summaries use templates without external AI.
+- Java clean verify on H2 and standalone PostgreSQL each passed 56 of 127 with 71 skipped per run. Shared PostgreSQL separately passed 23 of 23. Docker-dependent coverage remains unverified. Tests covered authorization loss, expiration, revocation, tenant boundaries, receipt races, signature rejection and receiver failure.
+- Frontend lint, two unit tests, build and Java formatting passed. Disposable Chrome checks verified key issuance, status, revocation, editable drafts and mobile width. Desktop, mobile and directory regression checks passed on both disposable and upgraded demos. Reports summary did not receive a dedicated browser test.
+- Verified database and JAR copies in .tools/pre-phase16 before upgrading the existing demo to V35. Readiness returned UP. Chrome verified disabled delivery and the key and draft views. No live adapters, AI models or production credentials. Next is P17 privacy, security, accessibility and load review.
 
 ## Phase 15 evidence
 

@@ -2012,4 +2012,72 @@ class SharedTest {
       .perform(get(api + "subscription").header("Authorization", second))
       .andExpect(status().isUnauthorized());
   }
+
+  @Test
+  void integrationScope() throws Exception {
+    var first = login("activate");
+    String auth = "Bearer " + first.token;
+    var issued = mvc
+      .perform(
+        post(api + "integrations/keys")
+          .with(csrf())
+          .header("Authorization", auth)
+          .contentType("application/json")
+          .content("{\"label\":\"Monitor\",\"days\":1}")
+      )
+      .andExpect(status().isOk())
+      .andReturn();
+    var data = mapper.readTree(issued.getResponse().getContentAsString());
+    String key = data.path("secret").asText();
+    mvc
+      .perform(
+        get(api + "integrations/status")
+          .header("X-Company", "a" + tag)
+          .header("X-Status-Key", key)
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(
+        get(api + "integrations/status")
+          .header("X-Company", "b" + tag)
+          .header("X-Status-Key", key)
+      )
+      .andExpect(status().isUnauthorized());
+    UUID probe = UUID.randomUUID();
+    transaction.executeWithoutResult(s -> {
+      bind(a);
+      db.update(
+        "insert into integration_probes(id,author) select ?,id from employees",
+        probe
+      );
+    });
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    String second = "Bearer " + other.token;
+    mvc
+      .perform(get(api + "integrations").header("Authorization", second))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.keys.length()").value(0))
+      .andExpect(jsonPath("$.probes.length()").value(0));
+    mvc
+      .perform(
+        post(api + "integrations/keys/" + data.path("id").asText() + "/revoke")
+          .with(csrf())
+          .header("Authorization", second)
+      )
+      .andExpect(status().isConflict());
+    mvc
+      .perform(
+        post(api + "integrations/probes/" + probe + "/review")
+          .with(csrf())
+          .header("Authorization", second)
+          .contentType("application/json")
+          .content("{\"outcome\":\"Cancelled\"}")
+      )
+      .andExpect(status().isConflict());
+  }
 }
