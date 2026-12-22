@@ -403,50 +403,50 @@ P10 · Requires M04. Record completion once per learner and course version. [Pha
 
 ## M16 · Employee self-service portal
 
-P12 · Requires M04, M10, M12. Changing the employee identifier never returns a colleague’s private records.
+P12 · Requires M04, M10, M12. Changing the employee identifier never returns a colleague’s private records. [Implementation and limits](docs/PORTALS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F16-01|Personal dashboard.|Planned|Counts and visible fields match the authorized fixture across pages|T16-01|
-|F16-02|Employee profile.|Planned|Verify employee profile against the approved business fixture and reject out-of-scope access|T16-02|
-|F16-03|Profile update requests.|Planned|Verify profile update requests against the approved business fixture and reject out-of-scope access|T16-03|
-|F16-04|Attendance check-in and check-out.|Planned|Verify attendance check-in and check-out against the approved business fixture and reject out-of-scope access|T16-04|
-|F16-05|Attendance history.|Planned|Counts and visible fields match the authorized fixture across pages|T16-05|
-|F16-06|Leave application.|Pilot|Verify leave application against the approved business fixture and reject out-of-scope access|T16-06|
-|F16-07|Leave balance.|Planned|Match approved boundary examples and reject invalid inputs|T16-07|
-|F16-08|Payslip downloads.|Pilot|Reject unapproved content and unauthorized retrieval|T16-08|
+|F16-01|Personal dashboard.|Partial|Counts and visible fields match the authorized fixture across pages|T16-01|
+|F16-02|Employee profile.|Partial|Verify employee profile against the approved business fixture and reject out-of-scope access|T16-02|
+|F16-03|Profile update requests.|Partial|Verify profile update requests against the approved business fixture and reject out-of-scope access|T16-03|
+|F16-04|Attendance check-in and check-out.|Partial|Verify attendance check-in and check-out against the approved business fixture and reject out-of-scope access|T16-04|
+|F16-05|Attendance history.|Partial|Counts and visible fields match the authorized fixture across pages|T16-05|
+|F16-06|Leave application.|Partial|Verify leave application against the approved business fixture and reject out-of-scope access|T16-06|
+|F16-07|Leave balance.|Partial|Match approved boundary examples and reject invalid inputs|T16-07|
+|F16-08|Payslip downloads.|Partial|Reject unapproved content and unauthorized retrieval|T16-08|
 |F16-09|Tax declaration submission.|Planned|Match approved boundary examples and reject invalid inputs|T16-09|
-|F16-10|Reimbursement requests.|Planned|Verify reimbursement requests against the approved business fixture and reject out-of-scope access|T16-10|
-|F16-11|Timesheet submission.|Planned|One valid request persists once and duplicate input cannot double-post|T16-11|
-|F16-12|Company announcements.|Planned|Only eligible recipients receive the intended event once|T16-12|
-|F16-13|Assigned assets.|Planned|Verify assigned assets against the approved business fixture and reject out-of-scope access|T16-13|
-|F16-14|Training courses.|Planned|Verify training courses against the approved business fixture and reject out-of-scope access|T16-14|
-|F16-15|Performance goals.|Planned|Verify performance goals against the approved business fixture and reject out-of-scope access|T16-15|
-|F16-16|HR helpdesk.|Planned|Verify hr helpdesk against the approved business fixture and reject out-of-scope access|T16-16|
-|F16-17|Company directory.|Planned|Counts and visible fields match the authorized fixture across pages|T16-17|
+|F16-10|Reimbursement requests.|Partial|Verify reimbursement requests against the approved business fixture and reject out-of-scope access|T16-10|
+|F16-11|Timesheet submission.|Partial|One valid request persists once and duplicate input cannot double-post|T16-11|
+|F16-12|Company announcements.|Partial|Only eligible recipients receive the intended event once|T16-12|
+|F16-13|Assigned assets.|Partial|Verify assigned assets against the approved business fixture and reject out-of-scope access|T16-13|
+|F16-14|Training courses.|Partial|Verify training courses against the approved business fixture and reject out-of-scope access|T16-14|
+|F16-15|Performance goals.|Partial|Verify performance goals against the approved business fixture and reject out-of-scope access|T16-15|
+|F16-16|HR helpdesk.|Partial|Verify hr helpdesk against the approved business fixture and reject out-of-scope access|T16-16|
+|F16-17|Company directory.|Partial|Counts and visible fields match the authorized fixture across pages|T16-17|
 |F16-18|Resignation requests.|Planned|Verify resignation requests against the approved business fixture and reject out-of-scope access|T16-18|
-|F16-19|Employment document requests.|Planned|Verify employment document requests against the approved business fixture and reject out-of-scope access|T16-19|
+|F16-19|Employment document requests.|Partial|Verify employment document requests against the approved business fixture and reject out-of-scope access|T16-19|
 
 ## M17 · Manager self-service portal
 
-P12 · Requires M04, M25. Removing a reporting relationship removes team access immediately.
+P12 · Requires M04, M25. Removing a reporting relationship removes team access immediately. [Implementation and limits](docs/PORTALS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F17-01|Team dashboard.|Planned|Counts and visible fields match the authorized fixture across pages|T17-01|
-|F17-02|Team attendance.|Planned|Verify team attendance against the approved business fixture and reject out-of-scope access|T17-02|
-|F17-03|Team leave calendar.|Planned|Verify team leave calendar against the approved business fixture and reject out-of-scope access|T17-03|
-|F17-04|Leave approvals.|Pilot|Only eligible actors advance the task once with a recorded decision|T17-04|
-|F17-05|Attendance correction approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T17-05|
-|F17-06|Timesheet approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T17-06|
-|F17-07|Expense approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T17-07|
-|F17-08|Performance evaluations.|Planned|Verify performance evaluations against the approved business fixture and reject out-of-scope access|T17-08|
-|F17-09|Team goal management.|Planned|Verify team goal management against the approved business fixture and reject out-of-scope access|T17-09|
+|F17-01|Team dashboard.|Partial|Counts and visible fields match the authorized fixture across pages|T17-01|
+|F17-02|Team attendance.|Partial|Verify team attendance against the approved business fixture and reject out-of-scope access|T17-02|
+|F17-03|Team leave calendar.|Partial|Verify team leave calendar against the approved business fixture and reject out-of-scope access|T17-03|
+|F17-04|Leave approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T17-04|
+|F17-05|Attendance correction approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T17-05|
+|F17-06|Timesheet approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T17-06|
+|F17-07|Expense approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T17-07|
+|F17-08|Performance evaluations.|Partial|Verify performance evaluations against the approved business fixture and reject out-of-scope access|T17-08|
+|F17-09|Team goal management.|Partial|Verify team goal management against the approved business fixture and reject out-of-scope access|T17-09|
 |F17-10|Interview feedback.|Planned|Verify interview feedback against the approved business fixture and reject out-of-scope access|T17-10|
-|F17-11|Hiring requests.|Planned|Verify hiring requests against the approved business fixture and reject out-of-scope access|T17-11|
-|F17-12|Employee transfer requests.|Planned|Verify employee transfer requests against the approved business fixture and reject out-of-scope access|T17-12|
-|F17-13|Delegation management.|Planned|Only eligible actors advance the task once with a recorded decision|T17-13|
-|F17-14|Team reports.|Planned|Counts and visible fields match the authorized fixture across pages|T17-14|
+|F17-11|Hiring requests.|Partial|Verify hiring requests against the approved business fixture and reject out-of-scope access|T17-11|
+|F17-12|Employee transfer requests.|Partial|Verify employee transfer requests against the approved business fixture and reject out-of-scope access|T17-12|
+|F17-13|Delegation management.|Partial|Only eligible actors advance the task once with a recorded decision|T17-13|
+|F17-14|Team reports.|Partial|Counts and visible fields match the authorized fixture across pages|T17-14|
 
 ## M18 · Expense and reimbursement management
 
@@ -535,42 +535,42 @@ P06 · Requires M02, M31. Quarantined objects never receive a download grant.
 
 ## M22 · HR helpdesk and grievance management
 
-P12 · Requires M04, M25. Confidential cases remain hidden from unassigned staff.
+P12 · Requires M04, M25. Confidential cases remain hidden from unassigned staff. [Implementation and limits](docs/PORTALS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F22-01|Employee support tickets.|Planned|Verify employee support tickets against the approved business fixture and reject out-of-scope access|T22-01|
-|F22-02|Ticket categories.|Planned|Verify ticket categories against the approved business fixture and reject out-of-scope access|T22-02|
-|F22-03|Priority levels.|Planned|Verify priority levels against the approved business fixture and reject out-of-scope access|T22-03|
-|F22-04|HR representative assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T22-04|
-|F22-05|Internal comments.|Planned|Verify internal comments against the approved business fixture and reject out-of-scope access|T22-05|
-|F22-06|Employee-visible replies.|Planned|Verify employee-visible replies against the approved business fixture and reject out-of-scope access|T22-06|
-|F22-07|File attachments.|Planned|Verify file attachments against the approved business fixture and reject out-of-scope access|T22-07|
-|F22-08|Ticket escalation.|Planned|Only eligible actors advance the task once with a recorded decision|T22-08|
-|F22-09|SLA tracking.|Planned|Current state and event order match the seeded timeline|T22-09|
-|F22-10|Ticket resolution.|Planned|Verify ticket resolution against the approved business fixture and reject out-of-scope access|T22-10|
-|F22-11|Employee satisfaction feedback.|Planned|Verify employee satisfaction feedback against the approved business fixture and reject out-of-scope access|T22-11|
-|F22-12|Confidential grievance reporting.|Planned|Counts and visible fields match the authorized fixture across pages|T22-12|
-|F22-13|Restricted access to sensitive complaints.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T22-13|
-|F22-14|Anonymous reporting where appropriate.|Planned|Counts and visible fields match the authorized fixture across pages|T22-14|
-|F22-15|Ticket analytics.|Planned|Counts and visible fields match the authorized fixture across pages|T22-15|
+|F22-01|Employee support tickets.|Partial|Verify employee support tickets against the approved business fixture and reject out-of-scope access|T22-01|
+|F22-02|Ticket categories.|Partial|Verify ticket categories against the approved business fixture and reject out-of-scope access|T22-02|
+|F22-03|Priority levels.|Partial|Verify priority levels against the approved business fixture and reject out-of-scope access|T22-03|
+|F22-04|HR representative assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T22-04|
+|F22-05|Internal comments.|Partial|Verify internal comments against the approved business fixture and reject out-of-scope access|T22-05|
+|F22-06|Employee-visible replies.|Partial|Verify employee-visible replies against the approved business fixture and reject out-of-scope access|T22-06|
+|F22-07|File attachments.|Partial|Verify file attachments against the approved business fixture and reject out-of-scope access|T22-07|
+|F22-08|Ticket escalation.|Partial|Only eligible actors advance the task once with a recorded decision|T22-08|
+|F22-09|SLA tracking.|Partial|Current state and event order match the seeded timeline|T22-09|
+|F22-10|Ticket resolution.|Partial|Verify ticket resolution against the approved business fixture and reject out-of-scope access|T22-10|
+|F22-11|Employee satisfaction feedback.|Partial|Verify employee satisfaction feedback against the approved business fixture and reject out-of-scope access|T22-11|
+|F22-12|Confidential grievance reporting.|Partial|Counts and visible fields match the authorized fixture across pages|T22-12|
+|F22-13|Restricted access to sensitive complaints.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T22-13|
+|F22-14|Anonymous reporting where appropriate.|Disabled by request|Counts and visible fields match the authorized fixture across pages|T22-14|
+|F22-15|Ticket analytics.|Partial|Counts and visible fields match the authorized fixture across pages|T22-15|
 
 ## M23 · Employee engagement
 
-P12 · Requires M04, M26. Published results respect audience and anonymity thresholds.
+P12 · Requires M04, M26. Published results respect audience and anonymity thresholds. [Implementation and limits](docs/PORTALS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F23-01|Company announcements.|Planned|Only eligible recipients receive the intended event once|T23-01|
-|F23-02|Employee surveys.|Planned|Verify employee surveys against the approved business fixture and reject out-of-scope access|T23-02|
-|F23-03|Anonymous feedback.|Planned|Verify anonymous feedback against the approved business fixture and reject out-of-scope access|T23-03|
-|F23-04|Employee recognition.|Planned|Verify employee recognition against the approved business fixture and reject out-of-scope access|T23-04|
-|F23-05|Rewards and appreciation.|Planned|Verify rewards and appreciation against the approved business fixture and reject out-of-scope access|T23-05|
+|F23-01|Company announcements.|Partial|Only eligible recipients receive the intended event once|T23-01|
+|F23-02|Employee surveys.|Partial|Verify employee surveys against the approved business fixture and reject out-of-scope access|T23-02|
+|F23-03|Anonymous feedback.|Partial|Verify anonymous feedback against the approved business fixture and reject out-of-scope access|T23-03|
+|F23-04|Employee recognition.|Partial|Verify employee recognition against the approved business fixture and reject out-of-scope access|T23-04|
+|F23-05|Rewards and appreciation.|Partial|Verify rewards and appreciation against the approved business fixture and reject out-of-scope access|T23-05|
 |F23-06|Birthday and anniversary reminders.|Planned|Only eligible recipients receive the intended event once|T23-06|
-|F23-07|Company events.|Planned|Verify company events against the approved business fixture and reject out-of-scope access|T23-07|
-|F23-08|Employee polls.|Planned|Verify employee polls against the approved business fixture and reject out-of-scope access|T23-08|
-|F23-09|Employee engagement analytics.|Planned|Counts and visible fields match the authorized fixture across pages|T23-09|
-|F23-10|Internal knowledge base.|Planned|Verify internal knowledge base against the approved business fixture and reject out-of-scope access|T23-10|
+|F23-07|Company events.|Partial|Verify company events against the approved business fixture and reject out-of-scope access|T23-07|
+|F23-08|Employee polls.|Partial|Verify employee polls against the approved business fixture and reject out-of-scope access|T23-08|
+|F23-09|Employee engagement analytics.|Partial|Counts and visible fields match the authorized fixture across pages|T23-09|
+|F23-10|Internal knowledge base.|Partial|Verify internal knowledge base against the approved business fixture and reject out-of-scope access|T23-10|
 
 ## M24 · Offboarding and separation
 

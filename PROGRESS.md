@@ -1,6 +1,17 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 11 local evaluation. P12 requires separate approval. No production deployment.**
+**Phase 12 local evaluation. P13 needs separate approval. No production deployment.**
+
+## Phase 12 evidence
+
+[Portals and privacy](docs/PORTALS.md) · [API](docs/API.md)
+
+- Added the portal Java package, React Portal page, navigation, styles, tests and CI browser workflow. V27 adds five case and community tables. Shared V28 adds scoped foreign keys, forced row policies and grants. Startup checks 64 protected tables.
+- My workspace links existing self-service workflows. My team rechecks same-department direct reports. Helpdesk restricts cases to the reporter and selected HR officer. Internal notes stay with that officer. Anonymous grievances are disabled. Community stores participation separately from totals and withholds results until closure with five responses.
+- Chrome verified four roles, direct report removal, keyboard and mobile navigation, grievance privacy, internal notes, resolution, rating, announcement, recognition, voting and suppressed results. TypeScript, formatting, two frontend tests and production build passed.
+- Corrected transactional service access after the initial PostgreSQL run. The new concurrency fixture now retires its temporary HR reviewer to preserve the existing delegation test.
+- H2 clean verification and standalone PostgreSQL 19 each passed 45 active tests. All 19 restricted shared tests passed separately. The 38 container cases were skipped. Verified concurrent voting and resolution, disclosure at five, suppression at four, role and assignment loss, publication rules and cross-company denial. Verified a backup of the V25 database and preserved Phase 11 release JAR because the build target lacked the old JAR. Upgraded the local demo to V27. Readiness, workspace, Helpdesk, Community, Expenses, desktop, mobile, directory and offline checks passed.
+- Docker unavailable. Hosted CI, live provider checks, independent privacy and accessibility reviews remain outstanding. Existing departmental workflows retain their permissions. See the guide for deferred tax, exit, interview, rewards, reminders, case continuity and reporting work.
 
 ## Phase 11 evidence
 

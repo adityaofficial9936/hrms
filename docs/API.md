@@ -213,3 +213,20 @@ Authenticated routes under /api/v1. Use the existing CSRF header on POST. See [O
 |GET|/assets|Visible inventory and staff-only event history|
 |POST|/assets/register|tag, category, name, condition, optional warranty date|
 |POST|/assets/{id}|revision and action Assign, Transfer, Return, Acknowledge, Maintain, Restore, Lost or Damaged. Supply employee for assignment or transfer and condition for every action except acknowledgement.|
+
+## Phase 12 portals
+
+All routes below use /api/v1, current membership and existing CSRF protection on writes. See [Portal guide](PORTALS.md) for permissions and disclosure rules.
+
+|Method|Route|Input or response|
+|---|---|---|
+|GET|/self-service|Own dashboard, company notices and limited active directory. No employee selector.|
+|GET|/team|Manager only. Current direct reports, attendance, review counts and leave dates.|
+|GET|/helpdesk|Visible cases, filtered messages, HR choices and eligible documents|
+|POST|/helpdesk|UUID id, officer, category, priority, subject, message and optional attachment. Exact creation retries reuse the id.|
+|POST|/helpdesk/{id}|UUID id for the action, current revision, action Reply, Internal, Escalate, Resolve or Rate. Supply message or rating from 1 to 5.|
+|GET|/community|Posts, choices for recognition, questions and eligible closed results|
+|POST|/community/posts|UUID id, kind Announcement, Event, Guide or Recognition, title and body. Events require eventDay and recognition requires recipient.|
+|POST|/community/polls|UUID id, kind Survey or Poll and question|
+|POST|/community/polls/{id}/vote|choice Positive, Neutral or Negative|
+|POST|/community/polls/{id}/close|Author closes once. No body required.|

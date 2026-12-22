@@ -1,3 +1,10 @@
+import { Portal } from "./Portal";
+import {
+  PanelsTopLeft,
+  UsersRound,
+  MessagesSquare,
+  Megaphone,
+} from "lucide-react";
 import { Learning, Performance } from "./Development";
 import { Operations } from "./Operations";
 import { ReceiptText, Monitor, Timer, GraduationCap } from "lucide-react";
@@ -107,6 +114,10 @@ type Modal = {
 };
 const pages: Record<string, [string, LucideIcon, string, string]> = {
   home: ["Dashboard", LayoutDashboard, "", "Workspace"],
+  "self-service": ["My workspace", PanelsTopLeft, "", "Workspace"],
+  team: ["My team", UsersRound, "", "Workspace"],
+  helpdesk: ["Helpdesk", MessagesSquare, "", "Workspace"],
+  community: ["Community", Megaphone, "", "Workspace"],
   employees: [
     "Employees",
     Users,
@@ -828,7 +839,9 @@ function App() {
           "tests",
           "hiringReport",
         ].includes(k) && !hiring
-      ) && !(k === "audit" && !admin),
+      ) &&
+      !(k === "audit" && !admin) &&
+      !(k === "team" && me.access_role !== "MANAGER"),
   );
   const teams = departments.map((t) => t.name);
   const member: Field[] = [
@@ -1949,6 +1962,17 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : ["self-service", "team", "helpdesk", "community"].includes(
+              page,
+            ) ? (
+            <Portal
+              key={String(d.company) + me.id + page}
+              base={page}
+              me={me}
+              api={api}
+              go={go}
+              profile={() => profile(byId.get(me.id)!)}
+            />
           ) : ["expenses", "projects", "assets"].includes(page) ? (
             <Operations
               key={String(d.company) + me.id + page}

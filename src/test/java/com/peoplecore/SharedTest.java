@@ -1680,4 +1680,102 @@ class SharedTest {
         )
         .andExpect(status().isOk());
   }
+
+  @Test
+  void portalIsolation() throws Exception {
+    var first = login("activate");
+    UUID poll = UUID.randomUUID(),
+      ticket = UUID.randomUUID();
+    long officer = transaction.execute(s -> {
+      bind(a);
+      db.update(
+        "insert into employees(name,email,department,title,joined,access_role,password_hash) values('Support','support@example.test','People','Staff',current_date,'HR','!')"
+      );
+      return db.queryForObject(
+        "select id from employees where access_role='HR'",
+        Long.class
+      );
+    });
+    var fixtures = Map.of(
+      "community/polls",
+      Map.of("id", poll, "kind", "Poll", "question", "Restricted question"),
+      "helpdesk",
+      Map.of(
+        "id",
+        ticket,
+        "officer",
+        officer,
+        "category",
+        "Grievance",
+        "priority",
+        "Urgent",
+        "subject",
+        "Private",
+        "message",
+        "Restricted case"
+      )
+    );
+    for (var pair : fixtures.entrySet())
+      mvc
+        .perform(
+          post(api + pair.getKey())
+            .with(csrf())
+            .header("Authorization", "Bearer " + first.token)
+            .contentType("application/json")
+            .content(mapper.writeValueAsBytes(pair.getValue()))
+        )
+        .andExpect(status().isOk());
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    String bearer = "Bearer " + other.token;
+    for (var pair : Map.of(
+      "community",
+      "polls",
+      "helpdesk",
+      "cases"
+    ).entrySet())
+      mvc
+        .perform(get(api + pair.getKey()).header("Authorization", bearer))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$." + pair.getValue() + ".length()").value(0));
+    mvc
+      .perform(get(api + "self-service").header("Authorization", bearer))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.directory.length()").value(1));
+    mvc
+      .perform(
+        post(api + "helpdesk/" + ticket)
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of(
+                "id",
+                UUID.randomUUID(),
+                "action",
+                "Reply",
+                "revision",
+                1,
+                "message",
+                "Forbidden"
+              )
+            )
+          )
+      )
+      .andExpect(status().isForbidden());
+    mvc
+      .perform(
+        post(api + "community/polls/" + poll + "/vote")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content("{\"choice\":\"Neutral\"}")
+      )
+      .andExpect(status().isConflict());
+  }
 }

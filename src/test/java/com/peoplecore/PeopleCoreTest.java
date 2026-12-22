@@ -3060,4 +3060,422 @@ class PeopleCoreTest {
       )
     );
   }
+
+  private String portal(
+    String actor,
+    String role,
+    String path
+  ) throws Exception {
+    return mvc
+      .perform(get(api + path).with(user(actor + "@example.test").roles(role)))
+      .andExpect(status().isOk())
+      .andReturn()
+      .getResponse()
+      .getContentAsString();
+  }
+
+  private void portalUser(String actor, String role) {
+    db.update(
+      "insert into employees(name,email,department,title,joined,access_role,password_hash) values(?,?,'People','Staff',current_date,?,'!')",
+      actor,
+      actor + "@example.test",
+      role
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void portalScope() throws Exception {
+    portalUser("boss", "MANAGER");
+    db.update(
+      "update employees set manager_id=? where id=?",
+      person("boss"),
+      person("alice")
+    );
+    assertTrue(portal("boss", "MANAGER", "team").contains("Alice"));
+    db.update(
+      "update employees set manager_id=null where id=?",
+      person("alice")
+    );
+    assertFalse(portal("boss", "MANAGER", "team").contains("Alice"));
+    mvc
+      .perform(
+        get(api + "team").with(user("alice@example.test").roles("EMPLOYEE"))
+      )
+      .andExpect(status().isForbidden());
+    assertFalse(
+      portal(
+        "alice",
+        "EMPLOYEE",
+        "self-service?employee=" + person("admin")
+      ).contains("admin@example.test")
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void casePrivacy() throws Exception {
+    portalUser("caseworker", "HR");
+    portalUser("unassigned", "HR");
+    UUID id = UUID.randomUUID();
+    String path = "helpdesk/" + id;
+    var ticket = Map.of(
+      "id",
+      id,
+      "subject",
+      "Confidential detail",
+      "message",
+      "Private report",
+      "category",
+      "Grievance",
+      "officer",
+      person("caseworker"),
+      "priority",
+      "High"
+    );
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("alice", "helpdesk", ticket)
+    );
+    var note = Map.of(
+      "action",
+      "Internal",
+      "message",
+      "Hidden note",
+      "revision",
+      1,
+      "id",
+      UUID.randomUUID()
+    );
+    for (String who : List.of("admin", "unassigned", "alice"))
+      assertEquals(403, flow(who, path, note));
+    assertEquals(200, flow("caseworker", path, note));
+    assertTrue(portal("caseworker", "HR", "helpdesk").contains("Hidden note"));
+    assertFalse(
+      portal("alice", "EMPLOYEE", "helpdesk").contains("Hidden note")
+    );
+    assertFalse(
+      portal("unassigned", "HR", "helpdesk").contains("Private report")
+    );
+    assertFalse(
+      portal("admin", "ADMIN", "helpdesk").contains("Confidential detail")
+    );
+    assertEquals(
+      200,
+      flow(
+        "alice",
+        path,
+        Map.of(
+          "action",
+          "Escalate",
+          "id",
+          UUID.randomUUID(),
+          "revision",
+          1,
+          "message",
+          "Please follow up"
+        )
+      )
+    );
+    assertEquals(
+      409,
+      flow(
+        "caseworker",
+        path,
+        Map.of(
+          "action",
+          "Reply",
+          "revision",
+          1,
+          "message",
+          "Stale",
+          "id",
+          UUID.randomUUID()
+        )
+      )
+    );
+    assertEquals(
+      200,
+      flow(
+        "caseworker",
+        path,
+        Map.of(
+          "action",
+          "Resolve",
+          "revision",
+          2,
+          "message",
+          "Resolved",
+          "id",
+          UUID.randomUUID()
+        )
+      )
+    );
+    assertEquals(
+      200,
+      flow(
+        "alice",
+        path,
+        Map.of(
+          "action",
+          "Rate",
+          "rating",
+          5,
+          "revision",
+          3,
+          "id",
+          UUID.randomUUID()
+        )
+      )
+    );
+    assertEquals(
+      409,
+      flow(
+        "alice",
+        path,
+        Map.of(
+          "action",
+          "Rate",
+          "rating",
+          4,
+          "revision",
+          4,
+          "id",
+          UUID.randomUUID()
+        )
+      )
+    );
+    db.update(
+      "update employees set access_role='EMPLOYEE' where id=?",
+      person("caseworker")
+    );
+    assertFalse(
+      portal("caseworker", "EMPLOYEE", "helpdesk").contains("Private report")
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void disclosureThreshold() throws Exception {
+    for (String who : List.of("voter1", "voter2", "voter3"))
+      portalUser(who, "HR");
+    for (int n : List.of(4, 5)) {
+      UUID id = UUID.randomUUID();
+      var question = Map.of(
+        "id",
+        id,
+        "kind",
+        "Survey",
+        "question",
+        "Pulse " + n
+      );
+      String path = "community/polls/" + id;
+      assertEquals(403, flow("alice", "community/polls", question));
+      assertEquals(200, flow("admin", "community/polls", question));
+      for (String who : List.of(
+        "alice",
+        "admin",
+        "voter1",
+        "voter2",
+        "voter3"
+      ).subList(0, n))
+        assertEquals(
+          200,
+          flow(who, path + "/vote", Map.of("choice", "Positive"))
+        );
+      String open = portal("admin", "ADMIN", "community");
+      assertFalse(open.contains("positive_count"));
+      assertFalse(open.contains("\"results\""));
+      assertEquals(403, flow("alice", path + "/close", Map.of()));
+      assertEquals(200, flow("admin", path + "/close", Map.of()));
+      assertEquals(
+        409,
+        flow("alice", path + "/vote", Map.of("choice", "Neutral"))
+      );
+      assertEquals(
+        n == 5,
+        portal("alice", "EMPLOYEE", "community").contains("\"positive\":5")
+      );
+    }
+  }
+
+  @Test
+  void simultaneousVotes() throws Exception {
+    UUID id = UUID.randomUUID();
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "community/polls",
+        Map.of("id", id, "kind", "Poll", "question", "Choose")
+      )
+    );
+    var gate = new CyclicBarrier(2);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      Callable<Integer> send = () -> {
+        gate.await(10, TimeUnit.SECONDS);
+        return flow(
+          "alice",
+          "community/polls/" + id + "/vote",
+          Map.of("choice", "Neutral")
+        );
+      };
+      var a = pool.submit(send);
+      var b = pool.submit(send);
+      assertEquals(Set.of(200, 409), Set.of(a.get(), b.get()));
+    }
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select neutral_count from pulse_polls where id=?",
+        Integer.class,
+        id
+      )
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void publishingRules() throws Exception {
+    String path = "community/posts";
+    var event = new HashMap<String, Object>(
+      Map.of(
+        "id",
+        UUID.randomUUID(),
+        "kind",
+        "Event",
+        "title",
+        "Briefing",
+        "body",
+        "Team meeting",
+        "eventDay",
+        "2020-01-01"
+      )
+    );
+    assertEquals(403, flow("alice", path, event));
+    assertEquals(409, flow("admin", path, event));
+    event.put("eventDay", LocalDate.now().plusDays(2).toString());
+    assertEquals(200, flow("admin", path, event));
+    assertTrue(
+      portal("alice", "EMPLOYEE", "self-service").contains("Briefing")
+    );
+    var guide = Map.of(
+      "id",
+      UUID.randomUUID(),
+      "kind",
+      "Guide",
+      "title",
+      "Handbook",
+      "body",
+      "Office instructions"
+    );
+    assertEquals(403, flow("alice", path, guide));
+    assertEquals(200, flow("admin", path, guide));
+    assertTrue(
+      portal("alice", "EMPLOYEE", "community").contains("Office instructions")
+    );
+    assertEquals(
+      403,
+      flow(
+        "alice",
+        path,
+        Map.of(
+          "id",
+          UUID.randomUUID(),
+          "kind",
+          "Recognition",
+          "title",
+          "Self",
+          "body",
+          "Thanks",
+          "recipient",
+          person("alice")
+        )
+      )
+    );
+    var ticket = new HashMap<String, Object>(
+      Map.of(
+        "id",
+        UUID.randomUUID(),
+        "officer",
+        person("admin"),
+        "category",
+        "General",
+        "priority",
+        "Normal",
+        "subject",
+        "Question",
+        "message",
+        "Help"
+      )
+    );
+    assertEquals(403, flow("alice", "helpdesk", ticket));
+    portalUser("docsagent", "HR");
+    ticket.put("officer", person("docsagent"));
+    ticket.put("attachment", UUID.randomUUID());
+    assertEquals(403, flow("alice", "helpdesk", ticket));
+  }
+
+  @Test
+  void competingResolutions() throws Exception {
+    String agent = "officer" + UUID.randomUUID().toString().substring(0, 8);
+    portalUser(agent, "HR");
+    try {
+      UUID id = UUID.randomUUID();
+      assertEquals(
+        200,
+        flow(
+          "alice",
+          "helpdesk",
+          Map.of(
+            "id",
+            id,
+            "officer",
+            person(agent),
+            "category",
+            "Documents",
+            "priority",
+            "Normal",
+            "subject",
+            "Letter",
+            "message",
+            "Employment letter"
+          )
+        )
+      );
+      var gate = new CyclicBarrier(2);
+      try (var pool = Executors.newFixedThreadPool(2)) {
+        Callable<Integer> resolve = () -> {
+          gate.await(10, TimeUnit.SECONDS);
+          return flow(
+            agent,
+            "helpdesk/" + id,
+            Map.of(
+              "id",
+              UUID.randomUUID(),
+              "action",
+              "Resolve",
+              "revision",
+              1,
+              "message",
+              "Letter sent"
+            )
+          );
+        };
+        var a = pool.submit(resolve);
+        var b = pool.submit(resolve);
+        assertEquals(Set.of(200, 409), Set.of(a.get(), b.get()));
+      }
+      assertEquals(
+        1,
+        db.queryForObject(
+          "select count(*) from case_messages where ticket=? and kind='Resolve'",
+          Integer.class,
+          id
+        )
+      );
+    } finally {
+      db.update("update employees set active=false where id=?", person(agent));
+    }
+  }
 }
