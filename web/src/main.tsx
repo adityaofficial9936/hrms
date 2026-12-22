@@ -1,3 +1,4 @@
+import { Payroll } from "./Payroll";
 import { LeavePanel, LeaveFields } from "./Leave";
 import { Attendance } from "./Attendance";
 import { Documents } from "./Documents";
@@ -2050,11 +2051,14 @@ function App() {
                   </button>
                 )}
               </div>
-              {page === "payroll" && (
-                <p>
-                  Simulated payroll · INR · No statutory deductions calculated
-                </p>
-              )}
+              {page === "payroll" &&
+                (hr ? (
+                  <Payroll key={String(d.company) + me.id} api={api} d={d} />
+                ) : (
+                  <p>
+                    Simulated payroll · INR · No statutory deductions calculated
+                  </p>
+                ))}
               {page === "leaves" && (
                 <LeavePanel
                   key={String(d.company) + me.id}

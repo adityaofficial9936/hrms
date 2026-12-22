@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 8 core leave management verified locally. P09 requires separate approval. No production changes.**
+**Phase 9 payroll simulation and evidence checks verified locally. Live payroll blocked. P10 requires separate approval.**
+
+## Phase 9 evidence
+
+[Payroll guide and release blockers](docs/PAYROLL.md) · [API](docs/API.md) · [Compliance review](docs/COMPLIANCE.md)
+
+- Added PayrollApi, PayOffice, PayrollMath, RuleEvidence and Payroll.tsx, payroll tests, browser checks and a CI step. V19 introduces salary terms, adjustments, proposed rule evidence, independent input checks and immutable monthly simulations. Shared V20 adds forced tenant isolation and append-only runtime access. Startup checks 43 protected tables.
+- Clean H2 packaging and standalone PostgreSQL 19 each passed 33 active tests. Cases include rounding, proration, loss of pay, adjustments, rule replay and coverage, stale previews, two racing locks and immutability after revision. All 16 restricted shared tests passed including cross-company denial and blocked salary edits. The later coverage endpoint was exercised in H2 and standalone PostgreSQL only.
+- Frontend lint, two component tests and production build passed. Chrome exercised salary setup, an adjustment, calculation, lock, history and mobile layout on an isolated demo. Verified byte-for-byte backups before migration of the local demo to V19. Readiness, payroll navigation, disabled live state, leave balances, directory and mobile checks passed on port 8080.
+- No qualified review, approved statutory examples, production processing, bank export, settlement or deployment. The evidence register supports percentage examples only. Proposed statutory percentages never affect payroll. Input checks do not approve payroll runs. Docker unavailable, leaving 26 container cases and hosted CI unverified.
 
 ## Phase 8 evidence
 

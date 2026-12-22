@@ -1529,3 +1529,33 @@ main.careersPage {
   font-size: 14px;
   margin: 22px 0 12px;
 }
+.payOffice {
+  margin: 0 0 20px;
+}
+.payOffice .payEntry {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 2px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.payOffice .row {
+  flex-wrap: wrap;
+}
+.payOffice .scroll {
+  margin: 14px 0;
+}
+.payOffice details {
+  margin-top: 16px;
+}
+.payOffice .leaveCards h2 {
+  margin-top: 10px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.payOffice .flowActions span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.payOffice .tabs button {
+  gap: 5px;
+}

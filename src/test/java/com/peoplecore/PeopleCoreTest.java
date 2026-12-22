@@ -2114,4 +2114,215 @@ class PeopleCoreTest {
       )
     );
   }
+
+  private Map<String, Object> structure(
+    long employee,
+    String month,
+    int basic
+  ) {
+    return Map.of(
+      "employee",
+      employee,
+      "effective",
+      month,
+      "components",
+      Map.of(
+        "basic",
+        basic,
+        "housing",
+        100,
+        "allowances",
+        0,
+        "employeeContribution",
+        0,
+        "employerContribution",
+        10,
+        "overtimeRate",
+        30
+      )
+    );
+  }
+
+  private com.fasterxml.jackson.databind.JsonNode quote(
+    String month
+  ) throws Exception {
+    var result = mvc
+      .perform(
+        post(api + "payroll/preview")
+          .with(csrf())
+          .with(user("admin@example.test").roles("ADMIN"))
+          .contentType("application/json")
+          .content(json.writeValueAsBytes(Map.of("period", month)))
+      )
+      .andExpect(status().isOk())
+      .andReturn();
+    return json.readTree(result.getResponse().getContentAsString());
+  }
+
+  @Test
+  void payrollPeriodRace() throws Exception {
+    long employee = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    String month = YearMonth.now().plusMonths(10).toString();
+    String terms = "payroll/structures",
+      changes = "payroll/adjustments",
+      save = "payroll/snapshots";
+    assertEquals(403, flow("alice", terms, structure(employee, month, 3000)));
+    assertEquals(200, flow("admin", terms, structure(employee, month, 3000)));
+    var stale = quote(month);
+    var key = UUID.randomUUID();
+    var change = Map.of(
+      "id",
+      key,
+      "employee",
+      employee,
+      "period",
+      month,
+      "category",
+      "Arrears",
+      "amount",
+      50
+    );
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("admin", changes, change)
+    );
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        save,
+        Map.of(
+          "period",
+          month,
+          "id",
+          UUID.randomUUID(),
+          "token",
+          stale.get("token").asText()
+        )
+      )
+    );
+    var current = quote(month);
+    assertEquals(3150, current.at("/preview/net").asInt());
+    var token = current.get("token").asText();
+    try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+      var barrier = new CyclicBarrier(2);
+      Callable<Integer> task = () -> {
+        barrier.await();
+        return flow(
+          "admin",
+          save,
+          Map.of("period", month, "id", UUID.randomUUID(), "token", token)
+        );
+      };
+      var a = pool.submit(task);
+      var b = pool.submit(task);
+      assertEquals(Set.of(200, 409), Set.of(a.get(), b.get()));
+    }
+    UUID saved = db.queryForObject(
+      "select id from pay_previews where period_start=?",
+      UUID.class,
+      YearMonth.parse(month).atDay(1)
+    );
+    assertEquals(
+      200,
+      flow("admin", save, Map.of("period", month, "id", saved, "token", token))
+    );
+    assertEquals(409, flow("admin", terms, structure(employee, month, 4000)));
+    String next = YearMonth.parse(month).plusMonths(1).toString();
+    assertEquals(200, flow("admin", terms, structure(employee, next, 4000)));
+    assertEquals(
+      200,
+      flow("admin", changes + "/" + key + "/reverse", Map.of("period", next))
+    );
+    assertEquals(
+      409,
+      flow("admin", changes + "/" + key + "/reverse", Map.of("period", next))
+    );
+    assertEquals(4050, quote(next).at("/preview/net").asInt());
+    mvc
+      .perform(
+        get(api + save + "/" + saved).with(
+          user("admin@example.test").roles("ADMIN")
+        )
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.net").value(3150.0));
+    mvc
+      .perform(
+        get(api + save + "/" + saved).with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(status().isForbidden());
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void evidenceGate() throws Exception {
+    var rule = new HashMap<String, Object>(
+      Map.of(
+        "code",
+        "EXAMPLE",
+        "jurisdiction",
+        "Test",
+        "applicability",
+        "Fixture",
+        "version",
+        "a",
+        "source",
+        "Sample",
+        "exampleReference",
+        "A",
+        "starts",
+        "2026-01-01",
+        "ends",
+        "2026-01-31",
+        "percent",
+        "2.5",
+        "rounding",
+        "HALF_UP"
+      )
+    );
+    rule.put("examples", List.of(Map.of("basis", "101", "expected", "2.52")));
+    assertEquals(409, flow("admin", "payroll/rules", rule));
+    rule.put("examples", List.of(Map.of("basis", "101", "expected", "2.53")));
+    assertEquals(200, flow("admin", "payroll/rules", rule));
+    rule.put("version", "b");
+    assertEquals(409, flow("admin", "payroll/rules", rule));
+    var id = db.queryForObject(
+      "select id from pay_rules where code='EXAMPLE'",
+      UUID.class
+    );
+    String path = "payroll/rules/" + id + "/coverage";
+    assertEquals(409, flow("admin", path, Map.of("period", "2026-01")));
+    var review = Map.of("id", id, "rule", true, "accepted", true);
+    assertEquals(409, flow("admin", "payroll/checks", review));
+    db.update(
+      "insert into employees(name,email,department,title,joined,access_role,password_hash) values('Reviewer','checker@example.test','People','Reviewer',current_date,'HR','!'),('Verifier','verifier@example.test','People','Verifier',current_date,'ADMIN','!')"
+    );
+    assertEquals(200, flow("checker", "payroll/checks", review));
+    assertEquals(409, flow("checker", "payroll/checks", review));
+    mvc
+      .perform(
+        post(api + "payroll/checks")
+          .with(csrf())
+          .with(user("verifier@example.test").roles("ADMIN"))
+          .contentType("application/json")
+          .content(json.writeValueAsBytes(review))
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(
+        get(api + "payroll/office").with(
+          user("admin@example.test").roles("ADMIN")
+        )
+      )
+      .andExpect(jsonPath("$.liveEnabled").value(false))
+      .andExpect(jsonPath("$.checks.length()").value(2));
+    assertEquals(200, flow("admin", path, Map.of("period", "2026-01")));
+    assertEquals(409, flow("admin", path, Map.of("period", "2026-02")));
+  }
 }

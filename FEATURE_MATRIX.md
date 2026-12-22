@@ -301,37 +301,37 @@ P07 · Requires M03. Selected site and local date determine holiday applicabilit
 
 ## M12 · Payroll management
 
-P09 · Requires M08, M10, M13, M25. Finalized amounts stay immutable after a salary change.
+P09 · Requires M08, M10, M13, M25. Finalized amounts stay immutable after a salary change. [Simulation evidence and live blockers](docs/PAYROLL.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F12-01|Employee salary structures.|Planned|Match approved boundary examples and reject invalid inputs|T12-01|
-|F12-02|Basic salary.|Planned|Match approved boundary examples and reject invalid inputs|T12-02|
-|F12-03|HRA and allowances.|Planned|Verify hra and allowances against the approved business fixture and reject out-of-scope access|T12-03|
-|F12-04|Fixed and variable compensation.|Planned|Verify fixed and variable compensation against the approved business fixture and reject out-of-scope access|T12-04|
-|F12-05|CTC breakdown.|Planned|Verify ctc breakdown against the approved business fixture and reject out-of-scope access|T12-05|
-|F12-06|Employee and employer contributions.|Planned|Verify employee and employer contributions against the approved business fixture and reject out-of-scope access|T12-06|
-|F12-07|Attendance-linked payroll.|Planned|Verify attendance-linked payroll against the approved business fixture and reject out-of-scope access|T12-07|
-|F12-08|Loss of pay calculations.|Planned|Match approved boundary examples and reject invalid inputs|T12-08|
-|F12-09|Overtime payments.|Planned|Match approved boundary examples and reject invalid inputs|T12-09|
-|F12-10|Bonuses and incentives.|Planned|Verify bonuses and incentives against the approved business fixture and reject out-of-scope access|T12-10|
-|F12-11|Reimbursements.|Planned|Verify reimbursements against the approved business fixture and reject out-of-scope access|T12-11|
-|F12-12|Salary advances and loan deductions.|Planned|Match approved boundary examples and reject invalid inputs|T12-12|
-|F12-13|Arrears and retroactive adjustments.|Planned|Verify arrears and retroactive adjustments against the approved business fixture and reject out-of-scope access|T12-13|
-|F12-14|Payroll proration.|Planned|Match approved boundary examples and reject invalid inputs|T12-14|
-|F12-15|Monthly payroll runs.|Planned|Verify monthly payroll runs against the approved business fixture and reject out-of-scope access|T12-15|
-|F12-16|Payroll preview.|Planned|Verify payroll preview against the approved business fixture and reject out-of-scope access|T12-16|
+|F12-01|Employee salary structures.|Partial|Match approved boundary examples and reject invalid inputs|T12-01|
+|F12-02|Basic salary.|Partial|Match approved boundary examples and reject invalid inputs|T12-02|
+|F12-03|HRA and allowances.|Partial|Verify hra and allowances against the approved business fixture and reject out-of-scope access|T12-03|
+|F12-04|Fixed and variable compensation.|Partial|Verify fixed and variable compensation against the approved business fixture and reject out-of-scope access|T12-04|
+|F12-05|CTC breakdown.|Partial|Verify ctc breakdown against the approved business fixture and reject out-of-scope access|T12-05|
+|F12-06|Employee and employer contributions.|Partial|Verify employee and employer contributions against the approved business fixture and reject out-of-scope access|T12-06|
+|F12-07|Attendance-linked payroll.|Partial|Verify attendance-linked payroll against the approved business fixture and reject out-of-scope access|T12-07|
+|F12-08|Loss of pay calculations.|Partial|Match approved boundary examples and reject invalid inputs|T12-08|
+|F12-09|Overtime payments.|Partial|Match approved boundary examples and reject invalid inputs|T12-09|
+|F12-10|Bonuses and incentives.|Partial|Verify bonuses and incentives against the approved business fixture and reject out-of-scope access|T12-10|
+|F12-11|Reimbursements.|Partial|Verify reimbursements against the approved business fixture and reject out-of-scope access|T12-11|
+|F12-12|Salary advances and loan deductions.|Partial|Match approved boundary examples and reject invalid inputs|T12-12|
+|F12-13|Arrears and retroactive adjustments.|Partial|Verify arrears and retroactive adjustments against the approved business fixture and reject out-of-scope access|T12-13|
+|F12-14|Payroll proration.|Partial|Match approved boundary examples and reject invalid inputs|T12-14|
+|F12-15|Monthly payroll runs.|Partial|Verify monthly payroll runs against the approved business fixture and reject out-of-scope access|T12-15|
+|F12-16|Payroll preview.|Partial|Verify payroll preview against the approved business fixture and reject out-of-scope access|T12-16|
 |F12-17|Multi-level payroll approval.|Planned|Only eligible actors advance the task once with a recorded decision|T12-17|
-|F12-18|Payroll period locking.|Planned|Verify payroll period locking against the approved business fixture and reject out-of-scope access|T12-18|
-|F12-19|Salary revision management.|Planned|Match approved boundary examples and reject invalid inputs|T12-19|
+|F12-18|Payroll period locking.|Partial|Verify payroll period locking against the approved business fixture and reject out-of-scope access|T12-18|
+|F12-19|Salary revision management.|Partial|Match approved boundary examples and reject invalid inputs|T12-19|
 |F12-20|Payslip generation.|Pilot|Verify payslip generation against the approved business fixture and reject out-of-scope access|T12-20|
 |F12-21|Password-protected payslips where appropriate.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T12-21|
 |F12-22|Bulk bank transfer file generation.|Planned|Invalid rows have indexed errors and retries create no duplicates|T12-22|
 |F12-23|Payment reconciliation.|Planned|Match approved boundary examples and reject invalid inputs|T12-23|
 |F12-24|Full and final settlement.|Planned|Verify full and final settlement against the approved business fixture and reject out-of-scope access|T12-24|
-|F12-25|Payroll audit history.|Planned|Counts and visible fields match the authorized fixture across pages|T12-25|
-|F12-26|Payroll reports.|Planned|Counts and visible fields match the authorized fixture across pages|T12-26|
-|F12-27|Configurable statutory deduction rules.|Planned|Match approved boundary examples and reject invalid inputs|T12-27|
+|F12-25|Payroll audit history.|Partial|Counts and visible fields match the authorized fixture across pages|T12-25|
+|F12-26|Payroll reports.|Partial|Counts and visible fields match the authorized fixture across pages|T12-26|
+|F12-27|Configurable statutory deduction rules.|Partial|Match approved boundary examples and reject invalid inputs|T12-27|
 
 ## M13 · Statutory compliance and taxation
 

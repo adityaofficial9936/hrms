@@ -1426,4 +1426,77 @@ class SharedTest {
       )
       .andExpect(status().isConflict());
   }
+
+  @Test
+  void payrollIsolation() throws Exception {
+    var first = login("activate");
+    String bearer = "Bearer " + first.token;
+    Long emp = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from employees", Long.class);
+    });
+    var terms = Map.of(
+      "employee",
+      emp,
+      "effective",
+      "2027-01",
+      "components",
+      Map.of(
+        "basic",
+        300,
+        "housing",
+        0,
+        "allowances",
+        0,
+        "employeeContribution",
+        0,
+        "employerContribution",
+        0,
+        "overtimeRate",
+        0
+      )
+    );
+    mvc
+      .perform(
+        post(api + "payroll/structures")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(terms))
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "payroll/office").header("Authorization", bearer))
+      .andExpect(jsonPath("$.terms.length()").value(1));
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    mvc
+      .perform(
+        get(api + "payroll/office").header(
+          "Authorization",
+          "Bearer " + other.token
+        )
+      )
+      .andExpect(jsonPath("$.terms.length()").value(0));
+    mvc
+      .perform(
+        post(api + "payroll/structures")
+          .with(csrf())
+          .header("Authorization", "Bearer " + other.token)
+          .contentType("application/json")
+          .content(mapper.writeValueAsBytes(terms))
+      )
+      .andExpect(status().isConflict());
+    transaction.executeWithoutResult(status -> {
+      bind(a);
+      assertThrows(org.springframework.dao.DataAccessException.class, () ->
+        db.update("update pay_terms set revision=3")
+      );
+      status.setRollbackOnly();
+    });
+  }
 }

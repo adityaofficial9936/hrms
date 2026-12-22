@@ -152,3 +152,21 @@ Use the authenticated company context and CSRF for writes. See [leave rules](LEA
 |POST|/leaves/credits|HR or admin sends a unique id UUID, employee, kind and positive integer days for another employee. Exact retries are safe.|
 |POST|/leaves/{id}/delegate|Eligible reviewer sends employee and inclusive until date|
 |PATCH|/leaves/{id}/approve or /reject or /cancel|Current reviewer decides or owner cancels. Duplicate or ineligible transitions fail.|
+
+## Phase 9 payroll
+
+The following routes are under /api/v1/payroll. They require HR or administrator and the shared payroll.generate permission where applicable. Include CSRF for writes. See [payroll simulation and boundaries](PAYROLL.md). Use ISO YYYY-MM for periods. Monetary fields accept up to two decimal places.
+
+|Method|Suffix|Purpose|
+|---|---|---|
+|GET|/office|Staff input register, reviews and saved month references. liveEnabled is false.|
+|POST|/structures|Employee, effective month and components including basic, housing, allowances, employeeContribution, employerContribution and overtimeRate|
+|POST|/adjustments|UUID id, employee, period, category and positive amount. Reuse the ID on retry.|
+|POST|/adjustments/{id}/reverse|Post one compensating entry in the specified period|
+|POST|/rules|Propose dated percentage evidence with source, exampleReference and examples containing basis and expected result|
+|POST|/checks|Record an independent input check using id, rule boolean and accepted boolean|
+|POST|/rules/{id}/coverage|Replay checked versions for the same scope and specified period. Returns matching version IDs.|
+|POST|/preview|Calculate the period and return preview plus a server fingerprint token|
+|POST|/snapshots|Lock a simulation using the period, client UUID id and preview token|
+|GET|/snapshots/{id}|Read the stored simulation|
+|POST|/generate|Existing individual simulated INR payslip, separate from monthly previews|
