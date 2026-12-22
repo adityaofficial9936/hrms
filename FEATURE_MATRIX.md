@@ -6,28 +6,28 @@ Each row is a separate proposed acceptance test. Run the named capability with a
 
 ## M01 · SaaS platform administration
 
-P15 · Requires M02, M31. Provision once per owner request and deny suspended writes.
+P15 · Requires M02, M31. Provision once per owner request and deny suspended writes. [Sandbox scope and limits](docs/SUBSCRIPTIONS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
 |F01-01|Super admin dashboard.|Planned|Counts and visible fields match the authorized fixture across pages|T01-01|
 |F01-02|Company registration and tenant provisioning.|Partial|One valid request persists once and duplicate input cannot double-post|T01-02|
 |F01-03|Company approval, suspension and reactivation.|Partial|Only eligible actors advance the task once with a recorded decision|T01-03|
-|F01-04|Subscription plan management.|Planned|Verify subscription plan management against the approved business fixture and reject out-of-scope access|T01-04|
-|F01-05|Free trial management.|Planned|Verify free trial management against the approved business fixture and reject out-of-scope access|T01-05|
-|F01-06|Feature-based subscription restrictions.|Planned|Verify feature-based subscription restrictions against the approved business fixture and reject out-of-scope access|T01-06|
-|F01-07|Employee-count-based billing.|Planned|Verify employee-count-based billing against the approved business fixture and reject out-of-scope access|T01-07|
-|F01-08|Subscription upgrades and downgrades.|Planned|Verify subscription upgrades and downgrades against the approved business fixture and reject out-of-scope access|T01-08|
+|F01-04|Subscription plan management.|Partial|Verify subscription plan management against the approved business fixture and reject out-of-scope access|T01-04|
+|F01-05|Free trial management.|Partial|Verify free trial management against the approved business fixture and reject out-of-scope access|T01-05|
+|F01-06|Feature-based subscription restrictions.|Partial|Verify feature-based subscription restrictions against the approved business fixture and reject out-of-scope access|T01-06|
+|F01-07|Employee-count-based billing.|Partial|Verify employee-count-based billing against the approved business fixture and reject out-of-scope access|T01-07|
+|F01-08|Subscription upgrades and downgrades.|Partial|Verify subscription upgrades and downgrades against the approved business fixture and reject out-of-scope access|T01-08|
 |F01-09|Payment gateway integration.|External|Match approved boundary examples and reject invalid inputs|T01-09|
-|F01-10|Subscription invoices and payment history.|Planned|Counts and visible fields match the authorized fixture across pages|T01-10|
-|F01-11|Tenant-specific storage and usage limits.|Planned|Reject unapproved content and unauthorized retrieval|T01-11|
-|F01-12|Feature flags.|Planned|Verify feature flags against the approved business fixture and reject out-of-scope access|T01-12|
+|F01-10|Subscription invoices and payment history.|Partial|Counts and visible fields match the authorized fixture across pages|T01-10|
+|F01-11|Tenant-specific storage and usage limits.|Partial|Reject unapproved content and unauthorized retrieval|T01-11|
+|F01-12|Feature flags.|Partial|Verify feature flags against the approved business fixture and reject out-of-scope access|T01-12|
 |F01-13|Custom branding and company logos.|Planned|Saved changes affect only the intended scope and version|T01-13|
 |F01-14|Custom subdomain support.|Planned|Saved changes affect only the intended scope and version|T01-14|
 |F01-15|Platform-wide announcements.|Planned|Only eligible recipients receive the intended event once|T01-15|
 |F01-16|System health monitoring.|Planned|Verify system health monitoring against the approved business fixture and reject out-of-scope access|T01-16|
-|F01-17|Customer support ticket management.|Planned|Saved changes affect only the intended scope and version|T01-17|
-|F01-18|Controlled, audited support access.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T01-18|
+|F01-17|Customer support ticket management.|Partial|Saved changes affect only the intended scope and version|T01-17|
+|F01-18|Controlled, audited support access.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T01-18|
 |F01-19|Tenant data export and account closure.|Planned|Counts and visible fields match the authorized fixture across pages|T01-19|
 
 ## M02 · Authentication and access management

@@ -1,6 +1,16 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 14 local evaluation. P15 requires separate approval. No production deployment.**
+**Phase 15 local sandbox evaluation. P16 requires separate approval. No production deployment or live payments.**
+
+## Phase 15 evidence
+
+[Subscriptions guide](docs/SUBSCRIPTIONS.md) · [API](docs/API.md)
+
+- Added the platform package, Subscription page, navigation, CI workflow and integration tests. Updated employee creation and import, document capacity checks and analytics generation and delivery. V33 creates five tenant tables. Shared V34 adds isolation, restricted grants, an operator-only request registry, retry-safe provisioning and suspension controls. Startup checks 76 protected business tables.
+- The sandbox is opt-in. An expired grace period pauses seat additions and new analytics while preserving existing HR data. Named internal support grants allow aggregate usage reads only, with audit, expiry, resolution and revocation.
+- H2 clean verification and PostgreSQL 19 each passed 54 active tests. All 22 restricted shared tests passed separately. Fixed tenant binding before checking seats. Verified grace, stale invoices, exact payment replay, company isolation, provisioning retries, suspended writes and session invalidation. Chrome verified concurrent duplicate events, trial, seat limits, renewals, feature controls, restricted usage, revocation and mobile layout. The demo exceeds Core capacity, so the UI now explains the restriction. A smaller database fixture exercised Core.
+- TypeScript, formatting, two frontend tests and bundle passed. Verified backup copies of the previous demo database and JAR before upgrading V31 to V33. Readiness returned UP. Verified inactive trial, Billing, Support, Reports, desktop, mobile, directory and offline checks.
+- Docker unavailable. The 47 container tests and hosted CI remain unverified. Fixed example prices and document version quotas are evaluation choices. No gateway, real money, public onboarding, full operator dashboard, external support impersonation, custom domains, global messaging, complete data export or closure. See the guide for remaining production work.
 
 ## Phase 14 evidence
 

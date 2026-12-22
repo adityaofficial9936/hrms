@@ -35,12 +35,16 @@ public class Documents {
     "Agreement receipt"
   );
 
+  private final com.peoplecore.platform.Entitlements limits;
+
   Documents(
+    com.peoplecore.platform.Entitlements limits,
     Access access,
     JdbcTemplate db,
     FileInspection inspection,
     PrivateStorage storage
   ) {
+    this.limits = limits;
     this.access = access;
     this.db = db;
     this.inspection = inspection;
@@ -187,6 +191,7 @@ public class Documents {
       meta.expires == null || !meta.expires.isBefore(LocalDate.now()),
       "Expiry is in the past"
     );
+    limits.file();
     String key = storage.store(id, bytes);
     db.update(
       """

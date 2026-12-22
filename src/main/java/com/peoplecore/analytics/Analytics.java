@@ -25,13 +25,17 @@ class Analytics {
   private final Metrics metrics;
   private final ObjectMapper mapper;
 
+  private final com.peoplecore.platform.Entitlements limits;
+
   Analytics(
+    com.peoplecore.platform.Entitlements limits,
     Access access,
     Organization org,
     JdbcTemplate db,
     Metrics metrics,
     ObjectMapper mapper
   ) {
+    this.limits = limits;
     this.access = access;
     this.org = org;
     this.db = db;
@@ -119,6 +123,7 @@ class Analytics {
 
   Snapshot generate(Filter f) {
     var v = viewer(false);
+    require(!limits.expired(), "Renew before generating new reports");
     require(
       !f.end.isAfter(LocalDate.now(zone())) &&
         !f.start.isAfter(f.end) &&
@@ -199,6 +204,10 @@ class Analytics {
   void schedule(Schedule s) {
     var v = viewer(true);
     org.lock();
+    require(
+      !s.enabled || limits.daily(),
+      "Daily reports require an enabled Plus plan"
+    );
     LocalDate due = LocalDate.now(zone()).plusDays(1);
     if (
       db.update(

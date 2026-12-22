@@ -258,3 +258,20 @@ Authenticated /api/v1 routes with existing CSRF protection for POST. See [Analyt
 |GET|/analytics/{id}|Reopen an authorized unexpired snapshot|
 |POST|/analytics/{id}/download|Administrator format CSV, XLSX or PRINT. PRINT returns the authorized snapshot for browser printing.|
 |POST|/analytics/schedule|Administrator enabled boolean for daily in-app reports|
+
+## Phase 15 subscription sandbox
+
+Routes use /api/v1/subscription. POST requires CSRF protection. Billing mutations are administrator-only and simulate local activity. See [Subscription controls](SUBSCRIPTIONS.md).
+
+|Method|Suffix|Contract|
+|---|---|---|
+|GET|/ (base path without trailing slash)|Own support requests and administrator-only plan, usage and invoice history|
+|POST|/trial|Start the single trial|
+|POST|/invoices|UUID id and tier Core or Plus|
+|POST|/invoices/{id}/void|Void an open invoice|
+|POST|/invoices/{id}/payments|UUID eventId, amount and currency USD|
+|POST|/features|enabled and current revision for daily delivery|
+|POST|/support|UUID id, recipient employee ID, subject, purpose and minutes|
+|POST|/support/{id}/usage|Recipient reads aggregate counts with audit|
+|POST|/support/{id}/revoke|Granting administrator ends access|
+|POST|/support/{id}/resolve|Recipient submits note and ends access|

@@ -1,3 +1,5 @@
+import { Subscription } from "./Subscription";
+import { CreditCard } from "lucide-react";
 import { Analytics } from "./Analytics";
 import { Lifecycle } from "./Lifecycle";
 import { DoorOpen, HeartPulse, ChartNoAxesCombined } from "lucide-react";
@@ -189,6 +191,7 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   exits: ["Offboarding", DoorOpen, "", "Operations"],
   planning: ["Workforce planning", ChartNoAxesCombined, "", "Operations"],
   assets: ["Assets", Monitor, "", "Operations"],
+  subscription: ["Subscription", CreditCard, "", "Management"],
   reports: ["Reports", BarChart3, "", "Management"],
   audit: ["Audit log", ShieldCheck, "actor event created", "Management"],
 };
@@ -2053,6 +2056,12 @@ function App() {
               open={open}
               admin={admin}
               profile={profile}
+            />
+          ) : page === "subscription" ? (
+            <Subscription
+              key={String(d.company) + me.id + me.access_role}
+              d={d}
+              api={api}
             />
           ) : page === "reports" ? (
             <>

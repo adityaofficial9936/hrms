@@ -1911,4 +1911,105 @@ class SharedTest {
       )
       .andExpect(status().isForbidden());
   }
+
+  @Test
+  void platformControl() throws Exception {
+    var key = UUID.randomUUID();
+    var sql = "select provision_once(?,?,?,?,?)";
+    UUID tenant = owner.queryForObject(
+      sql,
+      UUID.class,
+      key,
+      "new" + tag,
+      "Company",
+      "owner" + email,
+      "Owner"
+    );
+    assertEquals(
+      tenant,
+      owner.queryForObject(
+        sql,
+        UUID.class,
+        key,
+        "new" + tag,
+        "Company",
+        "owner" + email,
+        "Owner"
+      )
+    );
+    assertThrows(org.springframework.dao.DataAccessException.class, () ->
+      owner.queryForObject(
+        sql,
+        UUID.class,
+        key,
+        "new" + tag,
+        "Changed",
+        "owner" + email,
+        "Owner"
+      )
+    );
+    assertThrows(org.springframework.dao.DataAccessException.class, () ->
+      db.queryForObject(
+        sql,
+        UUID.class,
+        key,
+        "new" + tag,
+        "Company",
+        "owner" + email,
+        "Owner"
+      )
+    );
+    var first = login("activate");
+    String bearer = "Bearer " + first.token;
+    mvc
+      .perform(
+        post(api + "subscription/trial")
+          .with(csrf())
+          .header("Authorization", bearer)
+      )
+      .andExpect(status().isOk());
+    UUID invoice = UUID.randomUUID();
+    mvc
+      .perform(
+        post(api + "subscription/invoices")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(Map.of("tier", "Core", "id", invoice))
+          )
+      )
+      .andExpect(status().isOk());
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    String second = "Bearer " + other.token;
+    mvc
+      .perform(get(api + "subscription").header("Authorization", second))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.status").value("Unmanaged"))
+      .andExpect(jsonPath("$.invoices.length()").value(0));
+    mvc
+      .perform(
+        post(api + "subscription/invoices/" + invoice + "/void")
+          .with(csrf())
+          .header("Authorization", second)
+      )
+      .andExpect(status().isConflict());
+    owner.queryForObject("select set_company_access(?,false)", Object.class, b);
+    mvc
+      .perform(
+        post(api + "subscription/trial")
+          .with(csrf())
+          .header("Authorization", second)
+      )
+      .andExpect(status().isUnauthorized());
+    owner.queryForObject("select set_company_access(?,true)", Object.class, b);
+    mvc
+      .perform(get(api + "subscription").header("Authorization", second))
+      .andExpect(status().isUnauthorized());
+  }
 }

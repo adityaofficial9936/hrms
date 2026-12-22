@@ -21,7 +21,10 @@ public class ReportWorker {
   private final Organization org;
   private final boolean shared;
 
+  private final com.peoplecore.platform.Entitlements limits;
+
   ReportWorker(
+    com.peoplecore.platform.Entitlements limits,
     JdbcTemplate db,
     CompanyScope scope,
     org.springframework.transaction.PlatformTransactionManager manager,
@@ -29,6 +32,7 @@ public class ReportWorker {
     Organization org,
     Access access
   ) {
+    this.limits = limits;
     this.db = db;
     this.scope = scope;
     this.analytics = analytics;
@@ -67,6 +71,7 @@ public class ReportWorker {
             Long.class,
             today
           );
+          if (owners.isEmpty() || !limits.daily()) return;
           for (long owner : owners) {
             LocalDate day = today.minusDays(1);
             analytics.capture(

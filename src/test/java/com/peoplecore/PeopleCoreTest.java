@@ -3901,4 +3901,172 @@ class PeopleCoreTest {
       .getResponse();
     assertTrue(response.getContentAsString().contains("\"'=1+2\""));
   }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void subscriptionLifecycle() throws Exception {
+    String base = "subscription/";
+    assertEquals(403, flow("alice", base + "trial", Map.of()));
+    assertEquals(200, flow("admin", base + "trial", Map.of()));
+    assertEquals(409, flow("admin", base + "trial", Map.of()));
+    assertEquals(
+      200,
+      flow("admin", base + "features", Map.of("enabled", false, "revision", 1))
+    );
+    assertEquals(
+      409,
+      flow("admin", "analytics/schedule", Map.of("enabled", true))
+    );
+    db.update(
+      "update subscriptions set valid_until=?,grace_until=?",
+      LocalDate.now().minusDays(4),
+      LocalDate.now().plusDays(3)
+    );
+    assertTrue(portal("admin", "ADMIN", "subscription").contains("Grace"));
+    assertEquals(200, flow("admin", "analytics", reportPeriod()));
+    db.update(
+      "update subscriptions set valid_until=?,grace_until=?",
+      LocalDate.now().minusDays(12),
+      LocalDate.now().minusDays(5)
+    );
+    assertEquals(409, flow("admin", "analytics", reportPeriod()));
+    assertTrue(portal("alice", "EMPLOYEE", "workspace").contains("Alice"));
+    var hire = Map.of(
+      "name",
+      "Staff",
+      "email",
+      "staff15@example.test",
+      "password",
+      UUID.randomUUID().toString(),
+      "joined",
+      "2025-01-01",
+      "title",
+      "Staff",
+      "department",
+      "People",
+      "access_role",
+      "EMPLOYEE"
+    );
+    assertEquals(409, flow("admin", "employees", hire));
+    UUID first = UUID.randomUUID();
+    var quote = Map.of("tier", "Core", "id", first);
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("admin", base + "invoices", quote)
+    );
+    var firstAmount = db.queryForObject(
+      "select amount from billing_invoices where id=?",
+      BigDecimal.class,
+      first
+    );
+    portalUser("seatchange", "EMPLOYEE");
+    String path = base + "invoices/" + first;
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        path + "/payments",
+        Map.of(
+          "eventId",
+          UUID.randomUUID(),
+          "amount",
+          firstAmount,
+          "currency",
+          "USD"
+        )
+      )
+    );
+    assertEquals(200, flow("admin", path + "/void", Map.of()));
+    UUID second = UUID.randomUUID();
+    assertEquals(
+      200,
+      flow("admin", base + "invoices", Map.of("tier", "Core", "id", second))
+    );
+    String pay = base + "invoices/" + second + "/payments";
+    var event = Map.of(
+      "eventId",
+      UUID.randomUUID(),
+      "amount",
+      firstAmount.add(new BigDecimal("5.00")),
+      "currency",
+      "USD"
+    );
+    assertEquals(403, flow("alice", pay, event));
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        pay,
+        Map.of(
+          "eventId",
+          UUID.randomUUID(),
+          "amount",
+          firstAmount,
+          "currency",
+          "USD"
+        )
+      )
+    );
+    for (int i = 0; i < 2; i++) assertEquals(200, flow("admin", pay, event));
+    assertEquals(
+      1,
+      db.queryForObject("select count(*) from billing_events", Integer.class)
+    );
+    assertEquals(200, flow("admin", "employees", hire));
+    assertEquals(
+      409,
+      flow("admin", "analytics/schedule", Map.of("enabled", true))
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void restrictedSupport() throws Exception {
+    portalUser("agent15", "HR");
+    String path = "subscription/support";
+    for (String action : List.of("expired", "revoke", "resolve")) {
+      UUID id = UUID.randomUUID();
+      var grant = Map.of(
+        "id",
+        id,
+        "recipient",
+        person("alice"),
+        "subject",
+        "Capacity",
+        "purpose",
+        "Review seat totals",
+        "minutes",
+        15
+      );
+      assertEquals(403, flow("agent15", path, grant));
+      assertEquals(200, flow("admin", path, grant));
+      String base = path + "/" + id + "/";
+      assertEquals(403, flow("agent15", base + "usage", Map.of()));
+      assertEquals(200, flow("alice", base + "usage", Map.of()));
+      assertEquals(
+        1,
+        db.queryForObject(
+          "select count(*) from support_reads where request_id=?",
+          Integer.class,
+          id
+        )
+      );
+      if (action.equals("expired")) db.update(
+        "update support_requests set expires=current_timestamp where id=?",
+        id
+      );
+      else if (action.equals("revoke")) assertEquals(
+        200,
+        flow("admin", base + action, Map.of())
+      );
+      else assertEquals(
+        200,
+        flow("alice", base + action, Map.of("note", "Reviewed"))
+      );
+      assertEquals(403, flow("alice", base + "usage", Map.of()));
+      assertFalse(
+        portal("alice", "EMPLOYEE", "subscription").contains("Capacity")
+      );
+    }
+  }
 }

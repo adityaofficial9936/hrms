@@ -44,13 +44,17 @@ class ImportService {
   private final JdbcTemplate db;
   private final Validator validator;
 
+  private final com.peoplecore.platform.Entitlements limits;
+
   ImportService(
+    com.peoplecore.platform.Entitlements limits,
     Access access,
     Organization org,
     Employment employment,
     JdbcTemplate db,
     Validator validator
   ) {
+    this.limits = limits;
     this.access = access;
     this.org = org;
     this.employment = employment;
@@ -141,6 +145,7 @@ class ImportService {
           skipped++;
           continue;
         }
+        limits.employee();
         db.update(
           "insert into employees(name,email,department,title,joined,access_role,password_hash) values(?,?,?,?,?,'EMPLOYEE','!')",
           row.name,

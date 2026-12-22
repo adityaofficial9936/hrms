@@ -29,7 +29,10 @@ class Workspace {
   final Employment employment;
   final com.peoplecore.onboarding.Joining joining;
 
+  private final com.peoplecore.platform.Entitlements limits;
+
   Workspace(
+    com.peoplecore.platform.Entitlements limits,
     Access a,
     BCryptPasswordEncoder e,
     JdbcTemplate db,
@@ -37,6 +40,7 @@ class Workspace {
     Employment employment,
     com.peoplecore.onboarding.Joining joining
   ) {
+    this.limits = limits;
     this.joining = joining;
     this.org = org;
     this.employment = employment;
@@ -208,6 +212,7 @@ class Workspace {
   @PostMapping("/employees")
   @PreAuthorize("hasAnyRole('ADMIN','HR')")
   void create(@Valid @RequestBody Member m) {
+    access.id();
     if (m.application != null) {
       Access.require(
         m.access_role.equals("EMPLOYEE"),
@@ -224,6 +229,7 @@ class Workspace {
         )
       ) return;
     }
+    limits.employee();
     access.log("Added " + m.email);
     Access.require(
       m.access_role.equals("EMPLOYEE") || admin(),
