@@ -1499,4 +1499,109 @@ class SharedTest {
       status.setRollbackOnly();
     });
   }
+
+  @Test
+  void developmentIsolation() throws Exception {
+    var first = login("activate");
+    String bearer = "Bearer " + first.token;
+    Long emp = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from employees", Long.class);
+    });
+    String today = java.time.LocalDate.now().toString();
+    var cycle = Map.of(
+      "title",
+      "Quarterly",
+      "starts",
+      today,
+      "ends",
+      today,
+      "cadence",
+      "Quarterly",
+      "scale",
+      5
+    );
+    var course = Map.of(
+      "title",
+      "Welcome",
+      "category",
+      "Induction",
+      "skill",
+      "Writing",
+      "lesson",
+      "Read this",
+      "question",
+      "Ready?",
+      "solution",
+      "Yes"
+    );
+    for (var path : List.of("performance/cycles", "learning/courses"))
+      mvc
+        .perform(
+          post(api + path)
+            .with(csrf())
+            .header("Authorization", bearer)
+            .contentType("application/json")
+            .content(
+              mapper.writeValueAsBytes(
+                path.startsWith("performance") ? cycle : course
+              )
+            )
+        )
+        .andExpect(status().isOk());
+    var id = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from courses", UUID.class);
+    });
+    mvc
+      .perform(
+        post(api + "learning/courses/" + id + "/assign")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content(
+            mapper.writeValueAsBytes(
+              Map.of("learners", List.of(emp), "expense", 0, "due", today)
+            )
+          )
+      )
+      .andExpect(status().isOk());
+    var key = transaction.execute(status -> {
+      bind(a);
+      return db.queryForObject("select id from enrollments", UUID.class);
+    });
+    for (String action : List.of("start", "complete"))
+      mvc
+        .perform(
+          post(api + "learning/" + key + "/" + action)
+            .with(csrf())
+            .header("Authorization", bearer)
+            .contentType("application/json")
+            .content("{\"answer\":\"Yes\"}")
+        )
+        .andExpect(status().isOk());
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    bearer = "Bearer " + other.token;
+    mvc
+      .perform(get(api + "performance").header("Authorization", bearer))
+      .andExpect(jsonPath("$.cycles.length()").value(0));
+    mvc
+      .perform(get(api + "learning").header("Authorization", bearer))
+      .andExpect(jsonPath("$.courses.length()").value(0))
+      .andExpect(jsonPath("$.enrollments.length()").value(0));
+    mvc
+      .perform(
+        post(api + "learning/" + key + "/complete")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content("{\"answer\":\"Yes\"}")
+      )
+      .andExpect(status().isConflict());
+  }
 }

@@ -1,3 +1,5 @@
+import { Learning, Performance } from "./Development";
+import { GraduationCap } from "lucide-react";
 import { Payroll } from "./Payroll";
 import { LeavePanel, LeaveFields } from "./Leave";
 import { Attendance } from "./Attendance";
@@ -165,6 +167,7 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
     "name goal due feedback rating",
     "Management",
   ],
+  learning: ["Learning", GraduationCap, "", "Management"],
   reports: ["Reports", BarChart3, "", "Management"],
   audit: ["Audit log", ShieldCheck, "actor event created", "Management"],
 };
@@ -1942,6 +1945,13 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : page === "learning" ? (
+            <Learning
+              d={d}
+              api={api}
+              open={open}
+              key={String(d.company) + me.id}
+            />
           ) : page === "attendance" ? (
             <Attendance
               key={String(d.company) + me.id}
@@ -2059,6 +2069,9 @@ function App() {
                     Simulated payroll · INR · No statutory deductions calculated
                   </p>
                 ))}
+              {page === "reviews" && (
+                <Performance d={d} api={api} key={String(d.company) + me.id} />
+              )}
               {page === "leaves" && (
                 <LeavePanel
                   key={String(d.company) + me.id}

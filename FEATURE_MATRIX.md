@@ -356,50 +356,50 @@ P09 · Requires M04. Missing or unverified rule versions block live calculation.
 
 ## M14 · Performance management
 
-P10 · Requires M04, M25. Only assigned reviewers can submit before the cycle closes.
+P10 · Requires M04, M25. Only assigned reviewers can submit before the cycle closes. [Phase 10 implementation and limits](docs/DEVELOPMENT.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F14-01|Employee goal setting.|Planned|Saved changes affect only the intended scope and version|T14-01|
-|F14-02|OKR management.|Planned|Verify okr management against the approved business fixture and reject out-of-scope access|T14-02|
-|F14-03|KPI management.|Planned|Verify kpi management against the approved business fixture and reject out-of-scope access|T14-03|
-|F14-04|Individual and team goals.|Planned|Verify individual and team goals against the approved business fixture and reject out-of-scope access|T14-04|
-|F14-05|Monthly performance reviews.|Planned|Verify monthly performance reviews against the approved business fixture and reject out-of-scope access|T14-05|
-|F14-06|Quarterly reviews.|Planned|Verify quarterly reviews against the approved business fixture and reject out-of-scope access|T14-06|
-|F14-07|Annual appraisals.|Planned|Verify annual appraisals against the approved business fixture and reject out-of-scope access|T14-07|
-|F14-08|Self-assessment.|Planned|Verify self-assessment against the approved business fixture and reject out-of-scope access|T14-08|
-|F14-09|Manager assessment.|Planned|Verify manager assessment against the approved business fixture and reject out-of-scope access|T14-09|
-|F14-10|Peer feedback.|Planned|Verify peer feedback against the approved business fixture and reject out-of-scope access|T14-10|
-|F14-11|360-degree feedback.|Planned|Verify 360-degree feedback against the approved business fixture and reject out-of-scope access|T14-11|
-|F14-12|Configurable rating scales.|Planned|Verify configurable rating scales against the approved business fixture and reject out-of-scope access|T14-12|
-|F14-13|Weighted performance scores.|Planned|Verify weighted performance scores against the approved business fixture and reject out-of-scope access|T14-13|
-|F14-14|Performance improvement plans.|Planned|Verify performance improvement plans against the approved business fixture and reject out-of-scope access|T14-14|
-|F14-15|Review calibration.|Planned|Verify review calibration against the approved business fixture and reject out-of-scope access|T14-15|
-|F14-16|Promotion recommendations.|Planned|Verify promotion recommendations against the approved business fixture and reject out-of-scope access|T14-16|
-|F14-17|Appraisal approval workflows.|Planned|Only eligible actors advance the task once with a recorded decision|T14-17|
-|F14-18|Performance history.|Planned|Counts and visible fields match the authorized fixture across pages|T14-18|
+|F14-01|Employee goal setting.|Partial|Saved changes affect only the intended scope and version|T14-01|
+|F14-02|OKR management.|Partial|Verify okr management against the approved business fixture and reject out-of-scope access|T14-02|
+|F14-03|KPI management.|Partial|Verify kpi management against the approved business fixture and reject out-of-scope access|T14-03|
+|F14-04|Individual and team goals.|Partial|Verify individual and team goals against the approved business fixture and reject out-of-scope access|T14-04|
+|F14-05|Monthly performance reviews.|Partial|Verify monthly performance reviews against the approved business fixture and reject out-of-scope access|T14-05|
+|F14-06|Quarterly reviews.|Partial|Verify quarterly reviews against the approved business fixture and reject out-of-scope access|T14-06|
+|F14-07|Annual appraisals.|Partial|Verify annual appraisals against the approved business fixture and reject out-of-scope access|T14-07|
+|F14-08|Self-assessment.|Partial|Verify self-assessment against the approved business fixture and reject out-of-scope access|T14-08|
+|F14-09|Manager assessment.|Partial|Verify manager assessment against the approved business fixture and reject out-of-scope access|T14-09|
+|F14-10|Peer feedback.|Partial|Verify peer feedback against the approved business fixture and reject out-of-scope access|T14-10|
+|F14-11|360-degree feedback.|Partial|Verify 360-degree feedback against the approved business fixture and reject out-of-scope access|T14-11|
+|F14-12|Configurable rating scales.|Partial|Verify configurable rating scales against the approved business fixture and reject out-of-scope access|T14-12|
+|F14-13|Weighted performance scores.|Partial|Verify weighted performance scores against the approved business fixture and reject out-of-scope access|T14-13|
+|F14-14|Performance improvement plans.|Partial|Verify performance improvement plans against the approved business fixture and reject out-of-scope access|T14-14|
+|F14-15|Review calibration.|Partial|Verify review calibration against the approved business fixture and reject out-of-scope access|T14-15|
+|F14-16|Promotion recommendations.|Partial|Verify promotion recommendations against the approved business fixture and reject out-of-scope access|T14-16|
+|F14-17|Appraisal approval workflows.|Partial|Only eligible actors advance the task once with a recorded decision|T14-17|
+|F14-18|Performance history.|Partial|Counts and visible fields match the authorized fixture across pages|T14-18|
 |F14-19|Compensation review integration.|Planned|Provider fixture reconciles after timeout and replay|T14-19|
 
 ## M15 · Learning and development
 
-P10 · Requires M04. Record completion once per learner and course version.
+P10 · Requires M04. Record completion once per learner and course version. [Phase 10 implementation and limits](docs/DEVELOPMENT.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F15-01|Internal training courses.|Planned|Verify internal training courses against the approved business fixture and reject out-of-scope access|T15-01|
-|F15-02|Course categories.|Planned|Verify course categories against the approved business fixture and reject out-of-scope access|T15-02|
-|F15-03|Training material uploads.|Planned|Reject unapproved content and unauthorized retrieval|T15-03|
-|F15-04|Video and document lessons.|Planned|Verify video and document lessons against the approved business fixture and reject out-of-scope access|T15-04|
-|F15-05|Employee training assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T15-05|
-|F15-06|Mandatory compliance training.|Planned|Verify mandatory compliance training against the approved business fixture and reject out-of-scope access|T15-06|
-|F15-07|Training assessments.|Planned|Verify training assessments against the approved business fixture and reject out-of-scope access|T15-07|
-|F15-08|Course completion tracking.|Planned|Current state and event order match the seeded timeline|T15-08|
-|F15-09|Certificate generation.|Planned|Verify certificate generation against the approved business fixture and reject out-of-scope access|T15-09|
-|F15-10|Employee skill matrix.|Planned|Verify employee skill matrix against the approved business fixture and reject out-of-scope access|T15-10|
-|F15-11|Skill gap analysis.|Planned|Verify skill gap analysis against the approved business fixture and reject out-of-scope access|T15-11|
-|F15-12|Training feedback.|Planned|Verify training feedback against the approved business fixture and reject out-of-scope access|T15-12|
-|F15-13|Training calendar.|Planned|Verify training calendar against the approved business fixture and reject out-of-scope access|T15-13|
-|F15-14|Training expense tracking.|Planned|Current state and event order match the seeded timeline|T15-14|
+|F15-01|Internal training courses.|Partial|Verify internal training courses against the approved business fixture and reject out-of-scope access|T15-01|
+|F15-02|Course categories.|Partial|Verify course categories against the approved business fixture and reject out-of-scope access|T15-02|
+|F15-03|Training material uploads.|Partial|Reject unapproved content and unauthorized retrieval|T15-03|
+|F15-04|Video and document lessons.|Partial|Verify video and document lessons against the approved business fixture and reject out-of-scope access|T15-04|
+|F15-05|Employee training assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T15-05|
+|F15-06|Mandatory compliance training.|Partial|Verify mandatory compliance training against the approved business fixture and reject out-of-scope access|T15-06|
+|F15-07|Training assessments.|Partial|Verify training assessments against the approved business fixture and reject out-of-scope access|T15-07|
+|F15-08|Course completion tracking.|Partial|Current state and event order match the seeded timeline|T15-08|
+|F15-09|Certificate generation.|Partial|Verify certificate generation against the approved business fixture and reject out-of-scope access|T15-09|
+|F15-10|Employee skill matrix.|Partial|Verify employee skill matrix against the approved business fixture and reject out-of-scope access|T15-10|
+|F15-11|Skill gap analysis.|Partial|Verify skill gap analysis against the approved business fixture and reject out-of-scope access|T15-11|
+|F15-12|Training feedback.|Partial|Verify training feedback against the approved business fixture and reject out-of-scope access|T15-12|
+|F15-13|Training calendar.|Partial|Verify training calendar against the approved business fixture and reject out-of-scope access|T15-13|
+|F15-14|Training expense tracking.|Partial|Current state and event order match the seeded timeline|T15-14|
 
 ## M16 · Employee self-service portal
 

@@ -2325,4 +2325,379 @@ class PeopleCoreTest {
     assertEquals(200, flow("admin", path, Map.of("period", "2026-01")));
     assertEquals(409, flow("admin", path, Map.of("period", "2026-02")));
   }
+
+  private long person(String actor) {
+    return db.queryForObject(
+      "select id from employees where email=?",
+      Long.class,
+      actor + "@example.test"
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void assignedReviews() throws Exception {
+    for (String name : List.of("mentor", "colleague", "outsider"))
+      db.update(
+        "insert into employees(name,email,department,title,joined,access_role,password_hash) values(?,?,'People','Staff',current_date,'HR','!')",
+        name,
+        name + "@example.test"
+      );
+    String date = LocalDate.now().toString();
+    var cycle = Map.of(
+      "title",
+      "Growth",
+      "cadence",
+      "Quarterly",
+      "starts",
+      date,
+      "ends",
+      date,
+      "scale",
+      5,
+      "selfWeight",
+      20,
+      "peerWeight",
+      30
+    );
+    String base = "performance/cycles";
+    assertEquals(403, flow("alice", base, cycle));
+    assertEquals(200, flow("admin", base, cycle));
+    UUID id = db.queryForObject(
+      "select id from review_cycles where title='Growth'",
+      UUID.class
+    );
+    String assign = base + "/" + id + "/assign",
+      close = base + "/" + id + "/close";
+    assertEquals(
+      409,
+      flow(
+        "admin",
+        assign,
+        Map.of(
+          "employee",
+          person("alice"),
+          "lead",
+          person("mentor"),
+          "peer",
+          person("alice")
+        )
+      )
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        assign,
+        Map.of(
+          "employee",
+          person("alice"),
+          "lead",
+          person("mentor"),
+          "peer",
+          person("colleague")
+        )
+      )
+    );
+    UUID review = db.queryForObject(
+      "select id from appraisals where cycle_id=?",
+      UUID.class,
+      id
+    );
+    String path = "performance/" + review + "/";
+    var goal = Map.of("kind", "KPI", "objective", "Deployments", "target", 4);
+    assertEquals(200, flow("alice", path + "goals", goal));
+    UUID key = db.queryForObject(
+      "select id from review_goals where appraisal=?",
+      UUID.class,
+      review
+    );
+    assertEquals(
+      200,
+      flow("alice", path + "goals/" + key, Map.of("achieved", 3))
+    );
+    assertEquals(409, flow("admin", close, Map.of()));
+    assertEquals(
+      409,
+      flow(
+        "outsider",
+        path + "rate",
+        Map.of("rating", 5, "remarks", "Not assigned")
+      )
+    );
+    assertEquals(
+      409,
+      flow("alice", path + "rate", Map.of("rating", 6, "remarks", "Too high"))
+    );
+    for (var actor : List.of("alice", "mentor", "colleague")) {
+      var input = Map.of(
+        "rating",
+        actor.equals("alice") ? 3 : actor.equals("mentor") ? 4 : 5,
+        "remarks",
+        actor + " private review"
+      );
+      assertEquals(200, flow(actor, path + "rate", input));
+      assertEquals(409, flow(actor, path + "rate", input));
+    }
+    assertEquals(
+      409,
+      flow("alice", path + "goals/" + key, Map.of("achieved", 4))
+    );
+    mvc
+      .perform(
+        get(api + "performance").with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.ratings.length()").value(1))
+      .andExpect(jsonPath("$.cycles.length()").value(0))
+      .andExpect(
+        content().string(
+          org.hamcrest.Matchers.not(
+            org.hamcrest.Matchers.containsString("colleague private")
+          )
+        )
+      );
+    var result = Map.of(
+      "summary",
+      "Successful quarter",
+      "recommendation",
+      "Development"
+    );
+    assertEquals(409, flow("admin", path + "publish", result));
+    assertEquals(200, flow("admin", close, Map.of()));
+    assertEquals(409, flow("mentor", path + "publish", result));
+    assertEquals(
+      409,
+      flow("alice", path + "rate", Map.of("rating", 3, "remarks", "Late"))
+    );
+    assertEquals(200, flow("admin", path + "publish", result));
+    assertEquals(409, flow("admin", path + "publish", result));
+    mvc
+      .perform(
+        get(api + "performance").with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(jsonPath("$.results[0].result").value(4.1));
+    mvc
+      .perform(
+        get(api + "performance").with(user("admin@example.test").roles("ADMIN"))
+      )
+      .andExpect(jsonPath("$.ratings.length()").value(3));
+  }
+
+  @Test
+  void learningConcurrency() throws Exception {
+    var course = Map.of(
+      "id",
+      UUID.randomUUID().toString(),
+      "title",
+      "Foundations",
+      "skill",
+      "Quality",
+      "category",
+      "Engineering",
+      "lesson",
+      "Read the handbook",
+      "question",
+      "Which document?",
+      "solution",
+      "Handbook"
+    );
+    String base = "learning/courses";
+    assertEquals(403, flow("alice", base, course));
+    for (int i = 0; i < 2; i++) assertEquals(200, flow("admin", base, course));
+    var id = db.queryForObject(
+      "select id from courses where title='Foundations'",
+      UUID.class
+    );
+    var assign = Map.of(
+      "learners",
+      List.of(person("alice")),
+      "mandatory",
+      true,
+      "due",
+      LocalDate.now().plusDays(1).toString(),
+      "expense",
+      123
+    );
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("admin", base + "/" + id + "/assign", assign)
+    );
+    var enrollment = db.queryForObject(
+      "select id from enrollments where course_id=?",
+      UUID.class,
+      id
+    );
+    String path = "learning/" + enrollment + "/";
+    assertEquals(409, flow("admin", path + "start", Map.of()));
+    assertEquals(
+      409,
+      flow("alice", path + "complete", Map.of("answer", "Handbook"))
+    );
+    assertEquals(200, flow("alice", path + "start", Map.of()));
+    assertEquals(
+      200,
+      flow("alice", path + "complete", Map.of("answer", "Book"))
+    );
+    assertNull(
+      db.queryForObject(
+        "select certificate from enrollments where id=?",
+        UUID.class,
+        enrollment
+      )
+    );
+    try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+      var barrier = new CyclicBarrier(2);
+      Callable<String> task = () -> {
+        barrier.await();
+        return mvc
+          .perform(
+            post(api + path + "complete")
+              .with(user("alice@example.test").roles("EMPLOYEE"))
+              .with(csrf())
+              .contentType("application/json")
+              .content("{\"answer\":\"handbook\"}")
+          )
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.passed").value(true))
+          .andReturn()
+          .getResponse()
+          .getContentAsString();
+      };
+      var a = pool.submit(task);
+      var b = pool.submit(task);
+      assertEquals(a.get(), b.get());
+    }
+    assertEquals(
+      2,
+      db.queryForObject(
+        "select attempts from enrollments where id=?",
+        Integer.class,
+        enrollment
+      )
+    );
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from notices where event_key=?",
+        Integer.class,
+        "certificate:" + enrollment
+      )
+    );
+    var revised = new HashMap<>(course);
+    revised.put("lesson", "Read the updated handbook");
+    assertEquals(409, flow("admin", base, revised));
+    revised.put("id", UUID.randomUUID().toString());
+    assertEquals(200, flow("admin", base, revised));
+    assertEquals(
+      2,
+      db.queryForObject(
+        "select count(*) from courses where title='Foundations'",
+        Integer.class
+      )
+    );
+    mvc
+      .perform(
+        get(api + "learning").with(user("alice@example.test").roles("EMPLOYEE"))
+      )
+      .andExpect(jsonPath("$.courses.length()").value(1))
+      .andExpect(jsonPath("$.courses[0].solution").doesNotExist())
+      .andExpect(jsonPath("$.enrollments[0].expense").doesNotExist());
+    var feedback = Map.of("stars", 4, "feedback", "Useful");
+    assertEquals(200, flow("alice", path + "feedback", feedback));
+    assertEquals(409, flow("alice", path + "feedback", feedback));
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void cycleWindowAndVisibility() throws Exception {
+    long alice = person("alice"),
+      lead = person("admin");
+    db.update(
+      "insert into employees(name,email,department,title,joined,access_role,password_hash) values('Observer','observer@example.test','People','Staff',current_date,'EMPLOYEE','!')"
+    );
+    var tomorrow = LocalDate.now().plusDays(1);
+    var c = Map.of(
+      "title",
+      "Window",
+      "starts",
+      tomorrow.toString(),
+      "ends",
+      tomorrow.toString(),
+      "cadence",
+      "Monthly",
+      "scale",
+      5,
+      "selfWeight",
+      20
+    );
+    assertEquals(200, flow("admin", "performance/cycles", c));
+    var cycle = db.queryForObject(
+      "select id from review_cycles where title='Window'",
+      UUID.class
+    );
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "performance/cycles/" + cycle + "/assign",
+        Map.of("employee", alice, "lead", lead)
+      )
+    );
+    var file = db.queryForObject(
+      "select id from appraisals where cycle_id=?",
+      UUID.class,
+      cycle
+    );
+    var path = "performance/" + file + "/";
+    var goal = Map.of(
+      "objective",
+      "Service uptime",
+      "target",
+      99,
+      "kind",
+      "OKR"
+    );
+    assertEquals(409, flow("alice", path + "goals", goal));
+    mvc
+      .perform(
+        get(api + "performance").with(
+          user("observer@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(jsonPath("$.files.length()").value(0))
+      .andExpect(jsonPath("$.goals.length()").value(0));
+    db.update(
+      "update review_cycles set starts=current_date,ends=current_date where id=?",
+      cycle
+    );
+    assertEquals(200, flow("alice", path + "goals", goal));
+    var yesterday = LocalDate.now().minusDays(1);
+    db.update(
+      "update review_cycles set starts=?,ends=? where id=?",
+      yesterday,
+      yesterday,
+      cycle
+    );
+    assertEquals(
+      409,
+      flow("alice", path + "rate", Map.of("rating", 4, "remarks", "Expired"))
+    );
+    assertEquals(
+      200,
+      flow("admin", "performance/cycles/" + cycle + "/close", Map.of())
+    );
+    assertEquals(
+      0,
+      db.queryForObject(
+        "select count(*) from evaluations where appraisal=?",
+        Integer.class,
+        file
+      )
+    );
+  }
 }

@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 9 payroll simulation and evidence checks verified locally. Live payroll blocked. P10 requires separate approval.**
+**Phase 10 performance and learning verified locally. P11 requires separate approval. No production deployment.**
+
+## Phase 10 evidence
+
+[Performance and learning guide](docs/DEVELOPMENT.md) · [API](docs/API.md)
+
+- Added the development feature package, Development.tsx, browser workflow and CI step. V21 adds six tables for cycles, assignments, goals, feedback, versioned courses and enrollments. V22 adds forced row security, scoped references and restricted column grants. Shared startup checks 49 protected tables.
+- Clean H2 packaging and standalone PostgreSQL 19 each passed 36 active tests. All 17 restricted shared tests passed separately. Cases include reviewer visibility, rating bounds, expired cycles, independent publication, weighted scoring, cross-company denial, immutable course versions, publication retries, concurrent completion and single notification delivery.
+- TypeScript, formatting, two frontend tests and production bundle passed. Chrome verified the employee, manager and administrator appraisal journey, feedback privacy, mobile training, incorrect then successful answers, certificate display and learner feedback. Verified demo database and JAR backups before migrating to V21. Readiness, Performance, Learning, Payroll, desktop and mobile checks passed.
+- Docker unavailable. The 29 container cases and hosted CI remain unverified. No live scanner, video provider, third-party credential verification, production release or salary changes. Single peer, one-question assessment, manual cycle dates and skill coverage limitations are documented in the guide.
 
 ## Phase 9 evidence
 

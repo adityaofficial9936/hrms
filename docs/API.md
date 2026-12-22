@@ -170,3 +170,24 @@ The following routes are under /api/v1/payroll. They require HR or administrator
 |POST|/snapshots|Lock a simulation using the period, client UUID id and preview token|
 |GET|/snapshots/{id}|Read the stored simulation|
 |POST|/generate|Existing individual simulated INR payslip, separate from monthly previews|
+
+## Phase 10 performance and learning
+
+All routes below are under /api/v1 and require an active company session. Writes require CSRF. See [permissions, workflow and limitations](DEVELOPMENT.md).
+
+|Method|Suffix|Contract|
+|---|---|---|
+|GET|/performance|Scoped appraisals, goals, ratings, published results, coordinator cycles and local date|
+|POST|/performance/cycles|title, cadence, starts, ends, scale, selfWeight, peerWeight|
+|POST|/performance/cycles/{id}/assign|employee, lead and optional peer IDs|
+|POST|/performance/cycles/{id}/close|Close submissions permanently|
+|POST|/performance/{id}/goals|Appraisal objective, kind and target|
+|POST|/performance/{id}/goals/{goal}|Update achieved amount|
+|POST|/performance/{id}/rate|Assigned actor submits rating and remarks|
+|POST|/performance/{id}/publish|Independent coordinator submits summary, recommendation, optional calibrated score and due date|
+|GET|/learning|Scoped courses, enrollments, progress and available policy references for staff|
+|POST|/learning/courses|Optional retry UUID id, title, category, skill, lesson, optional video and material, question and solution|
+|POST|/learning/courses/{id}/assign|learners array, due, mandatory and expense|
+|POST|/learning/{id}/start|Begin own enrollment|
+|POST|/learning/{id}/complete|Send answer. Returns passed and certificate ID on success.|
+|POST|/learning/{id}/feedback|Send stars from 1 to 5 and feedback after completion|
