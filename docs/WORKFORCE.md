@@ -30,6 +30,6 @@ Only another authorized officer can append personnel records. HR can add records
 
 V5 adds employee fields, department parents, organization settings, reference items, employment history, change requests and personnel records. V6 adds company constraints, grants and forced row security in shared mode. See [API](API.md).
 
-Calendar settings, holidays and policies are stored for subsequent scheduling, leave and payroll work. Existing calculations retain their previous rules. Branding is limited to the display name. Contracts and confirmations are text records. Private file delivery, full banking data, XLSX, large-directory server filtering and full historical pagination remain open.
+Calendar settings and holidays inform [roster publication](TIME.md). Leave and payroll retain their previous rules. Branding is limited to the display name. Contracts and confirmations are text records. Private file delivery, full banking data, XLSX, large-directory server filtering and full historical pagination remain open.
 
 To repeat the browser test, start a fresh disposable demo on a separate port with its own empty database. From web run `WORKFORCE_TEST_URL=http://127.0.0.1:18085/ node workforce-check.mjs` with the matching port. It changes settings and creates test records. Never use a retained database.

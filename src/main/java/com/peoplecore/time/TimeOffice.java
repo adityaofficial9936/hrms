@@ -24,31 +24,6 @@ class TimeOffice {
     this.db = db;
   }
 
-  @PostMapping("/attendance/check-in")
-  void arrive() {
-    var now = LocalDateTime.now();
-    db.update(
-      "insert into attendance(employee,work_day,arrival) values(?,?,?)",
-      a.id(),
-      now.toLocalDate(),
-      now
-    );
-  }
-
-  @PostMapping("/attendance/check-out")
-  void depart() {
-    var now = LocalDateTime.now();
-    require(
-      db.update(
-        "update attendance set departure=? where employee=? and work_day=? and departure is null",
-        now,
-        a.id(),
-        now.toLocalDate()
-      ) == 1,
-      "No active shift"
-    );
-  }
-
   record Request(
     @NotNull @Pattern(regexp = "Casual|Sick|Earned") String kind,
     @NotNull LocalDate starts,

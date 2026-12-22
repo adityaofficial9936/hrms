@@ -55,7 +55,7 @@ class Demo {
           i >= new int[] { 115, 109, 120, 99, 112, 87, 78 }[d % 7] - d / 4
         ) continue;
         db.update(
-          "insert into attendance values(?,?,?,?)",
+          "insert into attendance(employee,work_day,arrival,departure) values(?,?,?,?)",
           i + 2,
           day,
           day.atTime(i % 9 == 0 ? 10 : 9, i % 55),

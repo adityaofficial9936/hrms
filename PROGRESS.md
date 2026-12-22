@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 6 documents and onboarding verified locally. Live storage, scanning, production and hosted CI remain unverified. P07 awaits instruction.**
+**Phase 7 core attendance and scheduling verified locally. Remaining capabilities are tracked in the register. P08 awaits approval.**
+
+## Phase 7 evidence
+
+[Attendance rules and outstanding scope](docs/TIME.md) · [API](docs/API.md)
+
+- Added Schedule, Timekeeping and TimeApi, the React Attendance page, Chrome workflow, Java tests and CI step. V15 preserves daily records and adds schedules, sessions, calendar entries, corrections and cutoff history. V16 adds shared isolation and reviewer permissions. Startup checks 36 tables.
+- Clean packaging and standalone PostgreSQL 19 passed 25 active tests each. Coverage includes concurrent punches, breaks, overlapping rosters, holiday exclusion, DST, independent approvals and cutoff enforcement. All 14 restricted shared tests passed on rerun including cross-company session visibility. The first shared browser launch failed before activation.
+- TypeScript, formatting, two component tests and production bundling passed. Chrome verified offline rejection, remote time, breaks, mobile layouts, calendar publication and CSV download on a disposable demo. The existing demo was backed up and migrated to V15. Readiness and attendance navigation passed.
+- No production deployment. Docker-only tests and hosted CI remain unverified. Network policy, devices, statutory or employer rules, privacy-sensitive features and external calendar providers remain unverified. No payroll effect. Further scheduling and correction limits are recorded in the guide.
 
 ## Phase 6 evidence
 

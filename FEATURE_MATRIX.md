@@ -202,29 +202,29 @@ P07 · Requires M09, M11. Concurrent punches open one session and preserve elaps
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F08-01|Web check-in and check-out.|Pilot|Verify web check-in and check-out against the approved business fixture and reject out-of-scope access|T08-01|
-|F08-02|Mobile-friendly attendance.|Pilot|Verify mobile-friendly attendance against the approved business fixture and reject out-of-scope access|T08-02|
-|F08-03|Office IP-based attendance.|Planned|Verify office ip-based attendance against the approved business fixture and reject out-of-scope access|T08-03|
-|F08-04|Configurable Wi-Fi or network validation.|Planned|Verify configurable wi-fi or network validation against the approved business fixture and reject out-of-scope access|T08-04|
+|F08-01|Web check-in and check-out.|Partial|Verify web check-in and check-out against the approved business fixture and reject out-of-scope access|T08-01|
+|F08-02|Mobile-friendly attendance.|Partial|Verify mobile-friendly attendance against the approved business fixture and reject out-of-scope access|T08-02|
+|F08-03|Office IP-based attendance.|Partial|Verify office ip-based attendance against the approved business fixture and reject out-of-scope access|T08-03|
+|F08-04|Configurable Wi-Fi or network validation.|Partial|Verify configurable wi-fi or network validation against the approved business fixture and reject out-of-scope access|T08-04|
 |F08-05|GPS-based attendance with appropriate employee notice.|Planned|Verify gps-based attendance with appropriate employee notice against the approved business fixture and reject out-of-scope access|T08-05|
 |F08-06|Geofencing.|Planned|Verify geofencing against the approved business fixture and reject out-of-scope access|T08-06|
 |F08-07|QR-based attendance.|Planned|Verify qr-based attendance against the approved business fixture and reject out-of-scope access|T08-07|
 |F08-08|Biometric device integration.|External|Provider fixture reconciles after timeout and replay|T08-08|
-|F08-09|Manual attendance entry.|Planned|Verify manual attendance entry against the approved business fixture and reject out-of-scope access|T08-09|
-|F08-10|Multiple daily attendance sessions.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T08-10|
-|F08-11|Break tracking.|Planned|Current state and event order match the seeded timeline|T08-11|
-|F08-12|Working hours calculation.|Pilot|Match approved boundary examples and reject invalid inputs|T08-12|
-|F08-13|Late arrival tracking.|Pilot|Current state and event order match the seeded timeline|T08-13|
-|F08-14|Early departure tracking.|Planned|Current state and event order match the seeded timeline|T08-14|
-|F08-15|Overtime calculation.|Planned|Match approved boundary examples and reject invalid inputs|T08-15|
-|F08-16|Half-day and full-day policies.|Planned|Saved changes affect only the intended scope and version|T08-16|
-|F08-17|Attendance regularization.|Planned|Verify attendance regularization against the approved business fixture and reject out-of-scope access|T08-17|
-|F08-18|Missed punch correction.|Planned|Verify missed punch correction against the approved business fixture and reject out-of-scope access|T08-18|
-|F08-19|Manager approval workflow.|Planned|Only eligible actors advance the task once with a recorded decision|T08-19|
-|F08-20|Remote work attendance.|Planned|Verify remote work attendance against the approved business fixture and reject out-of-scope access|T08-20|
-|F08-21|Overnight shift support.|Planned|Verify overnight shift support against the approved business fixture and reject out-of-scope access|T08-21|
-|F08-22|Attendance locking after payroll cutoff.|Planned|Verify attendance locking after payroll cutoff against the approved business fixture and reject out-of-scope access|T08-22|
-|F08-23|Attendance history and reports.|Planned|Counts and visible fields match the authorized fixture across pages|T08-23|
+|F08-09|Manual attendance entry.|Partial|Verify manual attendance entry against the approved business fixture and reject out-of-scope access|T08-09|
+|F08-10|Multiple daily attendance sessions.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T08-10|
+|F08-11|Break tracking.|Partial|Current state and event order match the seeded timeline|T08-11|
+|F08-12|Working hours calculation.|Partial|Match approved boundary examples and reject invalid inputs|T08-12|
+|F08-13|Late arrival tracking.|Partial|Current state and event order match the seeded timeline|T08-13|
+|F08-14|Early departure tracking.|Partial|Current state and event order match the seeded timeline|T08-14|
+|F08-15|Overtime calculation.|Partial|Match approved boundary examples and reject invalid inputs|T08-15|
+|F08-16|Half-day and full-day policies.|Partial|Saved changes affect only the intended scope and version|T08-16|
+|F08-17|Attendance regularization.|Partial|Verify attendance regularization against the approved business fixture and reject out-of-scope access|T08-17|
+|F08-18|Missed punch correction.|Partial|Verify missed punch correction against the approved business fixture and reject out-of-scope access|T08-18|
+|F08-19|Manager approval workflow.|Partial|Only eligible actors advance the task once with a recorded decision|T08-19|
+|F08-20|Remote work attendance.|Partial|Verify remote work attendance against the approved business fixture and reject out-of-scope access|T08-20|
+|F08-21|Overnight shift support.|Partial|Verify overnight shift support against the approved business fixture and reject out-of-scope access|T08-21|
+|F08-22|Attendance locking after payroll cutoff.|Partial|Verify attendance locking after payroll cutoff against the approved business fixture and reject out-of-scope access|T08-22|
+|F08-23|Attendance history and reports.|Partial|Counts and visible fields match the authorized fixture across pages|T08-23|
 
 ## M09 · Shift and roster management
 
@@ -232,21 +232,21 @@ P07 · Requires M04, M11. Reject overlapping shifts and preserve published revis
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F09-01|Fixed shifts.|Planned|Verify fixed shifts against the approved business fixture and reject out-of-scope access|T09-01|
+|F09-01|Fixed shifts.|Partial|Verify fixed shifts against the approved business fixture and reject out-of-scope access|T09-01|
 |F09-02|Rotational shifts.|Planned|Verify rotational shifts against the approved business fixture and reject out-of-scope access|T09-02|
-|F09-03|Flexible shifts.|Planned|Verify flexible shifts against the approved business fixture and reject out-of-scope access|T09-03|
-|F09-04|Night shifts.|Planned|Verify night shifts against the approved business fixture and reject out-of-scope access|T09-04|
+|F09-03|Flexible shifts.|Partial|Verify flexible shifts against the approved business fixture and reject out-of-scope access|T09-03|
+|F09-04|Night shifts.|Partial|Verify night shifts against the approved business fixture and reject out-of-scope access|T09-04|
 |F09-05|Split shifts.|Planned|Verify split shifts against the approved business fixture and reject out-of-scope access|T09-05|
-|F09-06|Weekly and monthly rosters.|Planned|Verify weekly and monthly rosters against the approved business fixture and reject out-of-scope access|T09-06|
-|F09-07|Employee shift assignment.|Planned|One valid request persists once and duplicate input cannot double-post|T09-07|
-|F09-08|Bulk shift allocation.|Planned|Invalid rows have indexed errors and retries create no duplicates|T09-08|
+|F09-06|Weekly and monthly rosters.|Partial|Verify weekly and monthly rosters against the approved business fixture and reject out-of-scope access|T09-06|
+|F09-07|Employee shift assignment.|Partial|One valid request persists once and duplicate input cannot double-post|T09-07|
+|F09-08|Bulk shift allocation.|Partial|Invalid rows have indexed errors and retries create no duplicates|T09-08|
 |F09-09|Shift swapping.|Planned|Verify shift swapping against the approved business fixture and reject out-of-scope access|T09-09|
-|F09-10|Shift change requests.|Planned|Verify shift change requests against the approved business fixture and reject out-of-scope access|T09-10|
-|F09-11|Manager approvals.|Planned|Only eligible actors advance the task once with a recorded decision|T09-11|
-|F09-12|Grace periods.|Planned|Verify grace periods against the approved business fixture and reject out-of-scope access|T09-12|
-|F09-13|Break policies.|Planned|Saved changes affect only the intended scope and version|T09-13|
-|F09-14|Weekly off configuration.|Planned|Saved changes affect only the intended scope and version|T09-14|
-|F09-15|Shift conflict detection.|Planned|Verify shift conflict detection against the approved business fixture and reject out-of-scope access|T09-15|
+|F09-10|Shift change requests.|Partial|Verify shift change requests against the approved business fixture and reject out-of-scope access|T09-10|
+|F09-11|Manager approvals.|Partial|Only eligible actors advance the task once with a recorded decision|T09-11|
+|F09-12|Grace periods.|Partial|Verify grace periods against the approved business fixture and reject out-of-scope access|T09-12|
+|F09-13|Break policies.|Partial|Saved changes affect only the intended scope and version|T09-13|
+|F09-14|Weekly off configuration.|Partial|Saved changes affect only the intended scope and version|T09-14|
+|F09-15|Shift conflict detection.|Partial|Verify shift conflict detection against the approved business fixture and reject out-of-scope access|T09-15|
 |F09-16|Shift reminders.|Planned|Only eligible recipients receive the intended event once|T09-16|
 |F09-17|Overtime rules.|Planned|Saved changes affect only the intended scope and version|T09-17|
 
@@ -288,16 +288,16 @@ P07 · Requires M03. Selected site and local date determine holiday applicabilit
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F11-01|National and regional holidays.|Planned|Verify national and regional holidays against the approved business fixture and reject out-of-scope access|T11-01|
-|F11-02|Branch-specific holiday calendars.|Planned|Verify branch-specific holiday calendars against the approved business fixture and reject out-of-scope access|T11-02|
-|F11-03|Optional and restricted holidays.|Planned|Verify optional and restricted holidays against the approved business fixture and reject out-of-scope access|T11-03|
-|F11-04|Recurring company events.|Planned|Verify recurring company events against the approved business fixture and reject out-of-scope access|T11-04|
+|F11-01|National and regional holidays.|Partial|Verify national and regional holidays against the approved business fixture and reject out-of-scope access|T11-01|
+|F11-02|Branch-specific holiday calendars.|Partial|Verify branch-specific holiday calendars against the approved business fixture and reject out-of-scope access|T11-02|
+|F11-03|Optional and restricted holidays.|Partial|Verify optional and restricted holidays against the approved business fixture and reject out-of-scope access|T11-03|
+|F11-04|Recurring company events.|Partial|Verify recurring company events against the approved business fixture and reject out-of-scope access|T11-04|
 |F11-05|Employee birthdays.|Planned|Verify employee birthdays against the approved business fixture and reject out-of-scope access|T11-05|
 |F11-06|Work anniversaries.|Planned|Verify work anniversaries against the approved business fixture and reject out-of-scope access|T11-06|
 |F11-07|Interview calendar.|Planned|Verify interview calendar against the approved business fixture and reject out-of-scope access|T11-07|
 |F11-08|Team availability calendar.|Planned|Verify team availability calendar against the approved business fixture and reject out-of-scope access|T11-08|
 |F11-09|Google Calendar and Outlook integration.|External|Provider fixture reconciles after timeout and replay|T11-09|
-|F11-10|Calendar export.|Planned|Counts and visible fields match the authorized fixture across pages|T11-10|
+|F11-10|Calendar export.|Partial|Counts and visible fields match the authorized fixture across pages|T11-10|
 
 ## M12 · Payroll management
 

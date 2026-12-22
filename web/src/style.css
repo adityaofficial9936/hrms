@@ -1442,3 +1442,52 @@ main.careersPage {
 .joining .flowStack {
   width: 100%;
 }
+.timeOffice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.timeOffice .tabs,
+.clockCard {
+  flex-wrap: wrap;
+}
+.clockCard,
+.clockCard h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.clockCard {
+  justify-content: space-between;
+  border-left: 4px solid var(--accent);
+}
+.clockCard p,
+.timeOffice p {
+  margin: 8px 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.timeOffice summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.timeOffice .timeFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 16px;
+}
+.timeOffice :is(label, select, input) {
+  min-width: 0;
+  max-width: 100%;
+}
+.timeOffice select[multiple] {
+  width: 100%;
+  height: 135px;
+}
+.timeOffice .flowStack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.timeOffice [role="status"] {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}

@@ -125,3 +125,17 @@ See [documents and onboarding](JOINING.md) for lifecycle and configuration. Auth
 |POST|/careers/portal|An onboarding applicant uses view or acknowledge with code and plan UUID|
 |POST|/careers/documents|Upload requested evidence using X-Application-Code and the shared company query parameter where applicable|
 |POST|/employees|Conversion with application now requires a matching job, completed tasks, acceptance, active buddy and any required approved evidence. A matching replay succeeds without changing credentials|
+
+## Phase 7 attendance
+
+Authenticated endpoints under /api/v1/attendance use the current membership. Writes require CSRF. See [time rules and limitations](TIME.md).
+
+|Method|Suffix|Contract|
+|---|---|---|
+|GET|?from=YYYY-MM-DD|35-day scoped report, events, sessions, active roster, pending and in-range requests, current punch and cutoff. Defaults to 14 days before today.|
+|POST|/check-in, /pause, /resume, /check-out|Own server-timed punch. Optional remote boolean at check-in.|
+|POST|/events|HR or admin sends title, day, office (empty for company), category and annual.|
+|POST|/roster|HR or admin sends employees array, from, through, start, end, grace, rest, flexible and includeOff. Returns covered assignment count.|
+|POST|/requests|Own category Manual, Checkout or Shift, day, local date-times start and end, reason. Checkout uses the stored start.|
+|POST|/requests/{id}/approve or /requests/{id}/reject|Independent authorized reviewer. Stale or out-of-scope requests fail.|
+|POST|/close|Admin only. Send through as inclusive ISO date.|

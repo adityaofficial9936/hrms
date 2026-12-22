@@ -1,3 +1,4 @@
+import { Attendance } from "./Attendance";
 import { Documents } from "./Documents";
 import { Joining } from "./Joining";
 import { FolderLock, UserPlus } from "lucide-react";
@@ -742,7 +743,7 @@ function App() {
   const interviews = (d.applications || [])
     .filter((c) => c.stage === "Interview")
     .sort((a, b) => a.interview.localeCompare(b.interview));
-  const mine = present.find((a) => a.employee === me.id);
+
   const byId = new Map(employees.map((r) => [r.id, r]));
   const canEdit = (r: Row) => hr && (admin || r.access_role === "EMPLOYEE");
   async function profile(r: Row) {
@@ -783,11 +784,15 @@ function App() {
     interviews,
     attendance: attendance.map((a) => ({
       ...a,
-      hours: a.departure
-        ? ((Date.parse(a.departure) - Date.parse(a.arrival)) / 3600000).toFixed(
-            2,
-          )
-        : null,
+      hours:
+        a.minutes_worked != null
+          ? (a.minutes_worked / 60).toFixed(2)
+          : a.departure
+            ? (
+                (Date.parse(a.departure) - Date.parse(a.arrival)) /
+                3600000
+              ).toFixed(2)
+            : null,
     })),
   };
   const links = Object.keys(pages).filter(
@@ -821,18 +826,6 @@ function App() {
       ],
       submit: "Submit request",
     },
-    ...(!mine?.departure
-      ? {
-          attendance: {
-            title: mine ? "Check out" : "Check in",
-            path: "attendance/check-" + (mine ? "out" : "in"),
-            body: (
-              <p>Record your time for {date(today)} in India Standard Time.</p>
-            ),
-            submit: "Confirm",
-          },
-        }
-      : {}),
     ...(admin
       ? {
           departments: {
@@ -1293,7 +1286,9 @@ function App() {
       .toISOString()
       .slice(0, 10);
     const records = attendance.filter((a) => a.work_day === day);
-    const late = records.filter((a) => time(a.arrival) > "09:30").length;
+    const late = records.filter((a) =>
+      a.late_min != null ? a.late_min > 0 : time(a.arrival) > "09:30",
+    ).length;
     return { day, late, on: records.length - late };
   });
   const colors = [
@@ -1898,6 +1893,13 @@ function App() {
         <article>
           {page === "home" ? (
             dashboard
+          ) : page === "attendance" ? (
+            <Attendance
+              key={String(d.company) + me.id}
+              d={d}
+              api={api}
+              refresh={refresh}
+            />
           ) : page === "documents" ? (
             <Documents key={String(d.company) + me.id} api={api} d={d} />
           ) : page === "joining" ? (
@@ -2003,16 +2005,6 @@ function App() {
               {page === "payroll" && (
                 <p>
                   Simulated payroll · INR · No statutory deductions calculated
-                </p>
-              )}
-              {page === "attendance" && (
-                <p>
-                  Last 35 days · India Standard Time · Late after 09:30 ·{" "}
-                  {mine
-                    ? mine.departure
-                      ? "Shift completed"
-                      : "Checked in"
-                    : "Not checked in"}
                 </p>
               )}
               {page === "leaves" && (

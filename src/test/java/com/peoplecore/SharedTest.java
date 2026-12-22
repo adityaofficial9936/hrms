@@ -1336,4 +1336,34 @@ class SharedTest {
         );
     });
   }
+
+  @Test
+  void timeIsolation() throws Exception {
+    String bearer = "Bearer " + login("activate").token;
+    mvc
+      .perform(
+        post(api + "attendance/check-in")
+          .with(csrf())
+          .header("Authorization", bearer)
+      )
+      .andExpect(status().isOk());
+    mvc
+      .perform(get(api + "attendance").header("Authorization", bearer))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.current.length()").value(1));
+    transaction.executeWithoutResult(status -> {
+      bind(b);
+      assertEquals(
+        0,
+        db.queryForObject("select count(*) from clock_sessions", Integer.class)
+      );
+    });
+    mvc
+      .perform(
+        post(api + "attendance/check-out")
+          .with(csrf())
+          .header("Authorization", bearer)
+      )
+      .andExpect(status().isOk());
+  }
 }

@@ -1590,4 +1590,160 @@ class PeopleCoreTest {
       )
     );
   }
+
+  @Test
+  void punchRace() throws Exception {
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      Callable<Integer> punch = () ->
+        flow("alice", "attendance/check-in", Map.of("remote", true));
+      var results = new ArrayList<Integer>();
+      for (var f : pool.invokeAll(List.of(punch, punch))) results.add(f.get());
+      Collections.sort(results);
+      assertEquals(List.of(200, 409), results);
+    }
+    assertEquals(200, flow("alice", "attendance/pause", Map.of()));
+    assertEquals(409, flow("alice", "attendance/check-out", Map.of()));
+    assertEquals(200, flow("alice", "attendance/resume", Map.of()));
+    assertEquals(200, flow("alice", "attendance/check-out", Map.of()));
+    assertEquals(200, flow("alice", "attendance/check-in", Map.of()));
+    assertEquals(200, flow("alice", "attendance/check-out", Map.of()));
+    mvc
+      .perform(
+        get(api + "attendance").with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.current.length()").value(0))
+      .andExpect(jsonPath("$.sessions[1]").exists());
+  }
+
+  @Test
+  void rosterAndCorrections() throws Exception {
+    var alice = db.queryForObject(
+      "select id from employees where email='alice@example.test'",
+      Long.class
+    );
+    var day = LocalDate.now()
+      .plusDays(62)
+      .with(java.time.temporal.TemporalAdjusters.next(DayOfWeek.MONDAY));
+    var roster = new HashMap<String, Object>(
+      Map.of(
+        "employees",
+        List.of(alice),
+        "from",
+        day.toString(),
+        "through",
+        day.toString(),
+        "start",
+        "22:00",
+        "end",
+        "06:00",
+        "rest",
+        30,
+        "includeOff",
+        true
+      )
+    );
+    assertEquals(403, flow("alice", "attendance/roster", roster));
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "attendance/events",
+        Map.of(
+          "category",
+          "Holiday",
+          "title",
+          "Closure",
+          "day",
+          day.toString(),
+          "office",
+          ""
+        )
+      )
+    );
+    roster.put("includeOff", false);
+    assertEquals(409, flow("admin", "attendance/roster", roster));
+    roster.put("includeOff", true);
+    for (int i = 0; i < 2; i++) assertEquals(
+      200,
+      flow("admin", "attendance/roster", roster)
+    );
+    roster.put("from", day.plusDays(1).toString());
+    roster.put("through", day.plusDays(1).toString());
+    roster.put("start", "05:00");
+    assertEquals(409, flow("admin", "attendance/roster", roster));
+    var shift = Map.of(
+      "category",
+      "Shift",
+      "reason",
+      "Training",
+      "day",
+      day.toString(),
+      "start",
+      day + "T21:00",
+      "end",
+      day.plusDays(1) + "T05:00"
+    );
+    assertEquals(200, flow("alice", "attendance/requests", shift));
+    var request =
+      "attendance/requests/" +
+      db.queryForObject(
+        "select id from time_changes where employee=? and work_day=?",
+        UUID.class,
+        alice,
+        day
+      ) +
+      "/approve";
+    assertEquals(409, flow("alice", request, Map.of()));
+    assertEquals(200, flow("admin", request, Map.of()));
+    assertEquals(
+      2,
+      db.queryForObject(
+        "select count(*) from roster where employee=? and work_day=?",
+        Integer.class,
+        alice,
+        day
+      )
+    );
+    var past = LocalDate.now().minusDays(10);
+    var manual = Map.of(
+      "category",
+      "Manual",
+      "reason",
+      "Offline",
+      "day",
+      past.toString(),
+      "start",
+      past + "T22:00",
+      "end",
+      past.plusDays(1) + "T06:00"
+    );
+    assertEquals(200, flow("alice", "attendance/requests", manual));
+    var close = Map.of("through", past.toString());
+    assertEquals(409, flow("admin", "attendance/close", close));
+    request =
+      "attendance/requests/" +
+      db.queryForObject(
+        "select id from time_changes where employee=? and work_day=?",
+        UUID.class,
+        alice,
+        past
+      ) +
+      "/approve";
+    assertEquals(200, flow("admin", request, Map.of()));
+    assertEquals(409, flow("admin", request, Map.of()));
+    assertEquals(
+      480,
+      db.queryForObject(
+        "select minutes_worked from attendance where employee=? and work_day=?",
+        Integer.class,
+        alice,
+        past
+      )
+    );
+    assertEquals(200, flow("admin", "attendance/close", close));
+    assertEquals(409, flow("alice", "attendance/requests", manual));
+  }
 }
