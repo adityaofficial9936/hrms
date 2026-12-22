@@ -230,3 +230,19 @@ All routes below use /api/v1, current membership and existing CSRF protection on
 |POST|/community/polls|UUID id, kind Survey or Poll and question|
 |POST|/community/polls/{id}/vote|choice Positive, Neutral or Negative|
 |POST|/community/polls/{id}/close|Author closes once. No body required.|
+
+## Phase 13 lifecycle
+
+Authenticated routes under /api/v1. Existing CSRF rules apply to writes. See [Lifecycle](LIFECYCLE.md) for date and access rules.
+
+|Method|Route|Contract|
+|---|---|---|
+|GET|/exits|Own requests or administrator checklist with clearance and equipment status|
+|POST|/exits|lastDay and reason|
+|POST|/exits/{id}|action Withdraw, Decline, Schedule with lastDay, Handover, Interview or VerifyHandover with note, Department, Finance with settlement and encashment, or Archive with rehire|
+|GET|/benefits|Plans, eligibility, own selections and staff-only aggregate counts|
+|POST|/benefits|title, eligibility, opens, closes, starts, ends, monthly|
+|POST|/benefits/{id}/enroll|dependents count from 0 to 99|
+|GET|/planning|Staffing forecasts, training skills and author-only nominations|
+|POST|/planning|department, title, horizon, seats, budget and critical|
+|POST|/planning/{id}/succession|candidate employee ID and readiness|

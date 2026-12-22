@@ -37,7 +37,7 @@ public class Access {
       return g.employee();
     }
     var ids = db.queryForList(
-      "select id from employees where active=true and email=? and access_role=?",
+      "select id from employees where active=true and email=? and access_role=? and not exists(select 1 from departures x where x.employee=employees.id and x.cutoff<=current_timestamp)",
       Long.class,
       email(),
       user.getAuthorities().iterator().next().getAuthority().substring(5)

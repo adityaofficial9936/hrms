@@ -41,7 +41,7 @@ public class PeopleCore {
     return email ->
       db
         .query(
-          "select * from employees where email=? and active=true",
+          "select * from employees where email=? and active=true and not exists(select 1 from departures x where x.employee=employees.id and x.cutoff<=current_timestamp)",
           (rs, i) ->
             User.withUsername(rs.getString("email"))
               .password(rs.getString("password_hash"))
@@ -148,6 +148,26 @@ public class PeopleCore {
             HttpServletResponse r,
             FilterChain c
           ) throws java.io.IOException, ServletException {
+            var auth =
+              org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (
+              auth != null &&
+              auth.isAuthenticated() &&
+              q.getRequestURI().startsWith("/api/") &&
+              Boolean.TRUE.equals(
+                db.queryForObject(
+                  "select exists(select 1 from employees e join departures x on x.employee=e.id where e.email=? and x.cutoff<=current_timestamp)",
+                  Boolean.class,
+                  auth.getName()
+                )
+              )
+            ) {
+              var session = q.getSession(false);
+              if (session != null) session.invalidate();
+              org.springframework.security.core.context.SecurityContextHolder.clearContext();
+              r.setStatus(403);
+              return;
+            }
             if (
               q.getMethod().equals("POST") &&
               (q.getServletPath().contains("/auth/login") ||

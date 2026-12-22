@@ -1,3 +1,5 @@
+import { Lifecycle } from "./Lifecycle";
+import { DoorOpen, HeartPulse, ChartNoAxesCombined } from "lucide-react";
 import { Portal } from "./Portal";
 import {
   PanelsTopLeft,
@@ -182,6 +184,9 @@ const pages: Record<string, [string, LucideIcon, string, string]> = {
   learning: ["Learning", GraduationCap, "", "Management"],
   expenses: ["Expenses", ReceiptText, "", "Operations"],
   projects: ["Project time", Timer, "", "Operations"],
+  benefits: ["Benefits", HeartPulse, "", "Operations"],
+  exits: ["Offboarding", DoorOpen, "", "Operations"],
+  planning: ["Workforce planning", ChartNoAxesCombined, "", "Operations"],
   assets: ["Assets", Monitor, "", "Operations"],
   reports: ["Reports", BarChart3, "", "Management"],
   audit: ["Audit log", ShieldCheck, "actor event created", "Management"],
@@ -841,6 +846,7 @@ function App() {
         ].includes(k) && !hiring
       ) &&
       !(k === "audit" && !admin) &&
+      !(k === "planning" && !hr) &&
       !(k === "team" && me.access_role !== "MANAGER"),
   );
   const teams = departments.map((t) => t.name);
@@ -1972,6 +1978,14 @@ function App() {
               api={api}
               go={go}
               profile={() => profile(byId.get(me.id)!)}
+            />
+          ) : ["benefits", "planning", "exits"].includes(page) ? (
+            <Lifecycle
+              key={String(d.company) + me.id + page}
+              base={page}
+              api={api}
+              d={d}
+              go={go}
             />
           ) : ["expenses", "projects", "assets"].includes(page) ? (
             <Operations

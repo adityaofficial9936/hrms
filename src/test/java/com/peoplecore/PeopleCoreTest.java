@@ -3478,4 +3478,205 @@ class PeopleCoreTest {
       db.update("update employees set active=false where id=?", person(agent));
     }
   }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void exitCutoff() throws Exception {
+    String day = LocalDate.now().plusDays(2).toString();
+    var request = Map.of("lastDay", day, "reason", "Moving");
+    assertEquals(200, flow("alice", "exits", request));
+    assertEquals(409, flow("alice", "exits", request));
+    UUID id = db.queryForObject(
+      "select id from departures where employee=?",
+      UUID.class,
+      person("alice")
+    );
+    String path = "exits/" + id;
+    var schedule = Map.of("action", "Schedule", "lastDay", day);
+    assertEquals(403, flow("alice", path, schedule));
+    assertEquals(200, flow("admin", path, schedule));
+    assertEquals(409, flow("admin", path, schedule));
+    assertEquals(409, flow("admin", path, Map.of("action", "Department")));
+    assertEquals(
+      200,
+      flow("alice", path, Map.of("action", "Handover", "note", "Finished"))
+    );
+    assertEquals(200, flow("admin", path, Map.of("action", "Department")));
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        path,
+        Map.of("action", "Finance", "settlement", 200, "encashment", 50)
+      )
+    );
+    var archive = Map.of("action", "Archive", "rehire", true);
+    assertEquals(409, flow("admin", path, archive));
+    db.update("update departures set cutoff=current_timestamp where id=?", id);
+    mvc
+      .perform(
+        get(api + "workspace").with(
+          user("alice@example.test").roles("EMPLOYEE")
+        )
+      )
+      .andExpect(status().isForbidden());
+    UUID asset = UUID.randomUUID();
+    db.update(
+      "insert into assets(id,tag,category,name,condition_note,state,holder) values(?,'CLEARANCE','Laptop','Device','New','Issued',?)",
+      asset,
+      person("alice")
+    );
+    assertEquals(409, flow("admin", path, archive));
+    assertEquals(
+      200,
+      flow(
+        "admin",
+        "assets/" + asset,
+        Map.of("revision", 1, "action", "Return", "condition", "Good")
+      )
+    );
+    assertEquals(200, flow("admin", path, archive));
+    assertEquals(409, flow("admin", path, archive));
+  }
+
+  private Map<String, Object> benefit(String name, String eligibility) {
+    var day = LocalDate.now();
+    return Map.of(
+      "title",
+      name,
+      "eligibility",
+      eligibility,
+      "opens",
+      day.minusDays(2).toString(),
+      "closes",
+      day.plusDays(2).toString(),
+      "starts",
+      day.plusDays(3).toString(),
+      "ends",
+      day.plusYears(1).toString(),
+      "monthly",
+      90
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void restrictedPlanning() throws Exception {
+    portalUser("planner", "HR");
+    var plan = benefit("Coverage", "Intern");
+    assertEquals(403, flow("alice", "benefits", plan));
+    assertEquals(200, flow("admin", "benefits", plan));
+    UUID id = db.queryForObject(
+      "select id from benefit_plans where title='Coverage'",
+      UUID.class
+    );
+    String path = "benefits/" + id + "/enroll";
+    assertEquals(409, flow("alice", path, Map.of("dependents", 1)));
+    db.update(
+      "update benefit_plans set eligibility='All',opens=closes where id=?",
+      id
+    );
+    assertEquals(409, flow("alice", path, Map.of("dependents", 1)));
+    assertEquals(
+      200,
+      flow(
+        "planner",
+        "planning",
+        Map.of(
+          "department",
+          "People",
+          "title",
+          "Designer",
+          "horizon",
+          LocalDate.now().plusYears(1).toString(),
+          "critical",
+          true,
+          "seats",
+          2,
+          "budget",
+          3000
+        )
+      )
+    );
+    UUID target = db.queryForObject(
+      "select id from staffing_targets where title='Designer'",
+      UUID.class
+    );
+    var body = Map.of(
+      "candidate",
+      person("planner"),
+      "readiness",
+      "Developing"
+    );
+    String nominate = "planning/" + target + "/succession";
+    assertEquals(403, flow("planner", nominate, body));
+    assertEquals(200, flow("admin", nominate, body));
+    assertTrue(portal("admin", "ADMIN", "planning").contains("Developing"));
+    assertFalse(portal("planner", "HR", "planning").contains("Developing"));
+    portalUser("coadmin", "ADMIN");
+    assertFalse(portal("coadmin", "ADMIN", "planning").contains("Developing"));
+    mvc
+      .perform(
+        get(api + "planning").with(user("alice@example.test").roles("EMPLOYEE"))
+      )
+      .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void enrollmentRace() throws Exception {
+    String name = UUID.randomUUID().toString();
+    assertEquals(200, flow("admin", "benefits", benefit(name, "All")));
+    UUID id = db.queryForObject(
+      "select id from benefit_plans where title=?",
+      UUID.class,
+      name
+    );
+    var gate = new CyclicBarrier(2);
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      Callable<Integer> enroll = () -> {
+        gate.await(10, TimeUnit.SECONDS);
+        return flow(
+          "alice",
+          "benefits/" + id + "/enroll",
+          Map.of("dependents", 2)
+        );
+      };
+      var a = pool.submit(enroll);
+      var b = pool.submit(enroll);
+      assertEquals(Set.of(200, 409), Set.of(a.get(), b.get()));
+    }
+    assertEquals(
+      1,
+      db.queryForObject(
+        "select count(*) from benefit_choices where plan_id=?",
+        Integer.class,
+        id
+      )
+    );
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void lateHandover() throws Exception {
+    String day = LocalDate.now().plusDays(1).toString();
+    assertEquals(
+      200,
+      flow("alice", "exits", Map.of("lastDay", day, "reason", "Moving"))
+    );
+    UUID id = db.queryForObject(
+      "select id from departures where employee=?",
+      UUID.class,
+      person("alice")
+    );
+    String path = "exits/" + id;
+    assertEquals(
+      200,
+      flow("admin", path, Map.of("action", "Schedule", "lastDay", day))
+    );
+    var note = Map.of("action", "VerifyHandover", "note", "Received");
+    assertEquals(409, flow("admin", path, note));
+    db.update("update departures set cutoff=current_timestamp where id=?", id);
+    assertEquals(200, flow("admin", path, note));
+    assertEquals(409, flow("admin", path, note));
+  }
 }

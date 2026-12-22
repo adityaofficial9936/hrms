@@ -1,6 +1,16 @@
 # PeopleCore delivery status · 22 December 2026
 
-**Phase 12 local evaluation. P13 needs separate approval. No production deployment.**
+**Phase 13 local evaluation. P14 requires separate approval. No production deployment.**
+
+## Phase 13 evidence
+
+[Offboarding, benefits and workforce planning](docs/LIFECYCLE.md) · [API](docs/API.md)
+
+- Added the lifecycle package, application and identity checks, React Lifecycle screens, navigation, browser test and CI workflow. V29 adds departures, plans, elections, position forecasts and succession records. Shared V30 adds scoped references, permissions and forced tenant isolation. Startup checks 69 tables.
+- Administrator scheduling sets the cutoff at company midnight following the last working day. Clearance is separate. Archival checks asset custody and reporting lines. Late administrator handover requires an expired cutoff. Succession nominations are private to their administrator author. Benefits store dependent counts only.
+- PostgreSQL 19 passed 49 standalone and 20 restricted shared tests. Cases include concurrent enrollment, ineligibility, closed windows, role and company boundaries, private nominations, cutoff before archive, asset holds and late handover. Chrome initially caught an employee ID comparison hiding handover fields. The comparison was corrected.
+- H2 clean verification passed 49 active tests. Formatting, TypeScript, two frontend tests and production bundle passed. Chrome passed enrollment, nomination, resignation, approval, handover, interview, clearance and mobile checks after the fix. Verified backup copies of the database and JAR before upgrading V27 to V29. Readiness, all three pages, Helpdesk, desktop, mobile, directory and offline checks passed.
+- Docker unavailable. The 42 container cases, hosted CI, independent security assessment, live payroll, statutory settlement, insurance providers, document signing and external account revocation remain unverified. No actual insurer enrollment, deductions or payouts. Letter drafts and budget forecasts require review. See the guide for coverage and archival limitations.
 
 ## Phase 12 evidence
 

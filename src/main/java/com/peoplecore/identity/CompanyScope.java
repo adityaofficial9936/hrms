@@ -85,7 +85,7 @@ public class CompanyScope {
     var row = rows.getFirst();
     bind(company);
     var roles = db.queryForList(
-      "select access_role from employees where id=? and email=? and active",
+      "select access_role from employees where id=? and email=? and active and not exists(select 1 from departures x where x.employee=employees.id and x.cutoff<=current_timestamp)",
       String.class,
       row.get("employee"),
       row.get("email")

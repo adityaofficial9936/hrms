@@ -1778,4 +1778,86 @@ class SharedTest {
       )
       .andExpect(status().isConflict());
   }
+
+  @Test
+  void lifecycleIsolation() throws Exception {
+    var first = login("activate");
+    var day = java.time.LocalDate.now();
+    var fixtures = Map.of(
+      "exits",
+      Map.of("reason", "Moving", "lastDay", day.plusDays(5).toString()),
+      "planning",
+      Map.of(
+        "title",
+        "Director",
+        "department",
+        "People",
+        "horizon",
+        day.plusYears(1).toString(),
+        "budget",
+        90,
+        "seats",
+        1
+      ),
+      "benefits",
+      Map.of(
+        "title",
+        "Health",
+        "eligibility",
+        "All",
+        "opens",
+        day.minusDays(2).toString(),
+        "closes",
+        day.plusDays(2).toString(),
+        "starts",
+        day.plusDays(3).toString(),
+        "ends",
+        day.plusYears(1).toString(),
+        "monthly",
+        5
+      )
+    );
+    for (var pair : fixtures.entrySet())
+      mvc
+        .perform(
+          post(api + pair.getKey())
+            .with(csrf())
+            .header("Authorization", "Bearer " + first.token)
+            .contentType("application/json")
+            .content(mapper.writeValueAsBytes(pair.getValue()))
+        )
+        .andExpect(status().isOk());
+    UUID id = transaction.execute(s -> {
+      bind(a);
+      return db.queryForObject("select id from benefit_plans", UUID.class);
+    });
+    var other = postToken(
+      "sessions/switch",
+      Map.of("company", b),
+      first.token,
+      null
+    );
+    String bearer = "Bearer " + other.token;
+    for (var pair : Map.of(
+      "planning",
+      "targets",
+      "exits",
+      "rows",
+      "benefits",
+      "plans"
+    ).entrySet())
+      mvc
+        .perform(get(api + pair.getKey()).header("Authorization", bearer))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$." + pair.getValue() + ".length()").value(0));
+    mvc
+      .perform(
+        post(api + "benefits/" + id + "/enroll")
+          .with(csrf())
+          .header("Authorization", bearer)
+          .contentType("application/json")
+          .content("{\"dependents\":0}")
+      )
+      .andExpect(status().isConflict());
+  }
 }

@@ -424,7 +424,7 @@ P12 · Requires M04, M10, M12. Changing the employee identifier never returns a 
 |F16-15|Performance goals.|Partial|Verify performance goals against the approved business fixture and reject out-of-scope access|T16-15|
 |F16-16|HR helpdesk.|Partial|Verify hr helpdesk against the approved business fixture and reject out-of-scope access|T16-16|
 |F16-17|Company directory.|Partial|Counts and visible fields match the authorized fixture across pages|T16-17|
-|F16-18|Resignation requests.|Planned|Verify resignation requests against the approved business fixture and reject out-of-scope access|T16-18|
+|F16-18|Resignation requests.|Partial|Verify resignation requests against the approved business fixture and reject out-of-scope access|T16-18|
 |F16-19|Employment document requests.|Partial|Verify employment document requests against the approved business fixture and reject out-of-scope access|T16-19|
 
 ## M17 · Manager self-service portal
@@ -574,26 +574,26 @@ P12 · Requires M04, M26. Published results respect audience and anonymity thres
 
 ## M24 · Offboarding and separation
 
-P13 · Requires M04, M12, M20, M25. Access stops at the authorized exit time even on worker retry.
+P13 · Requires M04, M12, M20, M25. Access stops at the authorized exit time even on worker retry. [Implementation and limits](docs/LIFECYCLE.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F24-01|Resignation submission.|Planned|One valid request persists once and duplicate input cannot double-post|T24-01|
-|F24-02|Resignation approval.|Planned|Only eligible actors advance the task once with a recorded decision|T24-02|
-|F24-03|Notice period calculation.|Planned|Match approved boundary examples and reject invalid inputs|T24-03|
-|F24-04|Notice period waiver.|Planned|Verify notice period waiver against the approved business fixture and reject out-of-scope access|T24-04|
-|F24-05|Exit interview.|Planned|Verify exit interview against the approved business fixture and reject out-of-scope access|T24-05|
-|F24-06|Knowledge transfer checklist.|Planned|Verify knowledge transfer checklist against the approved business fixture and reject out-of-scope access|T24-06|
-|F24-07|Asset return.|Planned|Verify asset return against the approved business fixture and reject out-of-scope access|T24-07|
-|F24-08|Department clearance.|Planned|Verify department clearance against the approved business fixture and reject out-of-scope access|T24-08|
-|F24-09|Finance clearance.|Planned|Verify finance clearance against the approved business fixture and reject out-of-scope access|T24-09|
-|F24-10|IT account deactivation.|Planned|Verify it account deactivation against the approved business fixture and reject out-of-scope access|T24-10|
-|F24-11|Full and final settlement.|Planned|Verify full and final settlement against the approved business fixture and reject out-of-scope access|T24-11|
-|F24-12|Leave encashment.|Planned|Verify leave encashment against the approved business fixture and reject out-of-scope access|T24-12|
-|F24-13|Experience letter generation.|Planned|Verify experience letter generation against the approved business fixture and reject out-of-scope access|T24-13|
-|F24-14|Relieving letter generation.|Planned|Verify relieving letter generation against the approved business fixture and reject out-of-scope access|T24-14|
-|F24-15|Employee data archiving.|Planned|Verify employee data archiving against the approved business fixture and reject out-of-scope access|T24-15|
-|F24-16|Rehire eligibility tracking.|Planned|Current state and event order match the seeded timeline|T24-16|
+|F24-01|Resignation submission.|Partial|One valid request persists once and duplicate input cannot double-post|T24-01|
+|F24-02|Resignation approval.|Partial|Only eligible actors advance the task once with a recorded decision|T24-02|
+|F24-03|Notice period calculation.|Partial|Match approved boundary examples and reject invalid inputs|T24-03|
+|F24-04|Notice period waiver.|Partial|Verify notice period waiver against the approved business fixture and reject out-of-scope access|T24-04|
+|F24-05|Exit interview.|Partial|Verify exit interview against the approved business fixture and reject out-of-scope access|T24-05|
+|F24-06|Knowledge transfer checklist.|Partial|Verify knowledge transfer checklist against the approved business fixture and reject out-of-scope access|T24-06|
+|F24-07|Asset return.|Partial|Verify asset return against the approved business fixture and reject out-of-scope access|T24-07|
+|F24-08|Department clearance.|Partial|Verify department clearance against the approved business fixture and reject out-of-scope access|T24-08|
+|F24-09|Finance clearance.|Partial|Verify finance clearance against the approved business fixture and reject out-of-scope access|T24-09|
+|F24-10|IT account deactivation.|Partial|Verify it account deactivation against the approved business fixture and reject out-of-scope access|T24-10|
+|F24-11|Full and final settlement.|Partial|Verify full and final settlement against the approved business fixture and reject out-of-scope access|T24-11|
+|F24-12|Leave encashment.|Partial|Verify leave encashment against the approved business fixture and reject out-of-scope access|T24-12|
+|F24-13|Experience letter generation.|Partial|Verify experience letter generation against the approved business fixture and reject out-of-scope access|T24-13|
+|F24-14|Relieving letter generation.|Partial|Verify relieving letter generation against the approved business fixture and reject out-of-scope access|T24-14|
+|F24-15|Employee data archiving.|Partial|Verify employee data archiving against the approved business fixture and reject out-of-scope access|T24-15|
+|F24-16|Rehire eligibility tracking.|Partial|Current state and event order match the seeded timeline|T24-16|
 
 ## M25 · Workflow and approval engine
 
@@ -670,37 +670,37 @@ P14 · Requires M04, M31. Export counts match scoped results for the same snapsh
 
 ## M28 · Benefits management
 
-P13 · Requires M04, M25. Enrollment respects coverage dates and eligibility.
+P13 · Requires M04, M25. Enrollment respects coverage dates and eligibility. [Implementation and limits](docs/LIFECYCLE.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F28-01|Health insurance enrollment.|Planned|One valid request persists once and duplicate input cannot double-post|T28-01|
-|F28-02|Employee dependent information.|Planned|Verify employee dependent information against the approved business fixture and reject out-of-scope access|T28-02|
-|F28-03|Benefit eligibility.|Planned|Verify benefit eligibility against the approved business fixture and reject out-of-scope access|T28-03|
+|F28-01|Health insurance enrollment.|Partial|One valid request persists once and duplicate input cannot double-post|T28-01|
+|F28-02|Employee dependent information.|Partial|Verify employee dependent information against the approved business fixture and reject out-of-scope access|T28-02|
+|F28-03|Benefit eligibility.|Partial|Verify benefit eligibility against the approved business fixture and reject out-of-scope access|T28-03|
 |F28-04|Insurance document management.|Planned|Verify insurance document management against the approved business fixture and reject out-of-scope access|T28-04|
-|F28-05|Employee benefit selection.|Planned|Verify employee benefit selection against the approved business fixture and reject out-of-scope access|T28-05|
-|F28-06|Flexible benefit plans.|Planned|Verify flexible benefit plans against the approved business fixture and reject out-of-scope access|T28-06|
+|F28-05|Employee benefit selection.|Partial|Verify employee benefit selection against the approved business fixture and reject out-of-scope access|T28-05|
+|F28-06|Flexible benefit plans.|Partial|Verify flexible benefit plans against the approved business fixture and reject out-of-scope access|T28-06|
 |F28-07|Benefit reimbursement.|Planned|Verify benefit reimbursement against the approved business fixture and reject out-of-scope access|T28-07|
-|F28-08|Enrollment periods.|Planned|One valid request persists once and duplicate input cannot double-post|T28-08|
+|F28-08|Enrollment periods.|Partial|One valid request persists once and duplicate input cannot double-post|T28-08|
 |F28-09|Benefit deduction integration.|Planned|Match approved boundary examples and reject invalid inputs|T28-09|
-|F28-10|Benefit reports.|Planned|Counts and visible fields match the authorized fixture across pages|T28-10|
+|F28-10|Benefit reports.|Partial|Counts and visible fields match the authorized fixture across pages|T28-10|
 
 ## M29 · Workforce planning and succession
 
-P13 · Requires M04, M14. Unpublished succession plans remain invisible to subjects.
+P13 · Requires M04, M14. Unpublished succession plans remain invisible to subjects. [Implementation and limits](docs/LIFECYCLE.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
-|F29-01|Headcount planning.|Planned|Verify headcount planning against the approved business fixture and reject out-of-scope access|T29-01|
-|F29-02|Department staffing budgets.|Planned|Verify department staffing budgets against the approved business fixture and reject out-of-scope access|T29-02|
-|F29-03|Position management.|Planned|Verify position management against the approved business fixture and reject out-of-scope access|T29-03|
-|F29-04|Vacancy tracking.|Planned|Current state and event order match the seeded timeline|T29-04|
-|F29-05|Future hiring forecasts.|Planned|Verify future hiring forecasts against the approved business fixture and reject out-of-scope access|T29-05|
-|F29-06|Employee skill inventories.|Planned|Verify employee skill inventories against the approved business fixture and reject out-of-scope access|T29-06|
-|F29-07|Succession planning.|Planned|Verify succession planning against the approved business fixture and reject out-of-scope access|T29-07|
-|F29-08|Critical position identification.|Planned|Verify critical position identification against the approved business fixture and reject out-of-scope access|T29-08|
-|F29-09|Internal mobility.|Planned|Verify internal mobility against the approved business fixture and reject out-of-scope access|T29-09|
-|F29-10|Workforce planning reports.|Planned|Counts and visible fields match the authorized fixture across pages|T29-10|
+|F29-01|Headcount planning.|Partial|Verify headcount planning against the approved business fixture and reject out-of-scope access|T29-01|
+|F29-02|Department staffing budgets.|Partial|Verify department staffing budgets against the approved business fixture and reject out-of-scope access|T29-02|
+|F29-03|Position management.|Partial|Verify position management against the approved business fixture and reject out-of-scope access|T29-03|
+|F29-04|Vacancy tracking.|Partial|Current state and event order match the seeded timeline|T29-04|
+|F29-05|Future hiring forecasts.|Partial|Verify future hiring forecasts against the approved business fixture and reject out-of-scope access|T29-05|
+|F29-06|Employee skill inventories.|Partial|Verify employee skill inventories against the approved business fixture and reject out-of-scope access|T29-06|
+|F29-07|Succession planning.|Partial|Verify succession planning against the approved business fixture and reject out-of-scope access|T29-07|
+|F29-08|Critical position identification.|Partial|Verify critical position identification against the approved business fixture and reject out-of-scope access|T29-08|
+|F29-09|Internal mobility.|Partial|Verify internal mobility against the approved business fixture and reject out-of-scope access|T29-09|
+|F29-10|Workforce planning reports.|Partial|Counts and visible fields match the authorized fixture across pages|T29-10|
 
 ## M30 · Integrations and developer platform
 
