@@ -6,6 +6,10 @@ Phase 1 adds the foundation, including a navy interface, light and dark themes, 
 
 Default mode is a single-company HR and recruiting pilot. Use synthetic data until the production checks below are complete.
 
+## Local integration configuration
+
+See the [environment template](.env.example) and [PostgreSQL and Redis setup](docs/DEPLOYMENT.md). Generate a private file once with `node ops/env.mjs init`. The demo runs independently.
+
 ## Try the application
 
 Run `./run-demo.sh` and visit [the dashboard](http://127.0.0.1:8080/) or [public openings](http://127.0.0.1:8080/#careers). The demo signs in automatically in a fresh browser session using `admin@example.test` and `PeopleCore-demo`. Click the account at the bottom of the sidebar to change a password or sign out. The sample employee accounts are locked. Create a new employee with a separate password to try another role.

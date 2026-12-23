@@ -2,6 +2,12 @@
 
 **Phase 18 local release rehearsal recorded. Production release remains blocked.**
 
+## Integration configuration follow-up
+
+- Expanded .env.example, generated a Git-ignored owner-only local .env and added ops/env.mjs, ops/env.test.mjs, CI coverage and setup documentation. PostgreSQL and Redis remain the development dependencies. Demo H2 stays independent.
+- Four Node tests passed. Verified existing file preservation, permissions and Git exclusion. A disposable native PostgreSQL and Redis development boot returned readiness UP using the generated passwords. Stopped the test services. No new migration, API, permission or frontend page.
+- Docker Compose unavailable locally. SMTP, private S3, live ClamAV and signed receiver credentials remain unconfigured. Cloudinary entries are reserved only. No external uploads, payments or AI. Production secret management and live provider approval remain open.
+
 ## Phase 18 evidence
 
 [Candidate digest, rollout plan and Q01–Q16 register](docs/RELEASE.md)

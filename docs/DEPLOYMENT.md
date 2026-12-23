@@ -22,17 +22,33 @@ For regression, stop rollout and pause consumers, route to the last compatible d
 
 ## P01 local development
 
-Docker Compose provisions the development dependencies only. The JVM runs on the host. Copy .env.example to .env and fill its four blank entries with a synthetic bootstrap email and separate generated passwords, using shell-safe quoting. Never commit .env. PostgreSQL keeps its initial credentials in the persistent volume. Changing the file alone does not rotate them.
+Use PostgreSQL for employee relationships, transactions, Flyway schema updates and shared tenant policies. MongoDB is not required. Compose provisions PostgreSQL and Redis. The application runs on the host with Java 21. The demo launcher remains isolated on H2.
 
-After the frontend build, in a trusted local shell with Docker Compose and Java 21 installed, run the following commands from the root.
+Run `node ops/env.mjs init` once on a new checkout with Node 22.16. It creates a private root .env from [.env.example](../.env.example) and refuses to overwrite existing settings. Keep the local file out of Git, web and image builds. The generator creates independent credentials for development. Store production secrets in a managed secret store and inject only the active profile's values at runtime. Never reuse these local values for another environment.
+
+After building the frontend and Java package, run from the repository root with Docker Compose available.
 
 ```sh
-set -a
-. ./.env
-set +a
+node ops/env.mjs check
 docker compose up -d --wait
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+node ops/env.mjs dev
 ```
+
+The dev launcher parses the file without executing shell code. It forwards only development settings from the file. Existing process variables take precedence. The check validates the file only. Do not source the entire file into a shell. Use simple literal values and quote values containing special characters. The generated admin password applies only to an empty development database. Remove both admin fields after bootstrap. Changing a file does not rotate an existing database or administrator password.
+
+### Integration settings
+
+|Service|Configuration and scope|
+|---|---|
+|PostgreSQL|Dev uses loopback, PG_PORT and DATABASE_PASSWORD with the peoplecore user and database. Other profiles need DATABASE_URL. Shared fixes the runtime user to peoplecore_app and requires a separate migration owner.|
+|Redis|Dev uses REDIS_PORT and REDIS_PASSWORD. Staging and prod use REDIS_HOST, REDIS_PASSWORD and optionally SPRING_DATA_REDIS_PORT.|
+|SMTP and identity|[Shared profile](SHARED.md) requires SMTP settings, JWT_SECRET, MFA_KEY and MFA_SALT. Keep the keys stable. Optional notification mail stays off.|
+|Private storage|[S3-compatible storage](JOINING.md) uses PEOPLECORE_STORAGE_BUCKET, PEOPLECORE_STORAGE_REGION and optionally an HTTPS endpoint. Standard AWS SDK credentials apply. Turning on storage does not migrate existing documents.|
+|ClamAV|PEOPLECORE_CLAMD_PORT selects the loopback scanner. Zero keeps unscanned documents quarantined.|
+|Signed tests|[Loopback receiver](INTEGRATIONS.md) requires both PEOPLECORE_PROBE_PORT and PEOPLECORE_PROBE_SECRET. Leave disabled unless explicitly testing.|
+|Cloudinary|Reserved placeholders only. No Cloudinary client, upload path or external data sharing has been enabled. Do not enter credentials until a specific media scope is approved.|
+
+For shared, staging and prod, inject the listed variables through the runtime environment. Spring does not automatically load this local file. No external AI, payment, calendar or messaging connector is required to start development.
 
 Use http://127.0.0.1:8080 and sign in with the bootstrap account. Stop Java before docker compose down. The development ports default to 5433 and 6380 on loopback. Keep the demo and dev processes on separate ports if running both.
 

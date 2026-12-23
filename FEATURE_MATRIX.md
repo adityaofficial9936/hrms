@@ -729,6 +729,8 @@ P16 · Requires M02, M26, M31. Duplicate delivery produces one external effect o
 
 ## M31 · Security, privacy and audit management
 
+F31-07 covers [local secret generation and configuration](docs/DEPLOYMENT.md). Managed rotation and production secret storage remain outstanding.
+
 P02 · Requires foundation. Denied access is traceable without storing sensitive payloads. [Phase 17 evidence and open gates](docs/QUALITY.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
@@ -739,7 +741,7 @@ P02 · Requires foundation. Denied access is traceable without storing sensitive
 |F31-04|Encryption at rest.|Planned|Verify encryption at rest against the approved business fixture and reject out-of-scope access|T31-04|
 |F31-05|Sensitive field encryption where required.|Partial|Verify sensitive field encryption where required against the approved business fixture and reject out-of-scope access|T31-05|
 |F31-06|Password hashing.|Pilot|Valid grant succeeds and invalid or revoked credentials fail|T31-06|
-|F31-07|Secure secret management.|Planned|Verify secure secret management against the approved business fixture and reject out-of-scope access|T31-07|
+|F31-07|Secure secret management.|Partial|Verify secure secret management against the approved business fixture and reject out-of-scope access|T31-07|
 |F31-08|API rate limiting.|Partial|Verify api rate limiting against the approved business fixture and reject out-of-scope access|T31-08|
 |F31-09|Security event logging.|Partial|Verify security event logging against the approved business fixture and reject out-of-scope access|T31-09|
 |F31-10|Append-only audit records.|Local pass|Verify append-only audit records against the approved business fixture and reject out-of-scope access|T31-10|
