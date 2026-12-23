@@ -46,3 +46,11 @@ The suite uses a one-connection runtime pool and Chrome. It covers dual membersh
 ## Release limits
 
 Use only for evaluation. Live SMTP, provider security, hosted CI, independent security review and production rollout remain unverified. IP limiting and CSRF sessions are local to one JVM. No cross-instance guarantee is claimed. SMTP is synchronous. Messages, account recovery and enrollment need abuse and delivery review. No automated invitation delivery, custom roles, delegated grants, SSO, tenant-specific password policy, key rotation or audited platform support workflow yet. Fixed role permissions are shared policy defaults. The legacy workspace snapshot and client exports remain subject to separate scalability and privacy review.
+
+## V37 · Shared runtime update permissions
+
+This shared-only migration replaces UPDATE on 26 entire tables with column grants for the current application writes. It preserves SELECT, INSERT, DELETE and existing column grants on other tables. New columns do not automatically become writable. Include a reviewed grant when adding a new write path.
+
+The runtime login cannot update tenant_id, employees.access_role or employees.password_hash. Shared password changes, recovery and MFA use accounts. Role assignment during employee creation still requires application authorization. The migration does not constrain INSERT values or replace tenant and authorization checks. Any remaining effective UPDATE privilege on a protected column aborts the transaction. Inspect inherited grants and ownership before retrying a failed migration.
+
+The shared profile runs Flyway on startup. Do not start a V37 build against a remote shared database without separate migration approval. Review the target branch and role credentials first. The V36 development inventory and prior demo release are historical evidence only.

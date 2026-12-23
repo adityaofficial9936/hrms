@@ -2,6 +2,13 @@
 
 **Phase 18 local release rehearsal recorded. Production release remains blocked.**
 
+## Shared V37 · local verification only
+
+- Replaced 26 table-wide UPDATE grants with explicit write columns for peoplecore_app. Local UPDATE entries fell from 348 to 185. Shared account recovery retains accounts.password_hash. No API, frontend or standalone schema change.
+- Native PostgreSQL 19 passed 24 shared tests, including Chrome, concurrent onboarding, MFA, recovery, tenant isolation and SQLSTATE 42501 denials. Standalone PostgreSQL passed 56 active tests, with 24 shared cases run separately and 48 container cases skipped. Java formatting passed.
+- Local V36 upgrade retained the synthetic company. An extra tenant_id grant caused the intended migration failure and transactional rollback. After removing that test grant, V37 applied once, validated and was a no-op on rerun. Flyway 11.7.2 warns that PostgreSQL 19 exceeds its tested range.
+- No remote migration or deployment. Neon development remains at V36. Review V37 separately before any shared startup or migration. The previous release archive does not include V37.
+
 ## Integration configuration follow-up
 
 - Expanded .env.example, generated a Git-ignored owner-only local .env and added ops/env.mjs, ops/env.test.mjs, CI coverage and setup documentation. PostgreSQL and Redis remain the development dependencies. Demo H2 stays independent.

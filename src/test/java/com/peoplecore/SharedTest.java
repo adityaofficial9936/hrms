@@ -174,6 +174,68 @@ class SharedTest {
   }
 
   @Test
+  void restrictedColumnUpdates() {
+    assertEquals(
+      0,
+      db.queryForObject(
+        """
+        select count(*) from pg_class
+        where relnamespace='public'::regnamespace and relkind in ('r','p')
+          and has_table_privilege(current_user,oid,'UPDATE')
+        """,
+        Integer.class
+      )
+    );
+    assertEquals(
+      0,
+      db.queryForObject(
+        """
+        select count(*) from information_schema.columns
+        where table_schema='public' and column_name='tenant_id'
+          and has_column_privilege(current_user,format('public.%I',table_name),column_name,'UPDATE')
+        """,
+        Integer.class
+      )
+    );
+    for (String sql : List.of(
+      "update employees set access_role='ADMIN'",
+      "update employees set password_hash='!'",
+      "update employees set tenant_id=tenant_id",
+      "update memberships set tenant_id=tenant_id where false",
+      "update login_sessions set tenant_id=tenant_id where false",
+      "update accounts set email=email where false"
+    )) {
+      var error = assertThrows(
+        org.springframework.dao.DataAccessException.class,
+        () ->
+          transaction.executeWithoutResult(status -> {
+            bind(a);
+            db.update(sql);
+            status.setRollbackOnly();
+          })
+      );
+      var cause = assertInstanceOf(
+        java.sql.SQLException.class,
+        error.getMostSpecificCause()
+      );
+      assertEquals("42501", cause.getSQLState(), sql);
+    }
+    transaction.executeWithoutResult(status -> {
+      bind(a);
+      assertEquals(1, db.update("update employees set title='Coordinator'"));
+      bind(b);
+      assertEquals(
+        0,
+        db.queryForObject(
+          "select count(*) from employees where title='Coordinator'",
+          Integer.class
+        )
+      );
+      status.setRollbackOnly();
+    });
+  }
+
+  @Test
   void scopeAndRelationships() {
     assertEquals(
       "peoplecore_app",
@@ -343,9 +405,25 @@ class SharedTest {
   int port;
 
   void employeeRole() {
-    transaction.executeWithoutResult(status -> {
-      bind(b);
-      db.update("update employees set access_role='EMPLOYEE'");
+    // Only a privileged fixture may assign roles. Scope it even when the
+    // test database owner bypasses row-level security.
+    var manager =
+      new org.springframework.jdbc.datasource.DataSourceTransactionManager(
+        Objects.requireNonNull(owner.getDataSource())
+      );
+    new TransactionTemplate(manager).executeWithoutResult(status -> {
+      owner.queryForObject(
+        "select set_config('peoplecore.tenant',?,true)",
+        String.class,
+        b.toString()
+      );
+      assertEquals(
+        1,
+        owner.update(
+          "update employees set access_role='EMPLOYEE' where tenant_id=?",
+          b
+        )
+      );
     });
   }
 
