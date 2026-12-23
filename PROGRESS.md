@@ -1,6 +1,15 @@
 # PeopleCore delivery status · 23 December 2026
 
-**Phase 17 local verification recorded. Release blocked pending independent review and outstanding tests. P18 requires separate approval.**
+**Phase 18 local release rehearsal recorded. Production release remains blocked.**
+
+## Phase 18 evidence
+
+[Candidate digest, rollout plan and Q01–Q16 register](docs/RELEASE.md)
+
+- Packaged the tested ac2a0be binary with operational guidance and evidence in target/peoplecore-local-ac2a0be.zip. No schema, business API, permission or user interface change. No external deployment.
+- Added ops/rehearse.py, ops/monitor.py, ops/test_rehearse.py, web/restore-check.mjs and CI checks. Four control tests passed, including competing restores, digest mismatch and probe failures. Browser script formatting passed.
+- Two fresh H2 drills verified the same synthetic marker before and after candidate startup and after restoring the prior JAR and matched database. Both detected the stopped application. Recovery measured 10.25 and 9.07 seconds. All three live demo samples passed liveness and readiness with request IDs.
+- Phase 17 results apply to the unchanged JAR. No new full Java suite run in P18. Independent reviews, coverage, production-scale load, PostgreSQL recovery, hosted CI, image and dependency scans, on-call delivery and provider verification remain open. The next work is resolving these gates before any separately approved staging rollout.
 
 ## Phase 17 evidence
 

@@ -1,5 +1,7 @@
 # Deployment design
 
+[Local candidate, monitoring and rollout gates](RELEASE.md)
+
 > Phase 2 adds an opt-in [shared profile](SHARED.md). Its runbook distinguishes the implemented boundaries from the pilot and target design below.
 
 The pilot has a multi-stage Dockerfile and a CI definition. Follow the root README for isolated execution. No staging or production environment has been verified.

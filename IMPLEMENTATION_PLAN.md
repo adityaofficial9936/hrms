@@ -1,6 +1,6 @@
 # Delivery plan
 
-P00 through P17 have been authorized. P17 verification is partial. P18 requires a separate instruction. Shared traffic remains blocked pending release evidence. Each row is a separate execution prompt. Read AGENTS.md, inspect the baseline and select matrix IDs for the requested phase. Start from the previous verified milestone. Document changes to data, APIs, permissions and screens. Add negative, concurrent and tenant tests alongside each feature. Run the build, record evidence, reconcile scope, review and commit locally. Report blockers before moving on. A missing provider keeps the affected capability unverified.
+P00 through P18 have been authorized for local evaluation. P17 and P18 release gates remain open. No production promotion is authorized. Shared traffic remains blocked pending release evidence. Each row is a separate execution prompt. Read AGENTS.md, inspect the baseline and select matrix IDs for the requested phase. Start from the previous verified milestone. Document changes to data, APIs, permissions and screens. Add negative, concurrent and tenant tests alongside each feature. Run the build, record evidence, reconcile scope, review and commit locally. Report blockers before moving on. A missing provider keeps the affected capability unverified.
 
 |Phase|Instruction and scope|Exit evidence|
 |---|---|---|

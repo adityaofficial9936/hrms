@@ -18,11 +18,14 @@ jobs:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Test rehearsal controls
+        run: python3 -B -m unittest discover -s ops
       - name: Verify frontend and formatting
         working-directory: web
         run: |
           npm ci
           npm run lint
+          npx prettier --check restore-check.mjs
           npx prettier --plugin prettier-plugin-java --check '../src/**/*.java'
           npm test
           npm run build

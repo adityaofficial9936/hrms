@@ -1,5 +1,7 @@
 # SaaS feature register
 
+[Phase 18 evidence and release blockers for Q01–Q16](docs/RELEASE.md)
+
 Each row is a separate proposed acceptance test. Run the named capability with a permitted fixture, compare the result with the expected fixture, then repeat with a forbidden scope and verify no disclosure or mutation. Apply the module invariant to its end-to-end suite. Dependencies and delivery phase in each section apply to every row below it. P02 includes the tenant kernel of M01. M31 continues through P17.
 
 **Pilot** indicates partial related behavior in the single-company application. **Planned** means no SaaS acceptance evidence. **External** needs provider or device verification. **Review** requires independent approval. **Optional** is disabled by default. No test ID here asserts a passing run. See [testing](docs/TESTING.md) for existing evidence and [contracts](docs/MASTER_PROMPT.md) for cross-cutting rules.
@@ -817,22 +819,22 @@ P16 · Requires M30, M31. Generated suggestions never directly change employment
 
 |ID|Scope|Status|Depends on|Acceptance|Planned test|
 |---|---|---|---|---|---|
-|Q01|API performance|Planned|P18|p95 below 300 ms for selected normal CRUD endpoints under agreed load|TQ01|
-|Q02|Availability|Planned|P18|Initial 99.9% service availability objective|TQ02|
-|Q03|Critical security tests|Planned|P18|All passing|TQ03|
-|Q04|Tenant isolation tests|Planned|P18|All passing|TQ04|
-|Q05|Critical business workflow tests|Planned|P18|All passing|TQ05|
+|Q01|API performance|Partial|P18|p95 below 300 ms for selected normal CRUD endpoints under agreed load|TQ01|
+|Q02|Availability|Partial|P18|Initial 99.9% service availability objective|TQ02|
+|Q03|Critical security tests|Partial|P18|All passing|TQ03|
+|Q04|Tenant isolation tests|Partial|P18|All passing|TQ04|
+|Q05|Critical business workflow tests|Partial|P18|All passing|TQ05|
 |Q06|Unit test coverage|Planned|P18|Target 80% or higher for critical domain logic|TQ06|
-|Q07|Critical vulnerabilities|Planned|P18|Zero unresolved known critical vulnerabilities|TQ07|
-|Q08|Database backups|Planned|P18|Automated and monitored|TQ08|
-|Q09|Recovery point objective|Planned|P18|Target 1 hour or better|TQ09|
-|Q10|Recovery time objective|Planned|P18|Target 4 hours or better|TQ10|
-|Q11|Accessibility|Planned|P18|WCAG 2.2 AA target|TQ11|
+|Q07|Critical vulnerabilities|Partial|P18|Zero unresolved known critical vulnerabilities|TQ07|
+|Q08|Database backups|Partial|P18|Automated and monitored|TQ08|
+|Q09|Recovery point objective|Partial|P18|Target 1 hour or better|TQ09|
+|Q10|Recovery time objective|Partial|P18|Target 4 hours or better|TQ10|
+|Q11|Accessibility|Partial|P18|WCAG 2.2 AA target|TQ11|
 |Q12|Financial calculations|Planned|P18|Independently verified|TQ12|
 |Q13|Privacy and compliance|Planned|P18|Reviewed before commercial release|TQ13|
-|Q14|Deployment rollback|Planned|P18|Tested|TQ14|
-|Q15|Monitoring and alerting|Planned|P18|Operational|TQ15|
-|Q16|External integrations|Planned|P18|Verified in applicable environments|TQ16|
+|Q14|Deployment rollback|Partial|P18|Tested|TQ14|
+|Q15|Monitoring and alerting|Partial|P18|Operational|TQ15|
+|Q16|External integrations|Partial|P18|Verified in applicable environments|TQ16|
 
 ## Cross-cutting engineering requirements
 
@@ -857,7 +859,7 @@ The referenced sections of docs/MASTER_PROMPT.md define the full contract for ea
 |N15|§12 Layout and accessibility|Partial|P01|Role navigation, navy palette, both themes and keyboard flows pass at three widths|TN15|
 |N16|§12 Page states|Partial|P01|Each route exercises loading, empty, success, validation, failure and denial with real APIs|TN16|
 |N17|§13 Quality gates|Partial|P17|CI records unit, database, authorization, component, browser, concurrency and load evidence|TN17|
-|N18|§14 Operations|Planned|P18|Health probes, alerts, trace correlation, scans, backup and rollback drills produce reviewable evidence|TN18|
+|N18|§14 Operations|Partial|P18|Health probes, alerts, trace correlation, scans, backup and rollback drills produce reviewable evidence|TN18|
 |N19|§15–17 Delivery discipline|Planned|P00|Every phase has a scoped report and updated matrix before the next phase begins|TN19|
 |N20|Product specification · international PWA|Partial|P01|Locale, zone and currency switch correctly. Offline cache excludes private content|TN20|
 
