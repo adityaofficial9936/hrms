@@ -523,6 +523,52 @@ function App() {
       previous?.focus();
     };
   }, [menu, modal]);
+  const [mobile, setMobile] = useState(
+    () => window.matchMedia("(max-width: 900px)").matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 900px)");
+    const resize = () => {
+      setMobile(media.matches);
+      collapse(false);
+    };
+    media.addEventListener("change", resize);
+    return () => media.removeEventListener("change", resize);
+  }, []);
+  useEffect(() => {
+    if (!mobile || !small || modal || menu) return;
+    const trigger = document.getElementById("navigation-toggle");
+    const sidebar = document.getElementById("workspace-navigation");
+    if (!sidebar || !trigger) return;
+    const items = Array.from(
+      sidebar.querySelectorAll<HTMLElement>("select,button:not(:disabled)"),
+    );
+    const first = items[0],
+      last = items.at(-1);
+    sidebar.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
+    function handle(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        collapse(false);
+        trigger?.focus();
+      }
+      if (e.key !== "Tab") return;
+      const current = document.activeElement;
+      if (
+        current === trigger ||
+        (e.shiftKey ? current === first : current === last)
+      ) {
+        e.preventDefault();
+        (current === trigger ? (e.shiftKey ? last : first) : trigger)?.focus();
+      }
+    }
+    document.addEventListener("keydown", handle);
+    return () => document.removeEventListener("keydown", handle);
+  }, [small, mobile, modal, menu]);
+  function focusContent() {
+    document
+      .getElementById("workspace-content")
+      ?.focus({ preventScroll: true });
+  }
   function go(p: string, q = "") {
     startInbox("To review");
     inspect(undefined);
@@ -535,6 +581,7 @@ function App() {
     order("");
     fail("");
     if (innerWidth < 901) collapse(false);
+    requestAnimationFrame(focusContent);
     window.scrollTo(0, 0);
   }
   function open(m: Modal) {
@@ -1580,7 +1627,10 @@ function App() {
         <section className="requests">
           <div className="row">
             <h2>
-              Leave requests <sup>{pending.length}</sup>
+              Leave requests{" "}
+              <sup aria-label={pending.length + " pending"}>
+                {pending.length}
+              </sup>
             </h2>
             {more("leaves")}
           </div>
@@ -1634,7 +1684,10 @@ function App() {
   return (
     <div className={"app " + (small ? "small" : "")}>
       {menu && <div className="back" onClick={() => toggle("")} />}
-      <aside>
+      <button className="skipContent" onClick={focusContent}>
+        Skip to content
+      </button>
+      <aside id="workspace-navigation">
         <Logo />
         {shared && (
           <select
@@ -1662,7 +1715,7 @@ function App() {
             ))}
           </select>
         )}
-        <nav>
+        <nav aria-label="Workspace">
           {links.map((p, i) => {
             const [t, I, , group] = pages[p];
             return (
@@ -1670,7 +1723,13 @@ function App() {
                 {pages[links[i - 1]]?.[3] !== group && <h4>{group}</h4>}
                 <button
                   title={t}
-                  aria-label={t}
+                  aria-label={
+                    !mobile && small
+                      ? p === "leaves" && pending.length
+                        ? t + " " + pending.length + " pending"
+                        : t
+                      : undefined
+                  }
                   aria-current={page === p ? "page" : undefined}
                   className={page === p ? "selected" : ""}
                   onClick={() => go(p)}
@@ -1678,7 +1737,9 @@ function App() {
                   <I />
                   <span>{t}</span>
                   {p === "leaves" && pending.length > 0 && (
-                    <sup>{pending.length}</sup>
+                    <sup aria-label={pending.length + " pending"}>
+                      {pending.length}
+                    </sup>
                   )}
                 </button>
               </div>
@@ -1895,6 +1956,9 @@ function App() {
         <header>
           <button
             className="icon"
+            id="navigation-toggle"
+            aria-controls="workspace-navigation"
+            aria-expanded={mobile ? small : !small}
             aria-label="Toggle navigation"
             onClick={() => collapse(!small)}
           >
@@ -1958,7 +2022,7 @@ function App() {
                     go(String(f.get("section")), String(f.get("term")));
                   }}
                 >
-                  <select name="section">
+                  <select aria-label="Search section" name="section">
                     {links
                       .filter((p) => data[p])
                       .map((p) => (
@@ -1967,14 +2031,19 @@ function App() {
                         </option>
                       ))}
                   </select>
-                  <input autoFocus name="term" placeholder="Search records" />
+                  <input
+                    aria-label="Search records"
+                    autoFocus
+                    name="term"
+                    placeholder="Search records"
+                  />
                   <button className="primary">Search</button>
                 </form>
               )}
             </div>
           )}
         </header>
-        <article>
+        <article id="workspace-content" aria-label={title} tabIndex={-1}>
           {page === "home" ? (
             dashboard
           ) : ["self-service", "team", "helpdesk", "community"].includes(
@@ -2163,6 +2232,7 @@ function App() {
               <section className={"list " + page}>
                 <div className="tools">
                   <input
+                    aria-label={"Search " + title.toLowerCase()}
                     placeholder={"Search " + title.toLowerCase()}
                     value={query}
                     onChange={(e) => {

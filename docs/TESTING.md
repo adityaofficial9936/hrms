@@ -1,5 +1,7 @@
 # Verification strategy
 
+[Phase 17 local results, reproduction steps and release blockers](QUALITY.md)
+
 > Phase 2 adds an opt-in [shared profile](SHARED.md). Its runbook distinguishes the implemented boundaries from the pilot and target design below.
 
 The existing PeopleCoreTest methods session, restrict, attendance, approvalRace, pay and hire cover parts of authentication, role filtering, duplicate punches, overlapping requests and competing decisions, decimal arithmetic and candidate rollback. web/check.mjs covers dashboard navigation, a modal and mobile directory search. None proves SaaS isolation.

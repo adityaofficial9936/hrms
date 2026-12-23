@@ -162,6 +162,16 @@ jobs:
           curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:18098/actuator/health/readiness
           cd web
           INTEGRATION_TEST_URL=http://127.0.0.1:18098/ node integration-check.mjs
+      - name: Verify accessibility, privacy and read latency on synthetic data
+        run: |
+          base=$(mktemp -d)
+          (cd "$base" && exec java -jar "$GITHUB_WORKSPACE/target/peoplecore-1.0.0.jar" --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=18099) &
+          app=$!
+          trap 'kill "$app"' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:18099/actuator/health/readiness
+          cd web
+          node quality-check.mjs
+          node load-check.mjs
       - run: docker build -t peoplecore:ci .
       - name: Scan source and image
         run: |

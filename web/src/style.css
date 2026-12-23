@@ -1712,3 +1712,19 @@ main.careersPage {
     break-inside: avoid;
   }
 }
+.skipContent {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  background: white;
+  color: #0f172a;
+  border-radius: 6px;
+}
+.skipContent:not(:focus) {
+  transform: translateY(-160%);
+}
+#workspace-content:focus-visible {
+  outline-offset: -4px;
+}

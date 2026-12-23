@@ -1,6 +1,16 @@
-# PeopleCore delivery status · 22 December 2026
+# PeopleCore delivery status · 23 December 2026
 
-**Phase 16 local evaluation. P17 requires separate approval. No production deployment.**
+**Phase 17 local verification recorded. Release blocked pending independent review and outstanding tests. P18 requires separate approval.**
+
+## Phase 17 evidence
+
+[Quality review, test mapping and open risks](docs/QUALITY.md)
+
+- Added a skip control, keyboard focus and mobile navigation improvements, browser accessibility checks and a repeatable four-session read test. Wired the checks into CI. No new business API, migration, role or page. Privacy workflows remain pending a policy decision.
+- Initial npm audit reported two high findings in the test dependency chain. After upgrading jsdom and adding axe-core, the repeat audit reported zero. TypeScript, formatting, two Vitest tests and bundle passed.
+- Clean H2 and native PostgreSQL each passed 56 active tests with 71 skips. The separate native shared database suite passed all 23 tests. Docker was unavailable for the 48 container cases. Java dependency, image and secret scans, manual accessibility review and production-scale testing remain open.
+- Rehearsed the upgrade and matched-pair restore on separate pre-Phase 16 demo copies. Verified local backup copies in .tools/pre-phase17, restarted the packaged app and checked readiness UP and desktop, mobile and directory flows.
+- All 15 existing standalone Chrome workflows passed. The packaged build passed keyboard and Cache Storage checks and returned no axe violations across nine states. The repeat H2 read test completed 240 measured requests without errors. Directory p95 was 5 ms and workspace p95 was 36 ms.
 
 ## Phase 16 evidence
 

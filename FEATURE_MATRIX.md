@@ -727,7 +727,7 @@ P16 · Requires M02, M26, M31. Duplicate delivery produces one external effect o
 
 ## M31 · Security, privacy and audit management
 
-P02 · Requires foundation. Denied access is traceable without storing sensitive payloads.
+P02 · Requires foundation. Denied access is traceable without storing sensitive payloads. [Phase 17 evidence and open gates](docs/QUALITY.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
 |---|---|---|---|---|
@@ -746,13 +746,13 @@ P02 · Requires foundation. Denied access is traceable without storing sensitive
 |F31-13|Configurable data retention.|Planned|Verify configurable data retention against the approved business fixture and reject out-of-scope access|T31-13|
 |F31-14|Employee data export requests.|Planned|Counts and visible fields match the authorized fixture across pages|T31-14|
 |F31-15|Privacy request management.|Planned|Verify privacy request management against the approved business fixture and reject out-of-scope access|T31-15|
-|F31-16|Consent and policy acknowledgement where applicable.|Planned|Saved changes affect only the intended scope and version|T31-16|
-|F31-17|Secure file access.|Planned|Valid grant succeeds and invalid or revoked credentials fail|T31-17|
-|F31-18|Malware scanning.|Planned|Verify malware scanning against the approved business fixture and reject out-of-scope access|T31-18|
-|F31-19|Backup and restoration.|Planned|Verify backup and restoration against the approved business fixture and reject out-of-scope access|T31-19|
+|F31-16|Consent and policy acknowledgement where applicable.|Partial|Saved changes affect only the intended scope and version|T31-16|
+|F31-17|Secure file access.|Partial|Valid grant succeeds and invalid or revoked credentials fail|T31-17|
+|F31-18|Malware scanning.|Partial|Verify malware scanning against the approved business fixture and reject out-of-scope access|T31-18|
+|F31-19|Backup and restoration.|Partial|Verify backup and restoration against the approved business fixture and reject out-of-scope access|T31-19|
 |F31-20|Disaster recovery.|Planned|Verify disaster recovery against the approved business fixture and reject out-of-scope access|T31-20|
 |F31-21|Security incident management.|Planned|Verify security incident management against the approved business fixture and reject out-of-scope access|T31-21|
-|F31-22|Dependency vulnerability scanning.|Planned|Verify dependency vulnerability scanning against the approved business fixture and reject out-of-scope access|T31-22|
+|F31-22|Dependency vulnerability scanning.|Partial|Verify dependency vulnerability scanning against the approved business fixture and reject out-of-scope access|T31-22|
 
 ## M32 · AI-assisted HR features (optional)
 
@@ -792,26 +792,26 @@ P16 · Requires M30, M31. Generated suggestions never directly change employment
 
 |ID|Scope|Status|Depends on|Acceptance|Planned test|
 |---|---|---|---|---|---|
-|B01|Employee clicks check-in twice|Planned|P17|Prevent duplicate attendance sessions|TB01|
-|B02|Two managers approve the same leave|Planned|P17|Deduct leave balance only once|TB02|
-|B03|Employee applies for overlapping leave|Planned|P17|Reject conflicting dates|TB03|
-|B04|Employee works overnight|Planned|P17|Calculate attendance across date boundaries|TB04|
-|B05|Candidate conversion fails halfway|Planned|P17|Roll back incomplete employee creation|TB05|
-|B06|Payroll is generated twice|Planned|P17|Prevent duplicate finalized payroll|TB06|
+|B01|Employee clicks check-in twice|Local pass|P17|Prevent duplicate attendance sessions|TB01|
+|B02|Two managers approve the same leave|Partial|P17|Deduct leave balance only once|TB02|
+|B03|Employee applies for overlapping leave|Local pass|P17|Reject conflicting dates|TB03|
+|B04|Employee works overnight|Local pass|P17|Calculate attendance across date boundaries|TB04|
+|B05|Candidate conversion fails halfway|Partial|P17|Roll back incomplete employee creation|TB05|
+|B06|Payroll is generated twice|Partial|P17|Prevent duplicate finalized payroll|TB06|
 |B07|Salary changes after payroll finalization|Planned|P17|Create an adjustment instead of overwriting history|TB07|
 |B08|Email provider fails|Planned|P17|Retry notification without repeating business operation|TB08|
 |B09|Employee changes an API resource ID|Partial|P17|Reject unauthorized resource access|TB09|
 |B10|Company A requests Company B's data|Partial|P17|Deny access and record relevant security event|TB10|
 |B11|Payment webhook arrives multiple times|Planned|P17|Process the payment event idempotently|TB11|
-|B12|Employee resigns|Planned|P17|Revoke access according to approved separation policy|TB12|
+|B12|Employee resigns|Partial|P17|Revoke access according to approved separation policy|TB12|
 |B13|Manager is unavailable|Planned|P17|Route approval through authorized delegation|TB13|
 |B14|Company changes a leave policy|Planned|P17|Preserve historical calculations and policy versions|TB14|
-|B15|Employee uploads a malicious file|Planned|P17|Quarantine or reject the file|TB15|
+|B15|Employee uploads a malicious file|Partial|P17|Quarantine or reject the file|TB15|
 |B16|Database connection fails|Planned|P17|Return controlled errors and preserve consistency|TB16|
 |B17|Redis becomes unavailable|Planned|P17|Preserve authoritative data and degrade safely where possible|TB17|
-|B18|Background worker crashes|Planned|P17|Recover unfinished jobs without duplicate effects|TB18|
-|B19|Company subscription expires|Planned|P17|Apply documented entitlement and grace-period rules|TB19|
-|B20|Application deployment fails|Planned|P17|Restore service using a tested rollback procedure|TB20|
+|B18|Background worker crashes|Partial|P17|Recover unfinished jobs without duplicate effects|TB18|
+|B19|Company subscription expires|Local pass|P17|Apply documented entitlement and grace-period rules|TB19|
+|B20|Application deployment fails|Partial|P17|Restore service using a tested rollback procedure|TB20|
 
 ## Release targets
 
@@ -856,7 +856,7 @@ The referenced sections of docs/MASTER_PROMPT.md define the full contract for ea
 |N14|§11 Payroll separation|Review|P09|Simulation cannot finalize and no unverified rule enters a live run|TN14|
 |N15|§12 Layout and accessibility|Partial|P01|Role navigation, navy palette, both themes and keyboard flows pass at three widths|TN15|
 |N16|§12 Page states|Partial|P01|Each route exercises loading, empty, success, validation, failure and denial with real APIs|TN16|
-|N17|§13 Quality gates|Planned|P17|CI records unit, database, authorization, component, browser, concurrency and load evidence|TN17|
+|N17|§13 Quality gates|Partial|P17|CI records unit, database, authorization, component, browser, concurrency and load evidence|TN17|
 |N18|§14 Operations|Planned|P18|Health probes, alerts, trace correlation, scans, backup and rollback drills produce reviewable evidence|TN18|
 |N19|§15–17 Delivery discipline|Planned|P00|Every phase has a scoped report and updated matrix before the next phase begins|TN19|
 |N20|Product specification · international PWA|Partial|P01|Locale, zone and currency switch correctly. Offline cache excludes private content|TN20|
