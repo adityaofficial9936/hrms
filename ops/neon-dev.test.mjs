@@ -62,3 +62,18 @@ test("rejects missing SMTP, implicit TLS port and reused owner password", () => 
   ])
     assert.throws(() => neonSettings(fixture + value));
 });
+test("keeps the SMTP login separate from the authorized sender", () => {
+  const login = fixture + "SMTP_USER=resend\n";
+  assert.throws(() => neonSettings(login), /sender/);
+  const config = neonSettings(login + "SMTP_FROM=hr@example.test");
+  assert.equal(config.SMTP_USER, "resend");
+  assert.equal(config.SMTP_FROM, "hr@example.test");
+  const legacy = neonSettings(fixture);
+  assert.equal(legacy.SMTP_FROM, legacy.SMTP_USER);
+  for (const bad of [
+    "invalid",
+    "a@example.test,b@example.test",
+    '"a@example.test\nBcc: x@example.test"',
+  ])
+    assert.throws(() => neonSettings(login + "SMTP_FROM=" + bad), /sender/);
+});

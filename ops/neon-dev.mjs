@@ -55,6 +55,7 @@ export function neonSettings(text) {
     !/^([0-9a-f]{2}){16,}$/i.test(c.MFA_SALT)
   )
     throw Error("Check JWT and MFA settings.");
+  const sender = c.SMTP_FROM?.trim() || c.SMTP_USER;
   if (
     !/^[a-z0-9.-]+$/i.test(c.SMTP_HOST) ||
     !c.SMTP_HOST.includes(".") ||
@@ -63,7 +64,8 @@ export function neonSettings(text) {
     Number(c.SMTP_PORT) < 1 ||
     Number(c.SMTP_PORT) > 65535 ||
     Number(c.SMTP_PORT) === 465 ||
-    !/^\S+@[^@\s]+\.[^@\s]+$/.test(c.SMTP_USER)
+    /[\r\n]/.test(c.SMTP_USER) ||
+    !/^[^\s@<>,;:]+@[^\s@<>,;:]+\.[^\s@<>,;:]+$/.test(sender)
   )
     throw Error(
       "Use a DNS hostname, STARTTLS port (usually 587) and authorized sender address.",
@@ -80,6 +82,7 @@ export function neonSettings(text) {
     SMTP_HOST: c.SMTP_HOST,
     SMTP_PORT: c.SMTP_PORT,
     SMTP_USER: c.SMTP_USER,
+    SMTP_FROM: sender,
     SMTP_PASSWORD: c.SMTP_PASSWORD,
   };
 }

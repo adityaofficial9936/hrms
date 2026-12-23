@@ -4,6 +4,8 @@
 
 ## Step 17 · Neon development launcher preparation
 
+SMTP follow-up · Offline settings validation passed after separating SMTP_USER from SMTP_FROM. Both authentication and notification messages used the configured sender in local mocked delivery. Nine Node tests, 57 active Maven tests and 24 separate shared tests passed. Live SMTP and Neon startup remain pending. No schema, API or page changes.
+
 Prepared a loopback shared launcher, isolated JAR, validation-only Flyway strategy, configuration tests and CI checks. No new SQL, routes or screens. No remote startup or mail delivery. Dedicated development owner and SMTP credentials are required. See [launcher instructions](docs/SHARED.md).
 
 Offline Maven verification passed 57 active tests, with 72 skipped (shared and container cases). All eight Node tests passed. The local PostgreSQL drill rejected V36 without applying V37. With V37 already installed, readiness and liveness returned UP and anonymous workspace access returned 401. Live Neon readiness and SMTP remain unverified.

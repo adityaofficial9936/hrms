@@ -33,7 +33,7 @@ class AccountService {
     BCryptPasswordEncoder encoder,
     SessionTokens tokens,
     JavaMailSender mail,
-    @Value("${spring.mail.username}") String sender,
+    @Value("${SMTP_FROM:${spring.mail.username}}") String sender,
     CompanyScope scope,
     Authenticator authenticator
   ) {

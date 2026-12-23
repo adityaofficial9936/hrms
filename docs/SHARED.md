@@ -23,7 +23,7 @@ COMMIT;
 |DATABASE_URL|JDBC PostgreSQL URL with sslmode=verify-full, or exact numeric loopback host and port for disposable local tests|
 |DATABASE_PASSWORD|Password for the fixed peoplecore_app login|
 |MIGRATION_USER, MIGRATION_PASSWORD|Separate Flyway owner on the same database|
-|SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD|Authenticated mail with mandatory STARTTLS. Port defaults to 587. Username must be an authorized sender email.|
+|SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM|Authenticated mail with mandatory STARTTLS. Port defaults to 587. Use SMTP_FROM for the authorized sender when the login is not an email address.|
 |JWT_SECRET|Independent Base64-encoded random signing key of at least 32 bytes|
 |MFA_KEY, MFA_SALT|Separate Base64-encoded random key of at least 32 bytes and a random hex salt of at least 16 bytes|
 
@@ -61,6 +61,6 @@ Use Node 22.16+ and a Java 21 JDK. The local launcher expects a current packaged
 
 Use an owner-only root .env with the five NEON_DEV_DATABASE_* entries for the approved direct development endpoint. The launcher pins the host, database, peoplecore_app account and TLS settings. MIGRATION_USER must be neondb_owner. Supply the development owner's separate MIGRATION_PASSWORD and the existing JWT_SECRET, MFA_KEY and MFA_SALT. The launcher ignores the default connection URL. Keep the owner password out of connection strings and shell history. Never reuse disclosed credentials.
 
-Configure SMTP_HOST, SMTP_PORT (usually 587), SMTP_USER (authorized sender email) and SMTP_PASSWORD for authenticated STARTTLS. Quote literal values containing spaces or #. Keep credentials in .env and never paste them into chat. Account activation, recovery and sign-in can send real mail. Notification email is disabled. Scheduled workers start after 24 hours. Stop the evaluation before that point if background processing is unwanted.
+Configure SMTP_HOST, SMTP_PORT (usually 587), SMTP_USER (login), SMTP_PASSWORD and SMTP_FROM (authorized bare sender email) for authenticated STARTTLS. For Resend use SMTP_USER=resend and configure SMTP_FROM separately. If SMTP_FROM is omitted, the login must be an authorized email address. Quote literal values containing spaces or #. Keep credentials in .env and never paste them into chat. Account activation, recovery and sign-in can send real mail. Notification email is disabled. Scheduled workers start after 24 hours. Stop the evaluation before that point if background processing is unwanted.
 
 Run `node ops/neon-dev.mjs check` for offline settings validation. With explicit connection approval, `node ops/neon-dev.mjs start` starts the shared application on loopback port 8081 with validation-only Flyway. It checks V37 and refuses pending or inconsistent migrations. The normal shared launcher still applies migrations. The validation setting does not prevent application writes. Readiness at /actuator/health/readiness checks the application and database, not SMTP delivery. Successful authentication also needs a provisioned company and working email.

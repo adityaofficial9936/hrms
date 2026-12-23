@@ -30,6 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
   properties = {
     "spring.datasource.hikari.maximum-pool-size=1",
     "peoplecore.alert-mail=true",
+    "SMTP_FROM=sender@example.test",
     "peoplecore.worker-delay=3600000",
   }
 )
@@ -74,6 +75,7 @@ class SharedTest {
     foreign = company("z", "Zulu", "other" + email);
     doAnswer(call -> {
       SimpleMailMessage msg = call.getArgument(0);
+      assertEquals("sender@example.test", msg.getFrom());
       code.set(msg.getText().split(" is ")[1].substring(0, 8));
       return null;
     })
@@ -800,7 +802,11 @@ class SharedTest {
     doThrow(
       new org.springframework.mail.MailAuthenticationException("unavailable")
     )
-      .doNothing()
+      .doAnswer(call -> {
+        SimpleMailMessage message = call.getArgument(0);
+        assertEquals("sender@example.test", message.getFrom());
+        return null;
+      })
       .when(mail)
       .send(any(SimpleMailMessage.class));
     worker.tick();

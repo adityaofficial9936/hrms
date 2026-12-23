@@ -32,7 +32,7 @@ public class DeliveryWorker {
     CompanyScope scope,
     Notifications alerts,
     ObjectProvider<JavaMailSender> mail,
-    @Value("${spring.mail.username:}") String sender,
+    @Value("${SMTP_FROM:${spring.mail.username:}}") String sender,
     org.springframework.core.env.Environment env,
     @Value("${peoplecore.alert-mail:false}") boolean enabled
   ) {
