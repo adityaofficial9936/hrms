@@ -2,6 +2,14 @@
 
 **Phase 18 local release rehearsal recorded. Production release remains blocked.**
 
+## Step 19 · Development workspace provisioning
+
+Provisioned one approved workspace on Neon development. Verified the active company, administrator membership, pending account verification and security event before commit. No activation email was requested. No migration, API, page or production changes.
+
+## Step 18 · Neon development startup
+
+Started the shared application on loopback port 8081. Flyway validated all 37 migrations without applying changes. Readiness and liveness returned UP, the frontend served the PeopleCore title and the demo on 8080 remained ready. PostgreSQL 18.7 compatibility warning persists. Authentication, tenant provisioning and outbound email were not tested. No API, schema or page changes.
+
 ## Step 17 · Neon development launcher preparation
 
 SMTP follow-up · Offline settings validation passed after separating SMTP_USER from SMTP_FROM. Both authentication and notification messages used the configured sender in local mocked delivery. Nine Node tests, 57 active Maven tests and 24 separate shared tests passed. Live SMTP and Neon startup remain pending. No schema, API or page changes.
@@ -10,12 +18,34 @@ Prepared a loopback shared launcher, isolated JAR, validation-only Flyway strate
 
 Offline Maven verification passed 57 active tests, with 72 skipped (shared and container cases). All eight Node tests passed. The local PostgreSQL drill rejected V36 without applying V37. With V37 already installed, readiness and liveness returned UP and anonymous workspace access returned 401. Live Neon readiness and SMTP remain unverified.
 
-## Shared V37 · local verification only
+## Neon development · V37 applied
+
+Step 16 applied only V37 on the approved development branch. Flyway committed the migration and validated all 37 migrations. Effective privileges checked as peoplecore_app changed from 26 to 0 table-wide UPDATE grants, 348 to 185 writable columns and 25 to 0 writable protected columns. Account password updates remain allowed. PostgreSQL 18.7 exceeds Flyway 11.7.2’s tested range. No production change, app cutover or live tenant workflow tests.
+
+## Shared V37 · local rehearsal
+
+Step 16 preparation used the local-only .tools/neon-step16 runner. A disposable V36 database passed owner and runtime preflight checks, V37 validation and repeat rejection. Effective writable columns changed from 348 to 185 and protected writable columns from 25 to zero. No Neon connection or remote migration occurred during preparation.
 
 - Replaced 26 table-wide UPDATE grants with explicit write columns for peoplecore_app. Local UPDATE entries fell from 348 to 185. Shared account recovery retains accounts.password_hash. No API, frontend or standalone schema change.
 - Native PostgreSQL 19 passed 24 shared tests, including Chrome, concurrent onboarding, MFA, recovery, tenant isolation and SQLSTATE 42501 denials. Standalone PostgreSQL passed 56 active tests, with 24 shared cases run separately and 48 container cases skipped. Java formatting passed.
 - Local V36 upgrade retained the synthetic company. An extra tenant_id grant caused the intended migration failure and transactional rollback. After removing that test grant, V37 applied once, validated and was a no-op on rerun. Flyway 11.7.2 warns that PostgreSQL 19 exceeds its tested range.
-- No remote migration or deployment. Neon development remains at V36. Review V37 separately before any shared startup or migration. The previous release archive does not include V37.
+- The previous release archive does not include V37.
+
+## Neon development RLS inventory at V36
+
+Read-only pg_tables check found 89 public tables. All 79 entries in SharedSecurity had RLS enabled. Nine control tables and flyway_schema_history had RLS disabled. A separate read-only pg_class check confirmed FORCE RLS on all 79 expected tables with no missing or extra entries. The read-only pg_policies inventory found exactly one isolated policy on each expected table, applicable to PUBLIC for ALL commands with tenant_id = active_company() for both USING and WITH CHECK. The approved role_table_grants query returned 200 direct table privileges on 87 table names for peoplecore_app, matching the migration table grants (87 SELECT, 85 INSERT, 26 UPDATE and 2 DELETE). DELETE applies to challenges and report_snapshots. A subsequent read-only column_privileges query returned 348 UPDATE entries across 43 table names. Of these, 273 came from 26 table-wide grants and 75 matched all explicit restrictions on 17 tables. The five-name sensitive UPDATE check found 26 entries. These covered tenant_id on 23 tables including login_sessions and memberships, password_hash on accounts and employees, and access_role on employees. No exact salary or basic_pay match appeared. This metadata does not test effective writes or differently named compensation fields. No payroll UPDATE entry appeared. The query did not distinguish schemas. Schema USAGE, inherited privileges and runtime behavior remain unverified. No database changes.
+
+## Neon development migrations
+
+Flyway applied and revalidated all 36 migrations on development only. Public schema is at V36. Flyway 11.7.2 warned that PostgreSQL 18.7 exceeds its tested range through PostgreSQL 17. No runtime tenant tests or app cutover in this step.
+
+## Neon development role
+
+Created the restricted peoplecore_app role on development only. Verified a TLS login, role flags and absence of neon_superuser membership. Branch credentials use separate NEON_DEV_DATABASE_* entries in the private .env. The active connection was left untouched. No migrations or table grants were performed in this step. Tenant isolation on Neon remains unverified.
+
+## Neon configuration
+
+Stored remote JDBC settings in the ignored .env and preserved the local password through LOCAL_DATABASE_PASSWORD for Compose and the development launcher. Static checks passed. Remote connectivity, Compose and migrations were not exercised.
 
 ## Integration configuration follow-up
 

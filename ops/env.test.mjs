@@ -65,3 +65,12 @@ test("custom object storage requires HTTPS without embedded credentials", () => 
     "private",
   );
 });
+
+test("local development uses a separate password for remote configurations", () => {
+  const remote = generate() + "\nDATABASE_HOST=db.example.test\n";
+  assert.throws(() => settings(remote), /LOCAL_DATABASE_PASSWORD/);
+  const local = parseEnv(generate()).DATABASE_PASSWORD;
+  const dev = settings(remote + "LOCAL_DATABASE_PASSWORD=" + local);
+  assert.ok(dev.DATABASE_PASSWORD === local);
+  assert.ok(!("DATABASE_HOST" in dev));
+});

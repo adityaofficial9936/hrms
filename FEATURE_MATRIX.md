@@ -8,6 +8,8 @@ Each row is a separate proposed acceptance test. Run the named capability with a
 
 ## M01 · SaaS platform administration
 
+Development provisioning check passed for one company and its administrator membership. Email activation and sign-in remain pending.
+
 P15 · Requires M02, M31. Provision once per owner request and deny suspended writes. [Sandbox scope and limits](docs/SUBSCRIPTIONS.md).
 
 |ID|Requirement|Status|Acceptance check|Planned test|
@@ -729,13 +731,21 @@ P16 · Requires M02, M26, M31. Duplicate delivery produces one external effect o
 
 ## M31 · Security, privacy and audit management
 
+F31-02 · Shared startup on Neon development passed the restricted-role and RLS startup checks. V37 validation and both health probes passed. Cross-tenant workflows and live email remain unverified.
+
 F31-07 · SMTP login and sender are separate. Mocked sender tests passed. Live delivery and provider verification remain open.
 
 F31-07 · [Development launcher](docs/SHARED.md) checks credential separation, endpoint pinning, required SMTP settings and V37 validation. Local verification only.
 
-F31-02 · [Shared V37](docs/SHARED.md) passed local grant, denial, upgrade and rollback checks. No table-wide UPDATE grants remained for the runtime role in the local fixture. Neon development remains at V36.
+F31-02 · The local V37 runner verified the effective UPDATE inventory with the restricted login and refused a second application. Neon development applied V37 and validated all 37 migrations. The restricted login verified 185 writable columns, zero protected column updates and zero table-wide UPDATE grants.
 
-F31-07 covers [local secret generation and configuration](docs/DEPLOYMENT.md). Managed rotation and production secret storage remain outstanding.
+F31-02 · [Shared V37](docs/SHARED.md) passed local grant, denial, upgrade and rollback checks. No table-wide UPDATE grants remained for the runtime role in the local fixture.
+
+F31-02 historical V36 development inventory matched all 79 expected RLS flags across 89 public tables. All 79 expected FORCE RLS flags were verified on Neon development. All 79 isolated policy definitions matched the migration filters for USING and WITH CHECK. All 200 observed direct table grants matched migration table names and privileges. All 75 column-specific UPDATE entries on 17 tables matched the migrations. V37 supersedes the UPDATE counts above. Cross-tenant application behavior still needs testing on Neon.
+
+Development branch evidence for F31-02 covers Flyway V1–V36 application and validation. Runtime isolation on Neon remains unverified.
+
+The Neon development login has been verified separately from database grants and tenant policy tests. F31-07 covers [local secret generation and configuration](docs/DEPLOYMENT.md). Local and remote database credentials can be separated using LOCAL_DATABASE_PASSWORD. Managed rotation and production secret storage remain outstanding.
 
 P02 · Requires foundation. Denied access is traceable without storing sensitive payloads. [Phase 17 evidence and open gates](docs/QUALITY.md).
 

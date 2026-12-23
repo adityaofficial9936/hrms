@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_USER: peoplecore
       POSTGRES_DB: peoplecore
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+      POSTGRES_PASSWORD: ${LOCAL_DATABASE_PASSWORD:-${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}}
     ports:
       - "127.0.0.1:${PG_PORT:-5433}:5432"
     volumes:

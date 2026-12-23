@@ -31,6 +31,12 @@ export function settings(text) {
   const config = { PG_PORT: "5433", REDIS_PORT: "6380", ...parseEnv(text) };
   if (Object.keys(config).some((k) => !allowed.has(k)))
     throw Error("Unknown setting. Check .env.example.");
+  if (config.LOCAL_DATABASE_PASSWORD)
+    config.DATABASE_PASSWORD = config.LOCAL_DATABASE_PASSWORD;
+  if (config.DATABASE_HOST && !config.LOCAL_DATABASE_PASSWORD)
+    throw Error(
+      "Set LOCAL_DATABASE_PASSWORD before starting local development.",
+    );
   for (const key of ["DATABASE_PASSWORD", "REDIS_PASSWORD"]) {
     if (!config[key]?.trim()) throw Error("Missing " + key);
   }
