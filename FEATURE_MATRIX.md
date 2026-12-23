@@ -729,6 +729,8 @@ P16 · Requires M02, M26, M31. Duplicate delivery produces one external effect o
 
 ## M31 · Security, privacy and audit management
 
+F31-07 · [Development launcher](docs/SHARED.md) checks credential separation, endpoint pinning, required SMTP settings and V37 validation. Local verification only.
+
 F31-02 · [Shared V37](docs/SHARED.md) passed local grant, denial, upgrade and rollback checks. No table-wide UPDATE grants remained for the runtime role in the local fixture. Neon development remains at V36.
 
 F31-07 covers [local secret generation and configuration](docs/DEPLOYMENT.md). Managed rotation and production secret storage remain outstanding.

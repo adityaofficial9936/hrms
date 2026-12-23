@@ -19,7 +19,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Test environment generation
-        run: node --test ops/env.test.mjs
+        run: node --test ops/env.test.mjs ops/neon-dev.test.mjs
       - name: Test rehearsal controls
         run: python3 -B -m unittest discover -s ops
       - name: Verify frontend and formatting

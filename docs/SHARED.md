@@ -54,3 +54,13 @@ This shared-only migration replaces UPDATE on 26 entire tables with column grant
 The runtime login cannot update tenant_id, employees.access_role or employees.password_hash. Shared password changes, recovery and MFA use accounts. Role assignment during employee creation still requires application authorization. The migration does not constrain INSERT values or replace tenant and authorization checks. Any remaining effective UPDATE privilege on a protected column aborts the transaction. Inspect inherited grants and ownership before retrying a failed migration.
 
 The shared profile runs Flyway on startup. Do not start a V37 build against a remote shared database without separate migration approval. Review the target branch and role credentials first. The V36 development inventory and prior demo release are historical evidence only.
+
+## Neon development launcher
+
+Use Node 22.16+ and a Java 21 JDK. The local launcher expects a current packaged application at .tools/peoplecore-neon-dev.jar. After building the frontend and running Maven verify in a clean checkout, copy the resulting target/peoplecore-1.0.0.jar to that path. The earlier release archive lacks the V37 validation guard.
+
+Use an owner-only root .env with the five NEON_DEV_DATABASE_* entries for the approved direct development endpoint. The launcher pins the host, database, peoplecore_app account and TLS settings. MIGRATION_USER must be neondb_owner. Supply the development owner's separate MIGRATION_PASSWORD and the existing JWT_SECRET, MFA_KEY and MFA_SALT. The launcher ignores the default connection URL. Keep the owner password out of connection strings and shell history. Never reuse disclosed credentials.
+
+Configure SMTP_HOST, SMTP_PORT (usually 587), SMTP_USER (authorized sender email) and SMTP_PASSWORD for authenticated STARTTLS. Quote literal values containing spaces or #. Keep credentials in .env and never paste them into chat. Account activation, recovery and sign-in can send real mail. Notification email is disabled. Scheduled workers start after 24 hours. Stop the evaluation before that point if background processing is unwanted.
+
+Run `node ops/neon-dev.mjs check` for offline settings validation. With explicit connection approval, `node ops/neon-dev.mjs start` starts the shared application on loopback port 8081 with validation-only Flyway. It checks V37 and refuses pending or inconsistent migrations. The normal shared launcher still applies migrations. The validation setting does not prevent application writes. Readiness at /actuator/health/readiness checks the application and database, not SMTP delivery. Successful authentication also needs a provisioned company and working email.

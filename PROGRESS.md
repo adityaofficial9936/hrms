@@ -2,6 +2,12 @@
 
 **Phase 18 local release rehearsal recorded. Production release remains blocked.**
 
+## Step 17 · Neon development launcher preparation
+
+Prepared a loopback shared launcher, isolated JAR, validation-only Flyway strategy, configuration tests and CI checks. No new SQL, routes or screens. No remote startup or mail delivery. Dedicated development owner and SMTP credentials are required. See [launcher instructions](docs/SHARED.md).
+
+Offline Maven verification passed 57 active tests, with 72 skipped (shared and container cases). All eight Node tests passed. The local PostgreSQL drill rejected V36 without applying V37. With V37 already installed, readiness and liveness returned UP and anonymous workspace access returned 401. Live Neon readiness and SMTP remain unverified.
+
 ## Shared V37 · local verification only
 
 - Replaced 26 table-wide UPDATE grants with explicit write columns for peoplecore_app. Local UPDATE entries fell from 348 to 185. Shared account recovery retains accounts.password_hash. No API, frontend or standalone schema change.
