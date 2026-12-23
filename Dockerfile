@@ -5,13 +5,12 @@ RUN npm ci
 COPY web/ ./
 RUN npm run lint && npm test && npm run build
 
-FROM eclipse-temurin:21-jdk AS build
+FROM maven:3.9.11-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY pom.xml mvnw ./
-COPY .mvn .mvn
+COPY pom.xml ./
 COPY src src
 COPY --from=ui /app/src/main/resources/static src/main/resources/static
-RUN ./mvnw -B package
+RUN mvn -B package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
